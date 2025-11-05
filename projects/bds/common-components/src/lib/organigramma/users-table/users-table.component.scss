@@ -1,0 +1,17 @@
+:host {
+  height: 100%;
+  width: 100%;
+}
+.row-class {
+  height: 2.5rem;
+}
+.column-class {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  vertical-align: middle;
+}
+.column-check {
+  width: 3em;
+}

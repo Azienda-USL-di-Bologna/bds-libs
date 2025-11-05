@@ -1,0 +1,504 @@
+article {
+  padding: 0rem 0.5rem;
+  height: 100%;
+  overflow: auto;
+  font-size: 0.9rem;
+}
+
+.highlight {
+  background-color: #fff3cd;
+}
+
+.header-contatto {
+  padding: 0 0.5rem;
+
+  .first-row {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    margin-top: 1.063rem;
+
+    .description {
+      margin: 0;
+      font-weight: 500;
+      font-size: 1.3rem;
+      text-transform: capitalize;
+      overflow: auto;
+      ///color: #223446;
+    }
+
+    .edit {
+      cursor: pointer;
+      font-size: 1.875rem;
+    }
+
+    .edit:hover {
+      color: #936;
+    }
+  }
+
+  .second-row {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    font-size: 0.875rem;
+
+    .left-content {}
+
+    .right-content {
+      text-align: right;
+    }
+  }
+
+  .flex-end {
+    justify-content: flex-end;
+  }
+}
+
+.content-container {
+  padding: 0 0.5rem;
+  overflow: auto;
+
+  /* overflow-y: scroll; */
+  .contatto-detail-list {
+    .contatto-detail-header {
+      display: flex;
+      margin-top: 0.625;
+      width: 100%;
+      margin-bottom: 0rem;
+      font-weight: 500;
+      border-bottom: 0.06rem solid gray;
+      border-top: 0.06rem solid transparent;
+      border-left: 0.06rem solid transparent;
+      border-right: 0.06rem solid transparent;
+      transition: border 0.3s ease-out;
+      ///color: #223446;
+      font-weight: bold;
+
+      &:hover {
+        background-color: #eaeaea;
+      }
+
+      .contatto-detail-list-title {
+        width: 7.5rem;
+      }
+
+      .contatto-detail-list-addButton-caret {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        width: 100%;
+      }
+
+      .contatto-detail-list-addPermessi-caret {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+      }
+
+      .add-item-icon {
+        margin-left: 1.25rem;
+        cursor: pointer;
+        border: none;
+        background-color: transparent;
+        ///color: #223446;
+      }
+
+      .add-item-icon:hover {
+        color: #936;
+
+        &[disabled] {
+          color: gray;
+          cursor: default;
+        }
+      }
+    }
+
+    .contatto-detail-item {
+      display: flex;
+      width: 100%;
+      margin: 0.3rem 0;
+
+      .no-wrap {
+        flex-wrap: nowrap !important;
+      }
+
+      .item-wrapper {
+        width: 100%;
+        display: flex;
+        flex-wrap: nowrap;
+
+        .general-field {
+          display: flex;
+          justify-content: space-between;
+          flex-grow: 1;
+
+          .numero-utenti {
+            white-space: nowrap;
+          }
+
+          label {
+            padding: 0 0.6rem;
+            display: flex;
+            align-items: center;
+            width: 6.063rem;
+            justify-content: flex-end;
+          }
+
+          .label-propaga {
+            padding-right: 0;
+            width: 4rem;
+          }
+
+          .delete-icon {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            ///color: #223446;
+          }
+
+          .delete-icon:hover {
+            color: #936;
+          }
+
+          .check-star {
+            visibility: hidden;
+            font-size: 1.875rem;
+            cursor: pointer;
+            position: relative;
+            margin-right: -1.313rem;
+
+            &+.label-star {
+              position: relative;
+              padding: 0;
+              display: initial;
+              align-items: initial;
+              width: auto;
+              justify-content: none;
+              height: 1.313rem;
+              width: 1.313rem;
+            }
+
+            &+.label-star:hover {
+              color: #936;
+            }
+
+            &+.label-star:hover:before {
+              content: "\272D";
+              position: absolute;
+              visibility: visible;
+              color: #936;
+              bottom: -0.438rem;
+              right: -0.06rem;
+              font-size: 1.75rem;
+            }
+
+            &+.label-star:before {
+              content: "\2606";
+              position: absolute;
+              visibility: visible;
+              ///color: #223446;
+              bottom: -0.438rem;
+              right: -0.06rem;
+              font-size: 1.75rem;
+            }
+
+            &:checked+.label-star:before {
+              content: "\2605";
+              position: absolute;
+              color: #936;
+            }
+
+            &:checked:hover+.label-star:before {
+              content: "\2605";
+              position: absolute;
+              color: #936;
+              animation: shake 0.82s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+              transform: translate3d(0, 0, 0);
+            }
+          }
+        }
+
+        .long-field {
+          flex-grow: 999;
+        }
+
+        .input-height-std {
+          height: 2.063rem;
+          margin: auto;
+        }
+
+        .small-item-box {
+          padding: 0 0.938rem;
+        }
+
+        .indirizzo-dettaglio {
+          flex-grow: 999;
+          display: flex;
+          flex-wrap: wrap;
+
+          label {
+            width: 7.5rem;
+          }
+        }
+
+        .indirizzo-dettaglio+.small-item-box {
+          padding: 0 0.938rem;
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+        }
+      }
+    }
+
+    .list-item:nth-child(odd) {
+      background-color: #cccccc54;
+
+      input {
+        background-color: transparent;
+      }
+    }
+  }
+}
+
+.dati-gruppo {
+  margin-top: 0.625rem;
+
+  .elenco {
+    max-height: 18.75rem;
+    overflow-y: auto;
+
+    >div {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+
+      .icon {
+        width: 1.25rem;
+        ///color: #203244;
+        margin: 0.313rem;
+      }
+
+      /* .contact-category-icon {
+        width: ;
+      } */
+      .contact-description {
+        width: 100%;
+        margin: 0.313rem;
+      }
+
+      .contact-delete-icon {
+        cursor: pointer;
+      }
+    }
+  }
+
+  .elenco>div:nth-child(even) {
+    background-color: #cccccc54;
+  }
+}
+
+.dati-contatto {
+  .general-field {
+    display: flex;
+
+    label {
+      width: 8.875rem;
+      text-align: right;
+      margin-right: 0.625rem;
+      border-right: 0.06rem solid grey;
+      padding-right: 0.625rem;
+      ///color: #223446;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      font-size: 0.8rem;
+    }
+
+    label+div {
+      font-weight: 500;
+      ///color: #223446;
+      font-size: 1rem;
+      width: 100%;
+    }
+  }
+}
+
+.contatto-detail-list {
+  .icon {
+    ///color: #203244;
+  }
+
+  .contatto-detail-header {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.625rem;
+    width: 100%;
+    margin-bottom: 0rem;
+    font-weight: 500;
+    border-bottom: 0.06rem solid gray;
+    border-top: 0.06rem solid transparent;
+    border-left: 0.06rem solid transparent;
+    border-right: 0.06rem solid transparent;
+    //transition: border 0.3s ease-out;
+    ///color: #223446;
+    font-weight: bold;
+    font-size: 1rem;
+
+    /* cursor: pointer;
+    &:hover {
+        background-color: #eaeaea;
+    } */
+  }
+
+  hr {
+    margin: 0;
+    color: gray;
+  }
+
+  /* .container-of-list-container {
+    margin: 0;
+    padding: 0;
+  } */
+  .list-container {
+    margin: 0;
+    padding: 0;
+
+    .title-list {
+      font-size: 1.2rem;
+      font-weight: initial;
+      margin: 0.75rem;
+    }
+
+    .contatto-detail-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.13rem 0;
+      align-items: center;
+      // transition: top 0.5s ease-in-out;
+
+      .left-content {
+        line-height: 1.5rem;
+        margin-left: 0.625rem;
+
+        .first-row span {
+          margin-right: 0.313rem;
+        }
+
+        .second-row span {
+          margin-right: 0.313rem;
+        }
+      }
+
+      .right-content {
+        display: flex;
+        justify-content: flex-end;
+        margin-right: 1.125rem;
+
+        .selection-box {
+          display: flex;
+          margin-right: 0.5rem;
+          flex-direction: row;
+          flex-wrap: nowrap;
+          align-items: center;
+          /* span {
+
+            &:hover {
+              border-color: #936;
+              color: #936;
+            }
+          } */
+        }
+
+        .box-sized {
+          width: 5.688rem;
+          justify-content: flex-end;
+          display: flex;
+
+          .pec-space {
+            width: 3.375rem;
+
+            .pec-symbol {
+              display: flex;
+              justify-content: space-between;
+
+              span {
+                align-self: center;
+              }
+            }
+          }
+
+          .principale-space {
+            align-items: center;
+            display: flex;
+            width: 0.938rem;
+            margin-left: 0.625rem;
+            margin-right: 0.688rem;
+
+            .icon {
+              color: #936;
+            }
+          }
+
+          .button-gruppo {
+            cursor: pointer;
+          }
+        }
+      }
+    }
+
+    .contatto-detail-item:hover {
+      /* background-color: #eaeaea !important; */
+    }
+
+    .contatto-detail-item:nth-child(even) {
+      /* background-color: #f9f9f9;
+      border:  solid #c8c8c8; */
+      border-left: none;
+      border-right: none;
+    }
+
+    .contatto-detail-item:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+input[type="checkbox"] {
+  position: absolute;
+  top: -624.938rem;
+  left: -624.938rem;
+}
+
+input[type="checkbox"]:checked~.list-container {
+  max-height: 0;
+  transition: max-height 0.15s ease-out;
+  overflow: hidden;
+}
+
+input[type="checkbox"]:checked+label {
+  color: gray;
+}
+
+.merge button {
+  text-decoration: underline !important;
+  background-color: transparent !important;
+  border: 0;
+  color: blue !important;
+  opacity: 1 !important;
+  color: #15c !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+  margin: 0 0.3em;
+  font-family: Roboto, RobotoDraft, Helvetica, Arial, sans-serif;
+  line-height: 2.063rem;
+  font-size: 0.875rem;
+}
+
+.merge button:hover {
+  text-decoration: underline !important;
+}
+
+.merge .disabled {
+  color: gray !important;
+}

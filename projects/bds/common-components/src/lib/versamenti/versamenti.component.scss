@@ -1,0 +1,26 @@
+.toggler-column {
+  width: 1.875rem;
+  padding: 0 !important;
+  border-right: 0 !important;
+
+  .p-button {
+    border: none !important;
+    background: transparent !important;
+    color: #2e4a65 !important;
+
+    &:hover {
+      color: #936 !important;
+    }
+  }
+}
+
+.data-column {
+  width: 6.25rem;
+  border-left: 0 !important;
+}
+
+.stato-column {
+  width: 6.875rem;
+}
+
+.errore-column {}

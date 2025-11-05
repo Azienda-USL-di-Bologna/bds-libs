@@ -1,0 +1,84 @@
+.wrapper {
+  display: table;
+  height: 100%;
+  width: 100%;
+}
+.wrapper > div {
+  display: table-cell;
+  vertical-align: middle;
+  text-align: center;
+}
+.wrapper > div > div {
+  display: inline-block;
+}
+.wrapperCustom {
+  position: relative;
+}
+.wrapperCustom > div {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+body {
+  padding-bottom: 1.875rem;
+  background-color: #f7f7f7;
+}
+
+.form-control {
+  border: 1px solid #ccc !important;
+}
+
+.button-container {
+  display: flex;
+  justify-content: center;
+}
+
+.login-button {
+  margin-top: 0.9rem;
+  width: 4rem;
+  height: 2rem;
+}
+
+.error-message {
+  margin-top: 0.6rem;
+}
+
+.middleDiv {
+  position: absolute;
+  //    top: 50%;
+  left: 47%;
+  margin-left: -8.188rem;
+  margin-top: 10%;
+  background-color: #ffffff;
+  padding: 2rem;
+  box-shadow: 0 0.06rem 0.19rem 0 rgba(0, 0, 0, 0.2), 0 0.06rem 0.06rem 0 rgba(0, 0, 0, 0.14),
+    0 0.13rem 0.06rem -0.06rem rgba(0, 0, 0, 0.12);
+  border-radius: 0.13rem;
+  width: 25rem;
+}
+
+.middleDivWait {
+  position: absolute;
+  //    top: 50%;
+  left: 50%;
+  margin-left: -8.188rem;
+  margin-top: 10%;
+  background-color: #ffffff;
+  padding: 2rem;
+  box-shadow: 0 0.06rem 0.19rem 0 rgba(0, 0, 0, 0.2), 0 0.06rem 0.06rem 0 rgba(0, 0, 0, 0.14),
+    0 0.13rem 0.06rem -0.06rem rgba(0, 0, 0, 0.12);
+  border-radius: 0.13rem;
+}
+
+.middleDivError {
+  position: absolute;
+  //    top: 50%;
+  left: 44%;
+  margin-left: -8.188rem;
+  margin-top: 10%;
+  background-color: #ffffff;
+  padding: 2rem;
+  box-shadow: 0 0.06rem 0.19rem 0 rgba(0, 0, 0, 0.2), 0 0.06rem 0.06rem 0 rgba(0, 0, 0, 0.14),
+    0 0.13rem 0.06rem -0.06rem rgba(0, 0, 0, 0.12);
+  border-radius: 0.13rem;
+}

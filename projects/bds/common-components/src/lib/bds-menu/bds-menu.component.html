@@ -1,0 +1,36 @@
+<div class="bds-menu-container">
+  @for (item of items; track item) {
+    <span>
+      <!-- Handle branch node buttons here -->
+      @if (item.children && item.children.length > 0) {
+        <span>
+          <button
+            mat-raised-button
+            class="primary-button"
+            [matMenuTriggerFor]="menu.childMenu"
+            >
+            {{ item.descrizione }}
+            <mat-icon>expand_more</mat-icon>
+          </button>
+          <submenus
+            #menu
+            [items]="item.children"
+            [executeAction]="executeAction"
+          ></submenus>
+        </span>
+      }
+      <!-- Leaf node buttons here -->
+      @if (!item.children || item.children.length === 0) {
+        <span>
+          <button
+            mat-button
+            color="primary"
+            (click)="executeAction(item)"
+            >
+            {{ item.descrizione }}
+          </button>
+        </span>
+      }
+    </span>
+  }
+</div>

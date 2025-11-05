@@ -1,0 +1,400 @@
+@if (groupLoaded) {
+  <form
+    [formGroup]="groupForm"
+    (ngSubmit)="onSave()"
+    (keydown.enter)="$event.preventDefault()"
+    >
+    <div class="content-container">
+      <div class="fixed-header">
+        <div class="header-contatto">
+          <div class="first-row">
+            <span class="ui-float-label">
+              <label for="float-input">Descrizione del gruppo</label>
+              <input
+                pInputText
+                type="text"
+                formControlName="descrizione"
+                />
+              </span>
+              <div class="submit">
+                <button
+                  type="submit"
+                  [disabled]="groupForm.invalid"
+                  [ngClass]="groupForm.invalid ? 'disabled' : ''"
+                  >
+                  <strong> Salva </strong>
+                </button>
+              </div>
+              <div class="submit">
+                <button
+                  type="button"
+                  (click)="onCancel()"
+                  >
+                  Annulla
+                </button>
+              </div>
+            </div>
+            <div class="second-row">
+              <div class="left-content">
+                @if (groupForm.get('descrizione').hasError('required')) {
+                  <div
+                    class="alert"
+                    >
+                    Devi inserire la descrizione del gruppo
+                  </div>
+                }
+                @if (groupForm.get('descrizione').hasError('minlength')) {
+                  <div
+                    class="alert"
+                    >
+                    Inserire almeno tre caratteri
+                  </div>
+                }
+                @if (group?.categoria === categoriaContattoEnum.GRUPPO) {
+                  <div>
+                    Contiene: {{ group?.contattiDelGruppoList ? group?.contattiDelGruppoList.length : 0 }} contatti
+                  </div>
+                }
+              </div>
+              <div class="right-content">
+                <div>
+                  {{
+                  !editMode
+                  ? "In creazione"
+                  : group.version
+                  ? "Ultima modifica: " + (removeZoneFromTime(group.version?.toString()) | date : "EE d MMM y, H:mm" | titlecase)
+                  : ""
+                  }}
+                </div>
+                @if (editMode) {
+                  <div>Fonte: {{ group?.provenienza | titlecase }}</div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="dati-gruppo">
+          <div>
+            <div class="box-radiobutton-ricerca-contatto">
+              <div class="box-radiobutton">
+                <p-radiobutton
+                  [ngModelOptions]="{ standalone: true }"
+                  value="TUTTO"
+                  [(ngModel)]="filterCategoriaPerRicercaContatti"
+                  inputId="filtro1"
+                  (onClick)="filterCategoriaPerSearchContact(autocompleteRicercaContatti)"
+                  />
+                  <label
+                    for="filtro1"
+                    class="ml-2"
+                    >Tutto</label
+                    >
+                  </div>
+                  <div class="box-radiobutton">
+                    <p-radiobutton
+                      [ngModelOptions]="{ standalone: true }"
+                      value="PERSONA"
+                      [(ngModel)]="filterCategoriaPerRicercaContatti"
+                      inputId="filtro1"
+                      (onClick)="filterCategoriaPerSearchContact(autocompleteRicercaContatti)"
+                      />
+                      <label
+                        for="filtro2"
+                        class="ml-2"
+                        >Solo utenti</label
+                        >
+                      </div>
+                      <div class="box-radiobutton">
+                        <p-radiobutton
+                          [ngModelOptions]="{ standalone: true }"
+                          value="STRUTTURA"
+                          [(ngModel)]="filterCategoriaPerRicercaContatti"
+                          inputId="filtro1"
+                          (onClick)="filterCategoriaPerSearchContact(autocompleteRicercaContatti)"
+                          />
+                          <label
+                            for="filtro3"
+                            class="ml-2"
+                            >Solo strutture</label
+                            >
+                          </div>
+                          <div class="box-radiobutton">
+                            <p-radiobutton
+                              [ngModelOptions]="{ standalone: true }"
+                              value="ESTERNO"
+                              [(ngModel)]="filterCategoriaPerRicercaContatti"
+                              inputId="filtro1"
+                              (onClick)="filterCategoriaPerSearchContact(autocompleteRicercaContatti)"
+                              />
+                              <label
+                                for="filtro4"
+                                class="ml-2"
+                                >Solo esterni</label
+                                >
+                              </div>
+                            </div>
+                            <p-autocomplete
+                              #autocompleteRicercaContatti
+                              appendTo="body"
+                              [(ngModel)]="contactChosen"
+                              [ngModelOptions]="{ standalone: true }"
+                              [suggestions]="contactsFound"
+                              (completeMethod)="searchContact($event)"
+                              optionLabel="descrizioneCustom"
+                              size="large"
+                              type="search"
+                              placeholder="Cerca contatti"
+                              [minLength]="1"
+                              (onSelect)="onSelectContattoScelto($event.value)"
+                              [forceSelection]="true"
+                              >
+                            </p-autocomplete>
+                          </div>
+                          <div
+                            class="elenco"
+                            formArrayName="elencoContatti"
+                            >
+                            @for (contattoDelArrayCtrl of elencoContattiDiUnGruppo.controls; track contattoDelArrayCtrl; let i = $index) {
+                              <div
+                                [formGroupName]="i"
+                                [ngClass]="i % 2 === 0 ? 'white-background' : 'nice-background'"
+                                >
+                                <em class="material-icons-outlined contact-category-icon icon">
+                                  {{
+                                  contattoDelArrayCtrl.get("infoContatto").value.idContatto.categoria === categoriaContattoEnum.ESTERNO
+                                  ? "perm_identity"
+                                  : contattoDelArrayCtrl.get("infoContatto").value.idContatto.categoria === categoriaContattoEnum.PERSONA
+                                  ? "face"
+                                  : "account_balance"
+                                  }}
+                                </em>
+                                <input
+                                  class="contact-description"
+                                  formControlName="descrizione"
+                                  [ngClass]="i % 2 === 0 ? 'white-background' : 'nice-background'"
+                                  />
+                                  <div class="autocomplete-mezzo">
+                                    <p-autoComplete
+                                      appendTo="body"
+                                      formControlName="descrizioneMezzo"
+                                      [readonly]="true"
+                                      [dropdown]="true"
+                                      [suggestions]="detailsFound"
+                                      (completeMethod)="searchDetail($event, contattoDelArrayCtrl)"
+                                      optionLabel="descrizione"
+                                      size="large"
+                                      type="search"
+                                      placeholder="Sciegli il mezzo"
+                                      [minLength]="1"
+                                      (onSelect)="onSelectDetailScelto($event.value)"
+                                      [forceSelection]="true"
+                                      [pTooltip]="contattoDelArrayCtrl.get('descrizioneMezzo').value.descrizione"
+                                      tooltipPosition="bottom"
+                                      >
+                                    </p-autoComplete>
+                                  </div>
+                                  <em
+                                    class="material-icons-outlined contact-delete-icon icon"
+                                    (click)="onDeleteContattoDelGruppo(i)"
+                                    pTooltip="Elimina"
+                                    >delete_outline</em
+                                    >
+                                  </div>
+                                }
+                              </div>
+                              @if (elencoContattiDiUnGruppo.invalid) {
+                                <div
+                                  class="alert"
+                                  >
+                                  Inserire almeno due contatti
+                                </div>
+                              }
+                            </div>
+                            <!-- Permessi -->
+                            <div class="contatto-detail-list">
+                              <input
+                                type="checkbox"
+                                id="permessi-button"
+                                #permessiButton
+                                [checked]="!group?.riservato"
+                                (change)="(!permessiButton['checked'])"
+                                class="check-bar-button"
+                                [disabled]="!checkboxriservato.checked"
+                                />
+                                <label
+                                  for="permessi-button"
+                                  class="contatto-detail-header"
+                                  >
+                                  <div class="header-left">
+                                    <span class="contatto-detail-list-title">Permessi</span>
+                                    <p-checkbox
+                                      label="Riservato"
+                                      [binary]="true"
+                                      formControlName="riservato"
+                                      #checkboxriservato
+                                      (onChange)="checkboxriservato.checked ? (permessiButton.checked = false) : (permessiButton.checked = true)"
+                                      >
+                                    </p-checkbox>
+                                  </div>
+                                  <em
+                                    class="material-icons icon"
+                                    [ngClass]="permessiButton.checked ? 'keyboard_arrow_right' : 'keyboard_arrow_down'"
+                                  ></em>
+                                </label>
+                                <div class="list-container">
+                                  <div>
+                                    <!-- questo è l'autocomplete: ma le righe inserito vengono messe sotto -->
+                                    <p-autoComplete
+                                      appendTo="body"
+                                      [(ngModel)]="contactChosen"
+                                      [ngModelOptions]="{ standalone: true }"
+                                      [suggestions]="elementsFound"
+                                      (completeMethod)="searchEntitaByNome($event)"
+                                      optionLabel="descrizioneCustom"
+                                      size="large"
+                                      type="search"
+                                      placeholder="Cerca l'utente o la struttura a cui dare il permesso"
+                                      [minLength]="3"
+                                      (onSelect)="onSelectContattoSceltoPermesso($event.value)"
+                                      [forceSelection]="true"
+                                      >
+                                    </p-autoComplete>
+                                  </div>
+                                  <!-- Queste sono le righe dei permessi già presenti al caricamento del contatto -->
+                                  @for (permesso of group['permessiContatto']; track permesso; let i = $index) {
+                                    <div
+                                      class="list-item"
+                                      >
+                                      <li class="contatto-detail-item">
+                                        <div class="item-wrapper">
+                                          <em
+                                            class="material-icons-outlined contact-category-icon icon"
+                                            style="margin-right: 0.3rem"
+                                            >
+                                            {{ permesso.soggetto.table === "persone" ? "face" : "account_balance" }}
+                                          </em>
+                                          <div class="general-field long-field">
+                                            {{ permesso.soggetto.descrizione }}
+                                          </div>
+                                          @if (permesso.soggetto.table === 'strutture') {
+                                            <div
+                                              class="small-item-box"
+                                              >
+                                              <div
+                                                class="general-field"
+                  [pTooltip]="
+                    permesso.categorie[0].permessi[0].propaga_soggetto
+                      ? 'Togliendo la propagazione gli utenti coinvolti saranno: ' +
+                        getNumeroUtentiPermesso(permesso.soggetto['additionalData'], 'utentiStruttura')
+                      : 'Propagando il permesso gli utenti coinvolti saranno: ' +
+                        getNumeroUtentiPermesso(permesso.soggetto['additionalData'], 'utentiRamificazione')
+                  "
+                                                >
+                                                @if (permesso.soggetto.table === 'strutture') {
+                                                  <span
+                                                    class="numero-utenti"
+                                                    >
+                                                    ({{
+                                                    getNumeroUtentiPermesso(
+                                                    permesso.soggetto["additionalData"],
+                                                    permesso.categorie[0].permessi[0].propaga_soggetto ? "utentiRamificazione" : "utentiStruttura"
+                                                    )
+                                                    }}
+                                                    utenti)</span
+                                                    >
+                                                }
+                                                <label class="label-propaga">Propaga</label>
+                                                <p-checkbox
+                                                  [(ngModel)]="permesso.categorie[0].permessi[0].propaga_soggetto"
+                                                  [ngModelOptions]="{ standalone: true }"
+                                                  [binary]="true"
+                                                ></p-checkbox>
+                                              </div>
+                                            </div>
+                                          }
+                                          <div class="general-field">
+                                            <em
+                                              class="material-icons-outlined delete-icon"
+                                              (click)="togliDaPermessiPresenti(permesso, i)"
+                                              pTooltip="Togli"
+                                              >delete_outline</em
+                                              >
+                                            </div>
+                                          </div>
+                                        </li>
+                                      </div>
+                                    }
+                                    <!-- Qui vengono messe le righe aggiunte con l'autocomplete -->
+                                    @if (contattiSelezionatiACuiDarePermesso && contattiSelezionatiACuiDarePermesso.length > 0) {
+                                      <h4
+                                        style="border-top: thick black"
+                                        >
+                                        Da aggiungere
+                                      </h4>
+                                    }
+                                    @for (addendum of contattiSelezionatiACuiDarePermesso; track addendum; let i = $index) {
+                                      <div
+                                        class="list-item"
+                                        >
+                                        <li class="contatto-detail-item">
+                                          <div class="item-wrapper">
+                                            <em
+                                              class="material-icons-outlined contact-category-icon icon"
+                                              style="margin-right: 0.3rem"
+                                              >
+                                              {{ addendum.categoria === categoriaContattoEnum.PERSONA ? "face" : "account_balance" }}
+                                            </em>
+                                            <div class="general-field long-field">
+                                              {{ addendum.descrizioneCustom }}
+                                            </div>
+                                            @if (addendum.categoria === categoriaContattoEnum.STRUTTURA) {
+                                              <div
+                                                class="small-item-box"
+                                                >
+                                                <div
+                                                  class="general-field"
+                  [pTooltip]="
+                    addendum.propagaSoggetto
+                      ? 'Togliendo la propagazione gli utenti coinvolti saranno: ' +
+                        getNumeroUtentiPermesso(addendum['additionalData'], 'utentiStruttura')
+                      : 'Propagando il permesso gli utenti coinvolti saranno: ' +
+                        getNumeroUtentiPermesso(addendum['additionalData'], 'utentiRamificazione')
+                  "
+                                                  >
+                                                  @if (addendum.categoria === categoriaContattoEnum.STRUTTURA) {
+                                                    <span>
+                                                      ({{
+                                                      getNumeroUtentiPermesso(
+                                                      addendum["additionalData"],
+                                                      addendum.propagaSoggetto ? "utentiRamificazione" : "utentiStruttura"
+                                                      )
+                                                      }}
+                                                      utenti)</span
+                                                      >
+                                                    }
+                                                    <label>Propaga</label>
+                                                    <p-checkbox
+                                                      [(ngModel)]="addendum.propagaSoggetto"
+                                                      [ngModelOptions]="{ standalone: true }"
+                                                      [binary]="true"
+                                                    ></p-checkbox>
+                                                  </div>
+                                                </div>
+                                              }
+                                              <div class="general-field">
+                                                <em
+                                                  class="material-icons-outlined delete-icon"
+                                                  (click)="togliDaPermessiDaAggiungere(addendum)"
+                                                  pTooltip="Togli"
+                                                  >delete_outline</em
+                                                  >
+                                                </div>
+                                              </div>
+                                            </li>
+                                          </div>
+                                        }
+                                      </div>
+                                    </div>
+                                  </div>
+                                </form>
+                              }

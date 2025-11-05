@@ -1,0 +1,55 @@
+<div class="container-contacts-merging p-grid p-nogutter">
+  <!-- <div *ngIf="displayLoadingProgress">
+  <p-progressBar
+    mode="indeterminate"
+    class="rubrica-progressbar progressbar-disable">
+  </p-progressBar>
+</div> -->
+@if (originalConctactId) {
+  <div
+    #left
+    class="contact-wrapper p-col left"
+    >
+    <h5>Originale</h5>
+    <lib-contact-detail-disabled
+      (ejectedContatto)="onEjectedContatto($event)"
+      [contactId]="originalConctactId"
+      [categoria]="originalConctactCategory"
+      [similarities]="contactSimilarities"
+      >
+    </lib-contact-detail-disabled>
+  </div>
+}
+<!-- <div class="slider"><span></span></div> -->
+@if (similarConctactId) {
+  <div
+    #center
+    class="contact-wrapper p-col center"
+    >
+    <h5>Contatto Simile</h5>
+    <lib-contact-detail-disabled
+      (ejectedContatto)="onEjectedContatto($event)"
+      [contactId]="similarConctactId"
+      [categoria]="similarConctactCategory"
+      [similarities]="contactSimilarities"
+      >
+    </lib-contact-detail-disabled>
+  </div>
+}
+<!-- <div class="slider"><span></span></div> -->
+@if (contattoOriginale && contattoSimile) {
+  <div
+    #right
+    class="contact-wrapper p-col"
+    >
+    <h5>Unione</h5>
+    <lib-contact-detail-merging
+      (dataLoaded)="onDataLoaded($event)"
+      [contattoOriginale]="contattoOriginale"
+      [contattoSimile]="contattoSimile"
+      [tellMeWhenFinished]="true"
+      >
+    </lib-contact-detail-merging>
+  </div>
+}
+</div>

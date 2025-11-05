@@ -1,0 +1,112 @@
+<p-table stripedRows
+  [value]="versamenti"
+  dataKey="id"
+  rowExpandMode="single"
+  [expandedRowKeys]="expandedRows"
+  >
+  <ng-template #caption>
+    <div
+      class="ui-helper-clearfix"
+      style="text-align: left"
+      >
+      @if (isForzabile) {
+        <button
+          type="button"
+          pButton
+          icon="pi pi-bolt"
+          iconPos="left"
+          label="Forza versamento"
+          (click)="forzaRitentaVersamento(statoVersamentoEnum.FORZARE)"
+          style="margin-right: 0.5em"
+        ></button>
+      }
+      @if (isRitentabile) {
+        <button
+          type="button"
+          pButton
+          icon="pi pi-reply"
+          iconPos="left"
+          label="Ritenta versamento"
+          (click)="forzaRitentaVersamento(statoVersamentoEnum.ERRORE_RITENTABILE)"
+          style="margin-right: 0.5em"
+          class="ui-button-success"
+        ></button>
+      }
+    </div>
+  </ng-template>
+  <ng-template #header>
+    <tr>
+      <th class="toggler-column"></th>
+      <th class="data-column">Data</th>
+      <th class="stato-column">Stato</th>
+      <th class="errore-column">Errore</th>
+    </tr>
+  </ng-template>
+  <ng-template #body
+    let-versamento
+    let-expanded="expanded"
+    >
+    <tr
+      [pEditableRow]="versamento"
+      [pSelectableRow]="versamento"
+      >
+      <td class="toggler-column">
+        <button
+          type="button"
+          pButton
+          pRipple
+          [pRowToggler]="versamento"
+          class="p-button-text p-button-rounded p-button-plain"
+          [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+        ></button>
+      </td>
+      <td class="data-column">{{ versamento.data | date: "dd/MM/yyyy" }}</td>
+      <td class="stato-column">{{ versamento.stato | beautifyEnum }}</td>
+      <td class="errore-column">{{ versamento.erroreVisualizzazione }}</td>
+      <td class="download-column">
+        @if (versamento.rapporto !== null) {
+          <i
+            class="pi pi-download bds-icon-btn"
+            (click)="$event.stopPropagation(); downloadMenu.toggle($event); buildMenuOptions(versamento)"
+            pTooltip="Scarica l'esito del versamento"
+            >
+            <p-menu
+              appendTo="body"
+              #downloadMenu
+              [model]="downloadOptions"
+              [popup]="true"
+              >
+            </p-menu>
+          </i>
+        }
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #expandedrow let-versamento>
+    <tr>
+      <td colspan="4">
+        <div class="p-3">
+          <!-- [idDoc]="idDoc"
+          [idVersamento]="versamento.id" -->
+          <attachments-box
+            
+            [config]="attachmentsBoxConfig"
+            [idDoc]="doc.id"
+            [idVersamento]="versamento.id"
+            [idAzienda]="doc.idAzienda.id"
+            ><!-- [idDocAndIdVersamento]="{ idDoc: doc.id, idVersamento: versamento.id }" -->
+          </attachments-box>
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template
+    #emptymessage
+    let-columns
+    >
+    <tr>
+      <td [attr.colspan]="4">Non ci sono versamenti</td>
+    </tr>
+  </ng-template>
+</p-table>
+<p-toast key="versamentiToast"></p-toast>

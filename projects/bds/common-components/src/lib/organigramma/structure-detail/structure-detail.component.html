@@ -1,0 +1,86 @@
+<article class="main-container-structure-detail">
+  @if (strutturaSelezionata) {
+    <p-fieldset>
+      <ng-template pTemplate="header">
+        <div class="descrizione-legend">
+          <div>{{ strutturaSelezionata.nome }} {{ nomeStrutturaLabel }}</div>
+          <!-- <div class="spettrale-checkbox" [ngClass]="{'hidden-check': !canSeeCheckBox()}">
+          <p-checkbox [(ngModel)]="strutturaSelezionata.spettrale" [binary]="true"
+            (onChange)="checkboxSpettraliClicked()">
+          </p-checkbox>
+          <div class="checkbox-spettrale-label">Non riceve smistamenti</div>
+        </div> -->
+        @if (mostraAttivoDal && mostraAttivoDal.length > 0) {
+          <div
+            class="attiva-dal"
+            >
+            @if (mostraAttivoDal[0].valore === 'true' && mostraAttivoDal[0].valore !== undefined) {
+              <div>
+                attiva dal: {{ strutturaSelezionata.dataAttivazione | date : "dd/MM/yyyy" }}
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </ng-template>
+    <p-splitter
+      layout="vertical"
+      [panelSizes]="[30, 70]"
+      >
+      <ng-template pTemplate>
+        <div class="p-col p-d-flex p-ai-center p-jc-center pannello-splitter">
+          <div class="label-and-checkbox">
+            <div>
+              <label class="label"
+                >{{ strutturaSelezionata.ufficio ? "Strutture connesse al Pool" : "Pool associati alla struttura" }}
+              </label>
+            </div>
+            <div
+              class="spettrale-checkbox"
+              [ngClass]="{ 'hidden-check': !canSeeCheckBox() }"
+              >
+              <p-checkbox
+                [(ngModel)]="strutturaSelezionata.spettrale"
+                [binary]="true"
+                (onChange)="checkboxSpettraliClicked()"
+                >
+              </p-checkbox>
+              <p class="checkbox-spettrale-label">Non riceve smistamenti</p>
+            </div>
+          </div>
+          @if (strutturaSelezionata.ufficio) {
+            <structures-connected-to-pool
+              [dataRiferimento]="dataRiferimento"
+              [dataOrganigrammaMode]="dataOrganigrammaMode()"
+              [strutturaSelezionata]="strutturaSelezionata"
+              >
+            </structures-connected-to-pool>
+          }
+          @if (!strutturaSelezionata.ufficio) {
+            <pools-connected-to-structure
+              [dataRiferimento]="dataRiferimento"
+              [dataOrganigrammaMode]="dataOrganigrammaMode()"
+              [strutturaSelezionata]="strutturaSelezionata"
+              >
+            </pools-connected-to-structure>
+          }
+        </div>
+      </ng-template>
+      <ng-template pTemplate>
+        <div class="p-col p-d-flex p-ai-center p-jc-center pannello-splitter">
+          <!-- <label class="label2">Utenti</label> -->
+          <lib-users-table
+            [dataRiferimento]="dataRiferimento"
+            [dataOrganigrammaMode]="dataOrganigrammaMode()"
+            [strutturaSelezionata]="strutturaSelezionata"
+            [utenteSelezionato]="utenteStrutturaSelezionato"
+            (totalElementsEmit)="totaleUtentiReceived($event)"
+            [showGestioneFonteAggiunta]="true"
+            >
+          </lib-users-table>
+        </div>
+      </ng-template>
+    </p-splitter>
+  </p-fieldset>
+}
+</article>

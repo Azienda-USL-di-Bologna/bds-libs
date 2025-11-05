@@ -1,0 +1,65 @@
+.firma-dialog-container .ui-dialog-content {
+  overflow: auto;
+  height: 100%;
+}
+
+.container-remota-detail {
+  margin: 0.625rem 0;
+
+  .aruba-container {
+    .dropdown-container {
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .form-container {
+      span {
+        display: flex;
+        margin-top: 0.625rem;
+
+        label {
+          align-self: center;
+          width: 5.375rem;
+          display: inline-table;
+        }
+      }
+    }
+  }
+}
+
+/* body .ui-table .ui-table-tbody > tr.ui-state-highlight a,
+body .ui-table .ui-table-tbody > tr:nth-child(even).ui-state-highlight a,
+body .ui-table .ui-table-tbody > tr.ui-state-highlight a {
+  color: #007ad9 !important;
+} */
+.info-remota-container {
+  justify-content: space-between;
+}
+
+.campi-da-compilare {
+  width: 31.25rem;
+}
+
+.password-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+
+  .save-form {
+    margin-left: 1.25rem;
+    align-self: flex-end;
+
+    .button {
+      background-color: #203142 !important;
+    }
+  }
+}
+
+.input-password .p-inplace-content {
+  display: flex !important;
+  width: 31.25rem;
+}
+
+.button {
+  background-color: #203142 !important;
+}

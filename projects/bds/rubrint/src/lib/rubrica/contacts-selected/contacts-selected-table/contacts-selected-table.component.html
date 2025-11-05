@@ -1,0 +1,130 @@
+<p-table
+  stripedRows
+  #contactsListTable
+  [columns]="cols"
+  [value]="customContactService._callerData.selectedContactsLists[_addressType]"
+  [totalRecords]="totalRecords"
+  [rows]="rowsNumber"
+  scrollHeight="flex"
+  [metaKeySelection]="true"
+  [(selection)]="selectedContact"
+  selectionMode="single"
+  (onRowSelect)="onContactSelection($event)"
+  [lazyLoadOnInit]="false"
+  scrollDirection="vertical"
+  [scrollable]="true"
+>
+  <ng-template
+    pTemplate="caption"
+    style="height: 1rem !important"
+  >
+    @if (rubricaVisualizer.contactsSelectedAddressType) {
+    <div style="height: 1rem !important">
+      {{ _addressType === "A" ? "Principali (A)" : "Coinvolti (CC)" }}
+    </div>
+    } @if (rubricaVisualizer.divEsterni) {
+    <div>Esterni</div>
+    }
+  </ng-template>
+  <ng-template
+    pTemplate="body"
+    let-rowData
+    let-contact
+    let-rowIndex="rowIndex"
+  >
+    <tr
+      #selRow
+      [pSelectableRow]="rowData"
+      [pSelectableRowIndex]="rowIndex"
+      [pContextMenuRow]="rowData"
+      [pReorderableRow]="rowIndex"
+    >
+      <td class="column-reordering-rows">
+        <em
+          class="fa fa-bars"
+          pReorderableRowHandle
+        ></em>
+      </td>
+      <td class="contact-row">
+        <div class="row contact-first-row">{{ rowData.contact.titolo }} {{ rowData.contact.descrizione }}</div>
+        <div class="row contact-last-row">
+          <em
+            class="material-icons-outlined switch-icon"
+            [pTooltip]="_addressType === 'A' ? 'Sposta in Coinvolti (CC)' : 'Sposta in Principali (A)'"
+            (click)="switch(rowData, rowIndex)"
+            >compare_arrows</em
+          >
+          {{
+            rowData.address?.descrizione +
+              (rowData.address && rowData.address.descrizione_riga2 != null && rowData.address.descrizione_riga2 != ""
+                ? " " + rowData.address.descrizione_riga2
+                : "")
+          }}
+          @if ( rowData.contact.categoria === 'GRUPPO' && (callerApp === 'dete' || callerApp === 'deli' || callerApp ===
+          'procton') ) {
+          <em
+            class="material-icons switch-icon"
+            pTooltip="Modifica sul documento i contatti del gruppo"
+            (click)="onEditGroupContacts(rowData, rowIndex)"
+            >edit</em
+          >
+          } @if (rowData.contact.categoria === 'GRUPPO' && callerApp === 'pec') {
+          <em
+            class="material-icons switch-icon"
+            pTooltip="Modifica sulla pec i contatti del gruppo"
+            (click)="onEditGroupContacts(rowData, rowIndex, true)"
+            >edit</em
+          >
+          }
+        </div>
+      </td>
+      <td class="delete-icon-td">
+        <div class="domicilio-digitale-space">
+          @if (rowData.address?.domicilioDigitale) {
+          <i
+            class="pi pi-id-card"
+            pTooltip="Domicilio Digitale"
+          ></i>
+          }
+        </div>
+        <em
+          class="material-icons-outlined remove-icon"
+          tooltipZIndex="2000"
+          pTooltip="Elimina destinatario"
+          (click)="removeSelectedContact(rowData, rowIndex)"
+          >indeterminate_check_box</em
+        >
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+
+@if (displayErrorGroup) {
+<p-dialog
+  [(visible)]="displayErrorGroup"
+  [modal]="true"
+  [style]="{ width: '80%' }"
+  header="Attenzione"
+>
+  <div style="flex-wrap: nowrap">
+    Attenzione: Il gruppo inserito ha dei contatti di tipo non mail, se non verrà modificato, questi contatti verranno esclusi dai
+    destinatari automaticamente
+  </div>
+  <ng-template #footer>
+    <button
+      type="submit"
+      class="confirm-buttons ui-button-raised ui-button-secondary custom-secondary-button"
+      pButton
+      (click)="displayErrorGroup = false"
+      label="Continua"
+    ></button>
+    <button
+      type="submit"
+      class="confirm-buttons ui-button-raised ui-button-secondary custom-secondary-button"
+      pButton
+      (click)="modifyGroup(); displayErrorGroup = false"
+      label="Modifica Gruppo"
+    ></button>
+  </ng-template>
+</p-dialog>
+}

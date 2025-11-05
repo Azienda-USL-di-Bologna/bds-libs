@@ -1,0 +1,322 @@
+::ng-deep .header p-toolbar .ui-toolbar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  flex-direction: row;
+  padding: 0 1em;
+
+  &:before,
+  &:after {
+    content: none;
+  }
+}
+
+::ng-deep .toolbar .p-toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+}
+
+.button-container {
+  display: flex;
+  flex-wrap: wrap !important;
+}
+
+/* BUTTON ============================== */
+::ng-deep .button-conferma-destinatari,
+::ng-deep .button-conferma-destinatari.p-button:not(.p-dialog-header-icon) {
+  background-color: orange !important;
+  border-color: darkorange !important;
+  background: orange !important;
+
+  .p-button-label,
+  .p-button-icon {
+    color: black !important
+  }
+
+  &:hover {
+    background-color: darkorange !important;
+    background: darkorange !important;
+  }
+}
+
+::ng-deep .confirm-buttons-white-color .p-button-label {
+  font-weight: normal;
+  color: white;
+}
+
+::ng-deep .confirm-buttons-white-color .p-button-icon {
+  color: white;
+}
+
+::ng-deep .toolbar .p-button-label {
+  font-weight: normal;
+  color: white;
+}
+
+::ng-deep .toolbar .p-button-icon {
+  color: white;
+}
+
+button {
+  margin-right: 0.25em;
+  /*     margin-top: 0.571em;
+    margin-bottom: 0.571em; */
+}
+
+.my-button {
+  width: auto;
+  white-space: nowrap;
+
+  ::ng-deep .ui-button-text {
+    margin-left: 1rem;
+  }
+}
+
+.custom-primary-button {
+  border: 0.06rem solid #203244 !important;
+  background: #2e4a65 !important;
+}
+
+.custom-primary-button:hover {
+  border-color: #2e4a65 !important;
+  background: #406284 !important;
+  color: #ffffff !important;
+  font-weight: normal !important;
+}
+
+.custom-border,
+.custom-secondary-button {
+  border: 0.06rem solid #a6a6a6 !important;
+  white-space: nowrap;
+}
+
+.ui-button {
+  font-weight: bold !important;
+  color: white !important;
+  font-weight: normal !important;
+}
+
+.ui-button:enabled:focus {
+  box-shadow: none !important;
+}
+
+.add-selected-button {
+  ///color: #223446;
+  cursor: pointer;
+  display: flex;
+  margin-left: auto;
+
+  span {
+    font-size: 1.188rem;
+    align-self: center;
+  }
+
+  i {
+    font-size: 2.688rem;
+  }
+
+  &:hover {
+    color: #936;
+
+    .confirm-button .label-conferma {
+      color: #936;
+    }
+  }
+
+  .mittente {
+    text-align: right;
+
+    .info {
+      label {
+        text-align: right;
+        margin-right: 0.438rem;
+        font-size: 0.9rem;
+
+        &:hover {
+          cursor: pointer;
+        }
+      }
+
+      div {
+        text-align: right;
+        font-size: 0.9rem;
+      }
+    }
+  }
+
+  .confirm-button.mittente-style {
+    margin-left: 0.6rem;
+    text-align: center;
+
+    .icon-box {
+      font-size: 2rem;
+      margin-bottom: -1.313rem;
+
+      i {
+        font-size: 2.313rem;
+      }
+    }
+
+    label {
+      font-size: 0.8rem;
+      ///color: #223446;
+
+      &:hover {
+        cursor: pointer;
+        color: #936;
+      }
+    }
+  }
+}
+
+.disabled {
+  color: grey !important;
+  cursor: initial;
+
+  &:hover {
+    color: grey !important;
+  }
+
+  .confirm-button,
+  .confirm-button.mittente-style {
+    .icon-box {
+      color: grey !important;
+
+      &:hover {
+        color: grey !important;
+      }
+    }
+
+    .label-conferma {
+      color: grey !important;
+
+      &:hover {
+        cursor: default;
+        color: grey !important;
+      }
+    }
+  }
+}
+
+.mittente-non-selezionato {
+  color: grey;
+  cursor: initial;
+  font-style: italic;
+
+  &:hover {
+    color: grey !important;
+  }
+}
+
+/* DIALOG ============================== */
+.buttons {
+  width: 3.875rem !important;
+}
+
+/* Sotto i 1280px voglio ridurre la grandezza delle scritte altrimenti la roba non ci sta*/
+@media screen and (max-width: 1280px) {
+  ::ng-deep .toolbar {
+    .button-container {
+      .p-button {
+        font-size: 0.813rem !important;
+        padding-right: 0.6rem;
+        padding-left: 0.6rem;
+
+        .p-button-icon {
+          margin-right: 0.3 !important;
+          font-size: 1.3rem !important;
+        }
+      }
+    }
+
+    .add-selected-button {
+      .info div {
+        font-size: 0.813rem !important;
+      }
+    }
+  }
+}
+
+/* ::ng-deep body .toolbar {
+    background:white;
+    border: none;
+    height: ;
+    .left-side {
+        display: flex;
+        button {
+            white-space: nowrap;
+            background: #2e4a65  !important;
+            color: white;
+            border:  solid #203244 !important;
+            cursor: pointer;
+            height: ;
+            line-height: ;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            text-align: center;
+            font-size: 0.8rem;
+            margin: 0.5em;
+            position: relative;
+            border-radius: 0;
+            overflow: hidden;
+            transition: color 0.3s ease-out;
+            z-index: 0;
+            font-weight: 500;
+            width: ;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            i {
+                margin-right: ;
+                margin-top: -;
+            }
+            
+            &::after {
+                width: 100%;
+                height: 100%;
+                background: #223446 !important;
+                content: " ";
+                position: absolute;
+                top: 0;
+                left: 0;
+                transition: transform 0.2s cubic-bezier(0.215, 0.61, 0.355, 1);
+                transform: translateY();
+                z-index: -1;
+            }
+
+            &:hover {
+                font-weight: 500;
+                color: #fff !important;
+                background: #936 !important;
+                border:  solid #936 !important;
+
+                .material-icons-outlined {
+                    color: #fff !important;
+                }
+                &::after {
+                    transform: translateY();
+                }
+            }
+            
+            .ui-button-text {
+                margin-left: ;
+            }
+        }
+        .button-disabled {
+            background: #eae8e8 !important;
+            border:  solid lightgray;
+            color: #6969699e !important;
+            cursor: initial;
+            &::after {
+                content: none;
+            }
+            &:hover {
+                color: #6969699e !important;
+                .material-icons-outlined {
+                    color: #6969699e !important;
+                }
+            }
+        }
+    }
+} */

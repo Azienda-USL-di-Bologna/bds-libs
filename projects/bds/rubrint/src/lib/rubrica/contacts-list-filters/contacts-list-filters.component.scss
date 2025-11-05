@@ -1,0 +1,487 @@
+:host {
+  width: 100%;
+}
+
+.list-contacts-filters-search {
+  height: 100%;
+  // overflow-x: hidden;
+  overflow-y: auto; // works on firefox , with app PEC
+  box-sizing: border-box;
+  display: flex; //  to make the list of contacts scrollable
+  flex-direction: column; // to make the list of contacts scrollable
+
+  .list-search-order-header {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    position: -webkit-sticky; // to make the position of the header fixed
+    position: sticky; // to make the position of the header fixed
+    top: 0; // to make the position of the header fixed
+    //background-color: #ffffff;
+
+    // height: ;
+    .search-wrapper {
+      flex-grow: 3;
+      // height: ;
+      min-width: 17.7em;
+      padding: 0.5em;
+      box-sizing: border-box;
+
+      span,
+      input {
+        border-width: 0;
+      }
+
+      span {
+        ///color: #223446;
+        //background-color: #ffffff;
+
+        i {
+          line-height: 1.25;
+          ///color: #223446;
+        }
+      }
+
+      .search-filter-icon {
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+      }
+
+      .box {
+        border-bottom: 0.06rem solid #223446;
+        border-top: 0.06rem solid transparent;
+        border-left: 0.06rem solid transparent;
+        border-right: 0.06rem solid transparent;
+        transition: border 0.3s ease-out;
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        flex-direction: row;
+        padding: 2px 1px;
+
+        &:hover {
+          border: 0.06rem solid #223446;
+        }
+
+        .searchButton {
+          cursor: pointer;
+        }
+      }
+    }
+
+    .order-list {
+      flex-grow: 1;
+
+      // min-width: 12em;
+      .link {
+        cursor: pointer;
+        display: block;
+        // vertical-align: top;
+        min-width: 6.25rem;
+        height: 2.625rem;
+        line-height: 2.75rem;
+        text-transform: uppercase;
+        text-decoration: none;
+        ///color: #223446;
+        letter-spacing: 0.1em;
+        text-align: center;
+        font-size: 0.8rem;
+        margin: 0.5em;
+        position: relative;
+
+        i {
+          font-size: 1.3rem;
+          ///color: #223446;
+          margin-right: 0.625rem;
+          vertical-align: middle;
+        }
+      }
+
+      /* .wipe {
+        border: none;
+        border-radius: 0.25rem;
+        overflow: hidden;
+        transition: color 0.3s ease-out;
+
+        &::after {
+          width: 100%;
+          height: 100%;
+          display: block;
+          background-color: #223446;
+          content: " ";
+          position: absolute;
+          top: 0;
+          transition: transform 0.2s cubic-bezier(0.215, 0.61, 0.355, 1);
+          transform: translateY(2.563rem);
+          z-index: -1;
+        }
+
+        &:hover {
+          color: #fff;
+
+          i {
+            color: #fff;
+          }
+
+          &::after {
+            transform: translateY(0rem);
+          }
+        }
+      } */
+    }
+  }
+
+  .list-filters-and-contacts {
+    flex: 1;
+
+    /* -moz-height: calc(100% 
+        height: calc(100% -  */
+    //max-height: 100%;
+    .filters {
+      // display: none;
+      height: 100%;
+      max-height: 100%;
+      width: 4.3em;
+      ///color: #223446;
+      overflow-y: overlay;
+
+      .filter-list {
+        cursor: pointer;
+        list-style-type: none;
+        padding: 0;
+        margin: 0;
+        word-break: break-all;
+
+        .filter-link {
+          text-align: center;
+          // min-height: 5em;
+          text-align: center;
+          min-height: 3.625rem;
+
+          .m-icon {
+            font-size: 2.5em;
+          }
+
+          .icon-description {
+            font-size: 0.625rem;
+            margin-top: -0.5rem;
+          }
+        }
+
+        .filter-link:hover {
+          color: #936;
+        }
+      }
+
+      .active {
+        color: #936;
+      }
+    }
+
+    .tr-contact {
+      //height: 5.563rem;
+      //max-height: 5.563rem;
+      height: 89px;
+      max-height: 89px;
+    }
+
+    .contacts-list {
+      .checkbox-column {
+        border-top: none;
+        border-left: none;
+        border-right: none;
+        padding: 0.2em 1em;
+        width: 3.125rem;
+      }
+
+      .contact-row {
+        border-top: none;
+        border-left: none;
+        border-right: none;
+        padding: 0.5em 1em;
+        padding-left: 1rem;
+
+        // display: block !important;
+        .row {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          // height: 1.2em;
+          white-space: nowrap;
+          overflow-x: auto;
+
+          &::-webkit-scrollbar {
+            display: none;
+          }
+
+          & {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+          }
+
+          .left-side {
+            display: flex;
+            align-items: center;
+
+            .icon-container {
+              width: 1.875rem;
+
+              .icon {
+                margin-right: 0.3em;
+                padding-right: 0.2em;
+                ///color: #223446;
+                font-size: 1.25rem;
+              }
+            }
+          }
+
+          .right-side {
+            display: flex;
+            align-items: center;
+
+            .icon-error {
+              color: #993366;
+              font-size: 1.25rem;
+              margin-left: -1.375rem;
+              margin-top: -0.188rem;
+            }
+
+            .icon-delete {
+              cursor: pointer;
+            }
+
+            .icon-delete:hover {
+              color: #993366;
+            }
+          }
+
+          .pi {
+            font-size: 1.75em;
+          }
+        }
+
+        .contact-middle-row>.left-side {
+          font-weight: 600;
+          font-size: 0.9rem;
+          text-transform: capitalize;
+          // overflow: auto;
+          white-space: nowrap;
+          overflow: hidden;
+          ///color: #3a3939;
+        }
+
+        .contact-last-row>.left-side {
+          font-size: 0.8rem;
+          // text-transform: lowercase;
+          text-overflow: ellipsis;
+          /* .selection-box {
+                        display: flex;
+                        margin-right: ;
+                        flex-direction: row;
+                        flex-wrap: nowrap;
+                        align-items: center;
+                        span {
+                          border:  solid #203244;
+                          ///color: #203244;
+                          // 2e4a65
+                          width: ;
+                          display: block;
+                          text-align: center;
+                          margin-right: ;
+                          font-weight: 600;
+                          cursor: pointer;
+                          border-radius: ;
+                          line-height: ;
+                          text-transform: initial;
+                          &:hover {
+                            border-color: #936;
+                            color: #936;
+                          }
+                        }
+                      } */
+          // font-family: monospace;
+        }
+
+        .contact-middle-row {
+          justify-content: space-between;
+          align-items: center;
+        }
+      }
+    }
+  }
+
+  .selectionModeActive {
+    // height: 100%; doesn't work on chrome with app PEC
+    flex-direction: column;
+    display: flex;
+
+    .filters {
+      height: 3.625rem;
+      width: 100%;
+
+      ul {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        justify-content: space-around;
+      }
+    }
+
+    .contacts-list {
+      flex: 1;
+      /* -moz-height: calc(100% - );
+            -webkit-height: calc(100% - );
+            height: calc(100% - ); */
+    }
+  }
+}
+
+::ng-deep .list-contacts-filters-search .p-datatable .p-datatable-tbody>tr.p-highlight,
+::ng-deep .list-contacts-filters-search .p-datatable .p-datatable-tbody>tr:nth-child(even).p-highlight {
+  /* background-color: rgba(46, 74, 101, 0.2) !important; */
+  ///color: rgba(0, 0, 0, 0.9) !important;
+  /* background-color: rgba(117, 33, 77, 0.2)!important; */
+  ///background-color: #fcf9bf !important;
+}
+
+.shake-class {
+  animation: shake 1s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  transform: translate3d(0, 0, 0);
+}
+
+.spin-class {
+  -webkit-animation: spin 0.5s linear;
+  -moz-animation: spin 0.5s linear;
+  animation: spin 0.5s linear;
+}
+
+@keyframes shake {
+
+  10%,
+  90% {
+    transform: translate3d(-0.06rem, 0, 0);
+  }
+
+  20%,
+  80% {
+    transform: translate3d(0.13rem, 0, 0);
+  }
+
+  30%,
+  50%,
+  70% {
+    transform: translate3d(-0.3rem, 0, 0);
+  }
+
+  40%,
+  60% {
+    transform: translate3d(0.3rem, 0, 0);
+  }
+}
+
+@-moz-keyframes spin {
+  100% {
+    -moz-transform: rotateY(0deg);
+  }
+}
+
+@-webkit-keyframes spin {
+  100% {
+    -webkit-transform: rotateY(0deg);
+  }
+}
+
+@keyframes spin {
+  100% {
+    -webkit-transform: rotateY(0deg);
+    transform: rotateY(360deg);
+  }
+}
+
+.disabled {
+  color: grey;
+
+  &:hover {
+    color: grey !important;
+  }
+}
+
+.custom-primary-button {
+  border: 0.06rem solid #203244 !important;
+  background: #2e4a65 !important;
+  color: #ddd !important;
+}
+
+.custom-primary-button:hover {
+  border-color: #2e4a65 !important;
+  background: #406284 !important;
+  color: #ffffff !important;
+}
+
+.custom-search-button {
+  text-align: center;
+  // ///color: #223446;
+  ///color: #223446;
+  //background-color: #fff;
+  cursor: pointer;
+  outline: none;
+  font-family: "primeicons";
+  line-height: 1;
+  display: inline-block;
+  -webkit-font-smoothing: antialiased;
+  font-size: 1.25em;
+  border: 0rem;
+}
+
+.close-icon {
+  border: 0.06rem solid transparent;
+  background-color: transparent;
+  display: inline-block;
+  vertical-align: middle;
+  outline: 0;
+  cursor: pointer;
+  align-self: flex-end !important;
+  font-size: 1rem !important;
+
+  &:after {
+    // content: "X";
+    align-self: flex-end;
+    font-size: 1rem;
+    display: block;
+    width: 1rem;
+    height: 1rem;
+    position: absolute;
+    // background-color: #FA9595;
+    z-index: 1;
+    right: 2.188rem;
+    top: 0;
+    bottom: 0;
+    margin: auto;
+    padding: 0.13rem;
+    text-align: center;
+    color: #203142;
+    font-weight: normal;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+}
+
+.search-box,
+.close-icon,
+.search-wrapper {
+  position: relative;
+  padding: 0.625rem;
+}
+
+.search-box:not(:valid)~.close-icon {
+  display: none !important;
+}
+
+.container-mostrare-ricerca {
+  flex: 1;
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}

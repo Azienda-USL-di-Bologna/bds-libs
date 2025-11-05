@@ -1,0 +1,35 @@
+.ui-autocomplete-panel {
+  z-index: 100000;
+}
+
+:host ::ng-deep body .ui-dialog .ui-dialog-titlebar .ui-dialog-titlebar-icon {
+  color: white;
+}
+
+.button-wrapper {
+  justify-content: center;
+  padding-top: 0.625rem;
+}
+
+.button-styles {
+  width: auto;
+  margin: 0.625rem;
+}
+
+.button-margin-left {
+  margin-left: 6.25rem;
+}
+
+::ng-deep body .ui-autocomplete-panel .ui-autocomplete-items .ui-autocomplete-list-item {
+  background-color: #203142;
+  color: #f4f4f4;
+}
+::ng-deep body .ui-autocomplete-panel .ui-autocomplete-items .ui-autocomplete-list-item.p-highlight {
+  background-color: #f4f4f4;
+  color: black;
+  font-weight: bold;
+}
+
+::ng-deep body .ui-dialog .ui-dialog-titlebar .ui-dialog-titlebar-icon {
+  color: white;
+}

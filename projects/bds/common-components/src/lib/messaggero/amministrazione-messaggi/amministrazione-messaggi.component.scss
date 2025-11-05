@@ -1,0 +1,199 @@
+:host ::ng-deep {
+  .container-amministrazione-messaggi {
+
+    .content {
+      flex-direction: row;
+
+      .left-side {
+        width: 50%;
+
+        .p-panel-content {
+          height: 100%;
+        }
+      }
+
+      p-panel.right-side {
+        width: 50%;
+
+        .p-panel {
+
+          .p-panel-content-container {
+
+            .p-panel-content {
+
+              .panel-dettaglio {
+
+                .first-box {
+                  .box-scelta-template {
+                    display: flex;
+                    flex-direction: row;
+                    flex-wrap: nowrap;
+
+                    p-select {
+                      max-width: 25rem;
+                    }
+                  }
+                }
+
+                form {}
+              }
+            }
+          }
+        }
+
+      }
+    }
+  }
+}
+
+.titolo {
+  height: 2.313rem;
+  width: 100%;
+}
+
+.d-flex {
+  display: flex;
+  gap: 0.8rem
+}
+
+.flex-dot-three {
+  flex: 0.32;
+
+}
+
+.list-items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+}
+
+.labels,
+.labels-drops {
+  font-size: medium;
+  font-weight: bold;
+}
+
+.labels-drops {
+  display: block;
+  padding-bottom: 0.125rem;
+}
+
+/* .align-items-flex-end {
+  align-items: flex-end;
+}
+ */
+textarea {
+  resize: none;
+  height: 8.125rem;
+  width: 100%;
+}
+
+/* ::ng-deep .main-content {
+  overflow: hidden;
+  width: 100%;
+
+  .left-side {
+    width: 100%;
+
+    .conteiner-due-pannelli {
+      width: 100%;
+
+      p-panel {
+        width: 100%;
+
+        .p-panel {
+          width: 100%;
+        }
+
+        .noncapisco {
+          width: 100%;
+        }
+      }
+    }
+  }
+} */
+
+/******* Multiselect *******/
+:host ::ng-deep .ui-multiselected-item-token,
+:host ::ng-deep .ui-multiselected-empty-token {
+  padding: 0.125rem 0.25rem;
+  margin: 0 0.286em 0.286rem 0;
+  display: inline-block;
+  vertical-align: middle;
+  height: auto;
+}
+
+:host ::ng-deep .ui-multiselected-item-token {
+  /*  background: #007ad9;
+  color: #ffffff; */
+  margin-top: 0.03em;
+  border-radius: 0.313rem;
+}
+
+:host ::ng-deep .ui-multiselected-empty-token {
+  margin-top: 0.03em;
+}
+
+/******* Footer *******/
+.footer-class {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  justify-content: space-around;
+  padding: 1em;
+}
+
+/******* Buttons *******/
+.button-styles {
+  height: 2.5rem;
+  width: 13.125rem;
+}
+
+.confirm-buttons {
+  width: 6.063rem !important;
+}
+
+/******* Autocomplete *******/
+::ng-deep body .ui-autocomplete.ui-autocomplete-multiple .ui-autocomplete-multiple-container {
+  max-height: 5.625rem;
+  overflow: auto;
+}
+
+::ng-deep body .ui-autocomplete.ui-autocomplete-multiple .ui-autocomplete-multiple-container .ui-autocomplete-token {
+  margin-top: 0.07em;
+}
+
+/* .container-due-pannelli {
+  display: flex;
+  overflow: hidden;
+  height: 100%;
+  flex-direction: column;
+}
+
+#panelStorico {
+  height: 100%;
+  display: flex;
+  flex: 1;
+  position: relative;
+  flex-direction: row;
+  margin-top: 0.313rem;
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+:host ::ng-deep p-multiselect .p-multiselect-label {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+:host ::ng-deep p-multiselect .p-multiselect-item-token {
+  margin-bottom: 0.5rem;
+}
+
+:host ::ng-deep .p-datatable-tbody>tr>td {
+  word-wrap: break-word;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+} */

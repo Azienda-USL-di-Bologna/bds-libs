@@ -1,0 +1,44 @@
+.tree-main-container {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.class-lib-aziende-autocomplete {
+  margin-top: 0.188rem;
+  max-width: 22rem;
+}
+
+::ng-deep .azienda-filter {
+  display: flex;
+  align-items: center;
+  padding-top: 0.438rem;
+
+  @media screen and (max-width: 1024px) {
+
+    .p-autocomplete,
+    .p-calendar {
+      .p-inputtext {
+        font-size: 0.813rem;
+      }
+    }
+  }
+}
+
+.no-struttura {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+}
+
+.d-flex {
+  display: flex;
+}
+
+.align-i-center {
+  align-items: center;
+}
+
+.calendar {
+  width: 14rem;
+  padding: 0 0.313rem;
+}

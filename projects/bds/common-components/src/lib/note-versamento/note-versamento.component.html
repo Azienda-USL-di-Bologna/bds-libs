@@ -1,0 +1,65 @@
+<div class="component">
+  <button
+    class="button-aggiungi"
+    pTooltip="Aggiungi Nota"
+    pButton
+    type="button"
+    label="Aggiungi Nota"
+    (click)="showDialogTesto = true"
+  ></button>
+  <p-table stripedRows
+    [value]="noteVersamento"
+    [tableStyle]="{ 'min-width': '10rem' }"
+    class="tabella"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Nota</th>
+        <th>Autore</th>
+        <th>Data</th>
+        <th></th>
+      </tr>
+    </ng-template>
+    <ng-template
+      pTemplate="body"
+      let-nota
+    >
+      <tr>
+        <td class="nota-column">{{ nota.nota }}</td>
+        <td class="descrizione-column">{{ nota.idPersona.descrizione }}</td>
+        <td class="data-column">{{ nota.dataInserimento | date : "EE d MMM y, H:mm" | titlecase }}</td>
+        <td>
+          <i
+            pTooltip="Elimina nota"
+            type="button"
+            class="pi pi-trash elimina-icon"
+            (click)="deleteNota(nota.id)"
+          >
+          </i>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+  <p-dialog
+    appendTo="body"
+    header="Note versamento"
+    [(visible)]="this.showDialogTesto"
+    [modal]="true"
+    [focusOnShow]="false"
+  >
+    <div class="contenitore-dialog">
+      <textarea
+        pInputTextarea
+        [(ngModel)]="testo"
+        class="text-area"
+      ></textarea>
+      <button
+        pButton
+        type="button"
+        label="Aggiungi"
+        (click)="addNota(testo)"
+        class="bottone-aggiungi"
+      ></button>
+    </div>
+  </p-dialog>
+</div>

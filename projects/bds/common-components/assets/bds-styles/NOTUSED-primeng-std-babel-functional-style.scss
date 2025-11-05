@@ -1,0 +1,189 @@
+// BUTTON =====================================================================
+.p-button {
+  display: -moz-box !important;
+}
+
+// AUTOCOMPLETE =====================================================================
+body p-autocomplete {
+  width: 100%;
+
+  .p-autocomplete {
+    width: 100%;
+
+    .p-autocomplete-input {
+      width: 100%;
+    }
+
+    .p-autocomplete-multiple-container {
+      // Questa è la versione dell'autocomplete con i chips
+      width: 100%;
+    }
+  }
+}
+
+// MULTISELECT
+body p-multiselect {
+  .p-multiselect {
+    width: 100%;
+  }
+}
+
+// CHIPS =====================================================================
+p-chips {
+  .p-chips {
+    width: 100%;
+
+    .p-chips-multiple-container {
+      width: 100%;
+    }
+  }
+}
+
+// ACCORDION
+body p-accordion {
+  overflow: hidden;
+
+  // flex: 1 1 0;
+  .p-accordion {
+    // height: 100%; da problemi su scrivania
+    display: flex;
+    flex-direction: column;
+
+    p-accordiontab {
+      overflow: hidden;
+
+      .p-accordion-tab {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+
+        .p-toggleable-content {
+          overflow-y: auto;
+
+          //min-height: 0;  //?????
+          .p-accordion-content {
+            //height: 100%;
+          }
+        }
+      }
+    }
+  }
+}
+
+// DROPDOWN
+body p-select {
+  .p-select {
+    width: 100%;
+  }
+}
+
+body .p-select-panel {
+  z-index: 3203 !important;
+}
+
+// FOOTER
+body p-footer {
+  display: flex;
+  justify-content: space-around;
+}
+
+// TREE
+body p-tree {
+  .p-tree {
+    .p-tree-wrapper {
+      .p-tree-container {
+
+        // E' lo "ul"
+        p-treenode {
+          .p-treenode {
+            // E' il "li"
+
+            .p-treenode-content {
+
+              //white-space: nowrap;
+              .p-tree-toggler {
+                width: 1rem;
+                height: 2rem;
+                overflow: visible;
+              }
+
+              .p-treenode-icon {}
+
+              .p-treenode-label {
+                span {
+                  span {
+                    white-space: nowrap;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// FIELDSET
+body p-fieldset {
+  .p-fieldset {
+    height: 100%;
+
+    .p-toggleable-content {
+      height: 100%;
+
+      .p-fieldset-content {
+        height: 100%;
+      }
+    }
+  }
+}
+
+// CALENDAR
+p-calendar {
+  .p-calendar {
+    width: 100%;
+  }
+}
+
+// PANEL
+p-panel {
+  .p-panel {
+    .p-toggleable-content {
+      // overflow: scroll;
+      height: 100%;
+    }
+  }
+}
+
+// TABMENU
+/* p-tabmenu {
+  .p-tabmenu {
+    .p-tabmenu-nav {
+      overflow-y: hidden;
+      overflow-x: auto;
+    }
+  }
+} */
+
+// TABVIEW
+p-tabview {
+  flex: 1 1 0;
+
+  .p-tabview {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    .p-tabview-panels {
+      flex: 1 1 0;
+      overflow: hidden;
+
+      /* min-height: 0; */
+      .p-tabview-panel {
+        height: 100%;
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+.component {
+  max-width: 80rem;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  .button-aggiungi {
+    width: 10rem;
+    margin: 0.2rem;
+  }
+  .tabella {
+    flex: 1 1 0;
+    width: fit-content;
+    margin: 3rem;
+    .nota-column {
+      max-width: 20rem;
+      overflow-wrap: break-word;
+    }
+    .descrizione-column {
+    }
+    .data-column {
+      max-width: 15rem;
+    }
+    .elimina-icon {
+      cursor: pointer;
+    }
+  }
+}
+.contenitore-dialog {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  .text-area {
+    height: 20rem;
+    width: 20rem;
+  }
+  .bottone-aggiungi {
+    margin: 2rem;
+  }
+}

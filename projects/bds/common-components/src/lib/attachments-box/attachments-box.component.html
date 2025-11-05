@@ -1,0 +1,526 @@
+<!-- Note e speigazioni utili:
+  1- La proprietà compareSelectionBy="deepEquals" è il valore di default, 
+    insime a dataKey= id fa si che nel confronto tra nodi venga guardato 
+    l'id dell'allegato vedi documentazione 
+  
+-->
+<p-treetable
+  #tt
+  [value]="attachmentNodes()"
+  [loading]="loading()"
+  (onNodeExpand)="onNodeExpand($event.node)"
+  [selectionMode]="config().selectionMode"
+  [(selection)]="selectedNode"
+  (selectionChange)="onSelectionChange($event)"
+  (onNodeSelect)="onNodeSelect($event)"
+  (onNodeUnselect)="onNodeUnselect($event)"
+  (onHeaderCheckboxToggle)="onHeaderCheckboxToggle($event)"
+  dataKey="id"
+  compareSelectionBy="deepEquals"
+  [lazyLoadOnInit]="false"
+  [lazy]="true"
+  (onLazyLoad)="onLazyLoad($event)"
+  [totalRecords]="totalRecords()"
+  [scrollable]="true"
+  scrollHeight="flex"
+  tableStyleClass="attachment-box-tree-table"
+  [paginator]="true"
+  [rows]="rowsPerPage()"
+  [rowsPerPageOptions]="[10, 25, 50]"
+  [paginatorDropdownAppendTo]="ancoraPerPopoverOrMenu"
+  [alwaysShowPaginator]="false"
+>
+  @if (config().showCaptionTable) {
+  <ng-template #caption>
+    <div class="flex flex-col gap-3">
+      <div class="flex justify-between items-center">
+        @if (config().showGlobalSearch && !isSmallHeight()) {
+        <p-iconfield class="w-full pr-2">
+          <p-inputicon class="pi pi-search" />
+          <input
+            type="text"
+            pInputText
+            placeholder="Cerca allegato..."
+            (input)="filterGlobal($event)"
+          />
+        </p-iconfield>
+        } @if (config().showAddAttachment) {
+        <p-fileupload
+          #fileUploaderAttachments
+          mode="basic"
+          name="demo[]"
+          accept=".csv, .doc, .docx, .xls, .xlsx, .ppt, .pptx, .pdf, .txt, .eml, .zip"
+          chooseIcon="pi pi-plus"
+          [multiple]="true"
+          maxFileSize="100000000"
+          [auto]="true"
+          chooseLabel="Carica"
+          (onProgress)="onUploadProgress($event)"
+          (uploadHandler)="uploadHandler($event)"
+          [customUpload]="true"
+        />
+        }
+      </div>
+      @if (config().showMassiveFunctions) {
+      <div class="flex justify-between items-center attachment-massive-functions-bar">
+        <div class="flex items-center {{ rowCountSelected() == 0 ? 'disable' : '' }}">
+          <p-button
+            icon="pi pi-times"
+            [rounded]="true"
+            [text]="true"
+            (onClick)="clearSelection()"
+          />
+          {{ rowCountSelected() }} allegati selezionati
+        </div>
+        <div class="flex items-center gap-3">
+          @if (config().enableSign) {
+          <p-button
+            severity="contrast"
+            label="Firma"
+            icon="pi pi-pen-to-square"
+            outlined
+            [disabled]="!hasSignableSelected()"
+            (onClick)="massiveSign()"
+          />
+          } @if (config().enableDownload) {
+          <p-button
+            severity="contrast"
+            label="Scarica"
+            icon="pi pi-download"
+            outlined
+            [disabled]="rowCountSelected() === 0"
+            (onClick)="massiveDownload()"
+          />
+          } @if (config().enableDelete) {
+          <p-button
+            severity="contrast"
+            label="Elimina"
+            icon="pi pi-trash"
+            outlined
+            [disabled]="!hasDeletableSelected()"
+            (onClick)="massiveDelete()"
+          />
+          }
+        </div>
+      </div>
+      }
+    </div>
+  </ng-template>
+  } @if (config().showHeader && !isSmallHeight()) {
+  <ng-template #header>
+    <tr>
+      <!-- Colonna riordinamento -->
+      <th style="width: 2rem"></th>
+
+      <!-- Colonna expand -->
+      <!-- <th style="width: 2rem"></th> -->
+
+      <!-- Colonna checkbox -->
+      <!-- @if (config().selectionMode === 'checkbox') {
+          <th style="width: 2rem"><p-treeTableHeaderCheckbox #treeTableHeaderCheckbox /></th>
+        } -->
+
+      <!-- Colonna descrizione -->
+      <th class="nome-column">
+        @if (config().selectionMode === 'checkbox') {
+        <p-treeTableHeaderCheckbox
+          #treeTableHeaderCheckbox
+          class="ml-7"
+        />
+        } Descrizione
+      </th>
+
+      <!-- Colonna info versamento -->
+      @if (config().showInfoVersamentoColumn) {
+      <th class="errore-versamento-column">Errore</th>
+      }
+
+      <!-- Colonna allegato firmato e coccarda -->
+      @if (config().showSignedStatusColumn) {
+      <th class="info-stato-firma-column">Firmato</th>
+      }
+
+      <!-- Colonna 'chi deve firmare?' -->
+      @if (config().showSignatoriesInfoColumn) {
+      <th class="info-firmatari-column">Info</th>
+      }
+
+      <!-- Colonna visibilità allegato -->
+      @if (config().showVisibilityInfoColumn) {
+      <th class="info-visibility-column">Visibilità</th>
+      }
+
+      <!-- Colonna delete -->
+      @if (config().enableDelete) {
+      <th class="delete-column small-column"><span class="sr-only">Elimina</span></th>
+      }
+
+      <!-- Colonna apertura menù funzioni -->
+      <th class="menu-column small-column"><span class="sr-only">Menù funzioni</span></th>
+    </tr>
+  </ng-template>
+  }
+
+  <ng-template
+    #body
+    let-rowNode
+    let-rowData="rowData"
+  >
+    <tr
+      [ttRow]="rowNode"
+      [ttSelectableRow]="rowNode"
+      [draggable]="rowNode.level === 0 && config().mode === 'EDIT'"
+      (click)="onRowClick($event, rowNode)"
+      (dragstart)="onDragStart($event, rowNode.node)"
+      (dragover)="onDragOver($event, rowNode.node)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event, rowNode.node)"
+      (dragend)="onDragEnd($event)"
+      [class.draggable-row]="rowNode.level === 0 && config().mode === 'EDIT'"
+      [class.last-selected]="rowNode.node.key === selectedAttachment()?.key"
+    >
+      <!-- Colonna riordinamento -->
+      <td
+        class="td-icon !text-center"
+        style="width: 2rem"
+      >
+        @if (rowNode.level === 0 && config().mode === 'EDIT' && config().showReorder) {
+        <i class="pi pi-equals p-datatable-reorderable-row-handle drag-handle mr-2 text-gray-400 cursor-move"></i>
+        }
+      </td>
+
+      <!-- Colonna expand -->
+      <!-- <td style="width: 2rem"><p-treetable-toggler [rowNode]="rowNode" /></td> -->
+
+      <!-- Colonna checkbox -->
+      <!-- @if (config().selectionMode === 'checkbox') {
+        <td style="width: 2rem"><p-treetable-checkbox [value]="rowNode" /></td>
+      }
+ -->
+      <!-- Colonna descrizione -->
+      <td class="nome-column">
+        <p-treetable-toggler [rowNode]="rowNode" />
+        @if (config().selectionMode === 'checkbox') {
+        <p-treetable-checkbox [value]="rowNode" />
+        } @if (rowData.principale) {
+        <i
+          class="pi pi-star-fill babel-color mx-1 align-middle"
+          pTooltip="Allegato principale"
+          tooltipPosition="bottom"
+        ></i>
+        } @if (rowData.sottoHaPrincipale) {
+        <i
+          class="pi pi-star-half-fill mx-1 align-middle relative babel-color"
+          pTooltip="Contiene l'allegato principale"
+          tooltipPosition="bottom"
+          tooltipStyleClass="tooltip-sottoHaPrincipale"
+        >
+          <i class="pi pi-star absolute top-0 left-0 babel-color"></i>
+        </i>
+        }
+        {{ rowData.nome }}
+      </td>
+
+      <!-- Colonna info verasmento -->
+      @if (config().showInfoVersamentoColumn) {
+      <td class="td-icon errore-versamento-column">
+        <pre class="errore">{{ rowData.erroreVersamentoVisualizzazione }}</pre>
+      </td>
+      }
+
+      <!-- Colonna allegato firmato e coccarda -->
+      @if (config().showSignedStatusColumn) {
+      <td class="td-icon info-stato-firma-column">
+        @if (rowData.showCoccarda) {
+        <i
+          role="button"
+          class="pi pi-verified bds-icon-btn"
+          pTooltip="Verifica Firma"
+          aria-label="Verifica Firma"
+          tooltipPosition="left"
+          (click)="getVerificaFirmaReport(rowData)"
+        >
+        </i>
+        } @else { - }
+      </td>
+      }
+
+      <!-- Colonna 'chi deve firmare?' -->
+      @if (config().showSignatoriesInfoColumn) {
+      <td class="td-icon info-firmatari-column">
+        @if (rowData.infoFirmatari.noFirmatari) {
+        <span
+          [pTooltip]="tooltipContentInfoFirmatari"
+          tooltipPosition="bottom"
+          >-</span
+        >
+        } @else {
+        <i
+          class="pi bds-icon-btn costum-tooltip"
+          [class]="rowData.infoFirmatari.loggedUserDeveFirmare ? 'pi-clock text-yellow-500' : 'pi-info-circle text-blue-500'"
+          tooltipPosition="bottom"
+          [pTooltip]="tooltipContentInfoFirmatari"
+          tooltipStyleClass="custom-tooltip-info-firmatari"
+        >
+        </i>
+        }
+        <ng-template #tooltipContentInfoFirmatari>
+          <ul class="list-disc pl-5 m-0">
+            @if (rowData.infoFirmatari.noFirmatari) {
+            <li>Nessun firmatario</li>
+            } @if (rowData.infoFirmatari.loggedUserDeveFirmare) {
+            <li>E' richiesta la tua firma</li>
+            } @if (rowData.infoFirmatari.idAltrePersoneCheDevonoFirmare?.length > 0) {
+            <li>
+              In attesa di altre {{ rowData.infoFirmatari.idAltrePersoneCheDevonoFirmare.length }} firme:
+              {{ rowData.infoFirmatari.descrizioneAltrePersoneCheDevonoFirmare }}
+            </li>
+            } @if (rowData.infoFirmatari.idPersoneCheHannoFirmato?.length > 0) {
+            <li>Firmato da: {{ rowData.infoFirmatari.descrizionePersoneCheHannoFirmato }}</li>
+            }
+          </ul>
+        </ng-template>
+      </td>
+      }
+
+      <!-- Colonna visibilità allegato -->
+      @if (config().showVisibilityInfoColumn) {
+      <td class="td-icon info-visibility-column">
+        @if (rowNode.level === 0 && config().enableVisibilityChange) {
+        <i
+          class="pi bds-icon-btn"
+          [class]="
+            rowData.visibilita === enumVisibilitaAllegato.NORMALE
+              ? 'pi-eye'
+              : rowData.visibilita === enumVisibilitaAllegato.LIMITATA
+              ? 'pi-eye-slash'
+              : 'pi-lock'
+          "
+          role="button"
+          [attr.ariaLabel]="
+            (rowData.visibilita === enumVisibilitaAllegato.NORMALE
+              ? 'Normale'
+              : rowData.visibilita === enumVisibilitaAllegato.LIMITATA
+              ? 'Limitata'
+              : 'Protetto') + '. Clicca per modificare'
+          "
+          [pTooltip]="
+            (rowData.visibilita === enumVisibilitaAllegato.NORMALE
+              ? 'Normale'
+              : rowData.visibilita === enumVisibilitaAllegato.LIMITATA
+              ? 'Limitata'
+              : 'Protetto') + '. Clicca per modificare'
+          "
+          tooltipPosition="bottom"
+          (click)="chooseVisibilityPopup.toggle($event)"
+        >
+        </i>
+        } @else {
+        <i
+          class="pi bds-icon-btn"
+          [class]="
+            rowData.visibilita === enumVisibilitaAllegato.NORMALE
+              ? 'pi-eye'
+              : rowData.visibilita === enumVisibilitaAllegato.LIMITATA
+              ? 'pi-eye-slash'
+              : 'pi-lock'
+          "
+          [attr.ariaLabel]="
+            rowData.visibilita === enumVisibilitaAllegato.NORMALE
+              ? 'Normale'
+              : rowData.visibilita === enumVisibilitaAllegato.LIMITATA
+              ? 'Limitata'
+              : 'Protetto'
+          "
+          [pTooltip]="
+            rowData.visibilita === enumVisibilitaAllegato.NORMALE
+              ? 'Normale'
+              : rowData.visibilita === enumVisibilitaAllegato.LIMITATA
+              ? 'Limitata'
+              : 'Protetto'
+          "
+          tooltipPosition="bottom"
+        >
+        </i>
+        }
+        <p-popover
+          #chooseVisibilityPopup
+          [appendTo]="ancoraPerPopoverOrMenu"
+        >
+          <ng-template #content>
+            <div class="rounded p-4">
+              <div class="flex items-center gap-2 mt-4">
+                <i
+                  class="pi pi-eye bds-icon-btn"
+                  role="button"
+                  aria-label="Visibilità normale"
+                  pTooltip="Visibilità normale"
+                  tooltipPosition="bottom"
+                  (click)="onChangeVisibility($event, rowData, enumVisibilitaAllegato.NORMALE)"
+                >
+                </i>
+                <i
+                  class="pi pi-eye-slash bds-icon-btn"
+                  role="button"
+                  aria-label="Visibilità limitata"
+                  pTooltip="Visibilità limitata"
+                  tooltipPosition="bottom"
+                  (click)="onChangeVisibility($event, rowData, enumVisibilitaAllegato.LIMITATA)"
+                >
+                </i>
+                <i
+                  class="pi pi-lock bds-icon-btn"
+                  role="button"
+                  aria-label="Visibiità protetta"
+                  pTooltip="Visibiità protetta"
+                  tooltipPosition="bottom"
+                  (click)="onChangeVisibility($event, rowData, enumVisibilitaAllegato.PROTETTA)"
+                >
+                </i>
+              </div>
+            </div>
+          </ng-template>
+        </p-popover>
+      </td>
+      }
+
+      <!-- Colonna delete -->
+      @if (config().enableDelete) {
+      <td class="td-icon delete-column small-column">
+        @if (rowData.eliminabile && rowNode.level === 0) {
+        <i
+          class="pi pi-trash bds-icon-btn"
+          role="button"
+          aria-label="Elimina allegato"
+          pTooltip="Elimina"
+          tooltipPosition="bottom"
+          (click)="onDeleteAttachment(rowData)"
+        >
+        </i>
+        }
+      </td>
+      }
+
+      <!-- Colonna apertura menù funzioni -->
+      <td class="td-icon menu-column small-column">
+        <i
+          class="pi pi-ellipsis-v bds-icon-btn"
+          role="button"
+          aria-label="Altre funzioni"
+          pTooltip="Altre funzioni"
+          tooltipPosition="bottom"
+          (click)="buildAndSetFunctionsMenuItems(rowNode); functionsMenu.toggle($event)"
+        >
+        </i>
+        <p-tieredmenu
+          #functionsMenu
+          [appendTo]="ancoraPerPopoverOrMenu"
+          [model]="functionsMenuItems"
+          [popup]="true"
+        >
+        </p-tieredmenu>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td [attr.colspan]="7">Non ci sono allegati da mostrare</td>
+    </tr>
+  </ng-template>
+</p-treetable>
+
+<!-- [header]="titolo" -->
+<p-dialog
+  [visible]="mostraPopUpFirma()"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  header="Firma Digitale"
+  [style]="{ width: '40rem' }"
+  (onHide)="chiudiDialogFirma()"
+  [closable]="false"
+>
+  @defer (when mostraPopUpFirma()) {
+  <popup-firma-internauta
+    [allegatiDaFirmare]="allegatiDaFirmare()"
+    (chiudiDialogFirma)="chiudiDialogFirma()"
+    [idAttore]="idAttorePerFirmare()"
+    [idAzienda]="idAzienda()"
+  >
+  </popup-firma-internauta>
+  }
+  <!-- [titolo]="nomeAllegatoDaFirmare()"
+    [idAllegati]="idAllegatoDaFirmare()"
+    [mostraPopUpFirma]="mostraPopUpFirma()"
+    [idAttore]="idAttorePerFirmare()"
+    [idAzienda]="idAzienda()" -->
+</p-dialog>
+
+<p-dialog
+  [(visible)]="mostraPopUpCoccarda"
+  appendTo="body"
+  header="Esito Verifica Firma"
+  [modal]="true"
+  [focusOnShow]="true"
+  [style]="{ width: '50rem' }"
+>
+  <p [innerHTML]="esitoVerificaFirmaHtml()"></p>
+</p-dialog>
+
+<p-dialog
+  [visible]="mostraRenameDialog()"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  header="Rinomina Allegato"
+  [style]="{ width: '30rem' }"
+  (onHide)="closeRenameDialog()"
+  [closable]="true"
+>
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-2">
+      <label
+        for="newName"
+        class="font-medium"
+        >Nuovo nome:</label
+      >
+      <input
+        id="newName"
+        pInputText
+        [(ngModel)]="newAttachmentName"
+        class="w-full"
+        placeholder="Inserisci il nuovo nome"
+        (keyup.enter)="renameAttachment()"
+        (input)="validateName()"
+        [invalid]="!newAttachmentName()"
+      />
+      @if (nameError()) {
+      <!-- <small class="text-red-500"></small> -->
+      <p-message
+        severity="error"
+        variant="simple"
+        size="small"
+        >{{ nameError() }}</p-message
+      >
+      }
+      <small class="text-gray-500">Caratteri non consentiti: < > : " / \ | ? * e caratteri di controllo</small>
+    </div>
+    <div class="flex justify-end gap-2">
+      <p-button
+        label="Annulla"
+        icon="pi pi-times"
+        severity="secondary"
+        (onClick)="closeRenameDialog()"
+      ></p-button>
+      <p-button
+        label="Rinomina"
+        icon="pi pi-check"
+        [disabled]="!!nameError()"
+        (onClick)="renameAttachment()"
+      ></p-button>
+    </div>
+  </div>
+</p-dialog>
+
+<div #ancoraPerPopoverOrMenu></div>
+<!-- NON CANCELLARE -->

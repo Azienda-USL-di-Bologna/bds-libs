@@ -1,0 +1,103 @@
+<rubrica-toolbar
+  class="header"
+></rubrica-toolbar>
+
+<p-progressBar
+  mode="indeterminate"
+  class="rubrica-progressbar"
+  [ngClass]="{ 'progressbar-disable': !progressBarEnable }"
+>
+</p-progressBar>
+
+<p-splitter
+  #splitter
+  class="splitter"
+  [panelSizes]="[66, 33]"
+  [minSizes]="[30, 20]"
+  [ngClass]="{ hideContactsSelected: selectionModeActive !== 'DESTINATARI' }"
+>
+  <ng-template pTemplate>
+    <p-splitter
+      #splitter
+      class="splitter"
+      [panelSizes]="[50, 50]"
+      [minSizes]="[20, 20]"
+      [ngClass]="{ hideContactDetail: estemporaneoMode }"
+    >
+      <ng-template pTemplate>
+        @if (estemporaneoMode) {
+        <section
+          class="estemporanei-container"
+          [ngClass]="{ 'show-estemporanei-container': estemporaneoMode }"
+        >
+          <contacts-estemporanei-edit></contacts-estemporanei-edit>
+        </section>
+        }
+        <contacts-list-filters></contacts-list-filters>
+      </ng-template>
+      <ng-template pTemplate>
+        <!-- Dettaglio contatto selezionato -->
+        <router-outlet></router-outlet>
+      </ng-template>
+    </p-splitter>
+  </ng-template>
+  <ng-template pTemplate>
+    @if (rubricaVisualizer.contactsSelected) {
+    <contacts-selected></contacts-selected>
+    }
+  </ng-template>
+</p-splitter>
+<!-- <main
+  #containerone
+  class="container p-grid p-nogutter"
+>
+  
+  <div
+    #containertwo
+    class="containertwo p-grid p-nogutter p-col"
+  >
+    <section
+      class="estemporanei-container"
+      [ngClass]="{ 'show-estemporanei-container': estemporaneoMode }"
+    >
+      <contacts-estemporanei-edit></contacts-estemporanei-edit>
+    </section>
+    <div
+      #contactsListFilter
+      class="contacts-list-filter p-col"
+    >
+      <contacts-list-filters></contacts-list-filters>
+    </div>
+    <div
+      #leftslider
+      class="slider"
+    >
+      <span></span>
+    </div>
+    <div class="contact-wrapper p-col">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+  
+  <div
+    #rightslider
+    *ngIf="selectionModeActive === 'DESTINATARI'"
+    class="slider"
+  >
+    <span></span>
+  </div>
+  
+  <div
+    #destinataribox
+    *ngIf="selectionModeActive === 'DESTINATARI'"
+    class="destinatari-box"
+  >
+    <contacts-selected></contacts-selected>
+  </div>
+  
+</main> -->
+
+<p-toast
+  [style]="{ marginTop: '5rem' }"
+  key="selectionInfo"
+></p-toast>

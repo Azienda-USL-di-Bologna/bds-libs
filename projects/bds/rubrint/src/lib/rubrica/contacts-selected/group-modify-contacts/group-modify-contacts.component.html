@@ -1,0 +1,72 @@
+<main class="content-section">
+  <section class="p-grid p-justify-between">
+    <h3>{{ selectedContact.contact.descrizione }}</h3>
+    <h5>
+      Contiene {{ selectedContact.contact.contattiDelGruppoListTransient.length }} contatti. Fonte:
+      {{ selectedContact.contact.provenienza | titlecase }}.
+    </h5>
+  </section>
+
+  <article class="ui-fluid box">
+    @for (contact of selectedContact.contact.contattiDelGruppoListTransient; track contact; let i = $index) {
+      <section
+        class="p-field p-grid p-nogutter"
+        [ngStyle]="{ 'background-color': i % 2 != 0 ? '#cccccc54' : '' }"
+        >
+        <label
+          for="{{ contact.contact?.id }}"
+          class="p-col-12 p-md-5"
+          >
+          <em class="material-icons-outlined bottom md-icon">
+            {{
+            contact?.contact?.categoria === "ESTERNO"
+            ? "perm_identity"
+            : contact?.contact?.categoria === "PERSONA"
+            ? "face"
+            : "account_balance"
+            }}
+          </em>
+          {{ contact.contact?.descrizione }}
+        </label>
+        <div class="autocomplete p-col-12 p-md-7">
+          <p-autoComplete
+            appendTo="body"
+            id="{{ contact.contact?.id }}"
+            [readonly]="true"
+            [dropdown]="true"
+            [ngModel]="contact.address"
+            [suggestions]="detailsFound"
+            optionLabel="descrizione"
+            (completeMethod)="handleCompleteMethod($event, contact.contact)"
+            size="large"
+            type="search"
+            placeholder="Scegli il mezzo"
+            [minLength]="1"
+            (onSelect)="handleOnSelectContact($event, i)"
+            [forceSelection]="true"
+            >
+          </p-autoComplete>
+          <!-- <button type="button" class="closeButton" (click)="handleCancelContact($event,i)">X</button> -->
+          <em
+            class="material-icons-outlined icon icon-delete ng-star-inserted remove-icon md-icon"
+            (click)="handleRemoveContact($event, i)"
+            pTooltip="Elimina contatto dalla lista"
+            >delete</em
+            >
+          </div>
+        </section>
+      }
+    </article>
+    <footer class="p-grid p-justify-around p-nogutter">
+      <button
+        type="button"
+        pButton
+        icon="pi pi-check"
+        label="Ok"
+        (click)="handleClose()"
+      ></button>
+      <!-- <button type="button" pButton icon="pi pi-times" label="Annula" (click)="handleCancelChanges()"></button> -->
+    </footer>
+  </main>
+
+  <!-- <p-toast></p-toast> -->

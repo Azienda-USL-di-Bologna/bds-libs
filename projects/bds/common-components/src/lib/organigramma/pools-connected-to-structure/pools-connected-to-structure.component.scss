@@ -1,0 +1,52 @@
+:host {
+  height: 100%;
+  width: 100%;
+
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.column-expand {
+  width: 2.813rem;
+  max-width: 2.813rem;
+}
+
+.column-nome {
+  width: 100%;
+
+  .nome {
+    word-wrap: break-word;
+    word-break: break-word;
+    width: 100%;
+    margin: 0;
+    text-overflow: ellipsis;
+  }
+
+  .icon {
+    padding: 0.125rem;
+    margin-right: 0.313rem;
+
+    &:hover {
+      color: #936;
+    }
+  }
+}
+
+.column-tipo {
+  width: 7.5rem;
+  max-width: 7.5rem;
+}
+
+.td-row-expanded {
+  height: 12.5rem;
+  padding: 0 !important;
+}
+
+/* max-height: 100%;
+    overflow: scroll; */
+::ng-deep .pannello-splitter {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}

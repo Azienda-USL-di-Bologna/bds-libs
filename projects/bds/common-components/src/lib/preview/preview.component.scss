@@ -1,0 +1,64 @@
+:host ::ng-deep {
+  height: 100%;
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  .splitter-allegati {
+    .p-splitterpanel {
+      padding: 0;
+    }
+  }
+
+  .panels-container-prview {
+    padding: 0;
+
+    p-tabpanel {
+      /* height: 100%;
+      flex: 1 1 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column; */
+
+      attachments-box {
+        height: 100%;
+        /* flex: 1 1 0; */
+      }
+
+      attachment-viewer {
+        flex: 1 1 0;
+        /* 
+        display: flex; */
+
+        ngx-extended-pdf-viewer {
+          /* flex: 1 1 0;
+          height: 100%;
+          display: flex */
+        }
+      }
+    }
+  }
+
+
+
+  .margin-bot {
+    margin-bottom: 2pt;
+    margin-right: 5px;
+  }
+}
+
+::ng-deep .overlaypanel-info-versamenti {
+  width: 40rem;
+}
+
+.bottoni {
+  display: flex;
+  flex-direction: column;
+
+  .bottoni-firmone {
+    display: flex;
+    flex-direction: row;
+  }
+}

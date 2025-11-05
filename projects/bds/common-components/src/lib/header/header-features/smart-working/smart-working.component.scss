@@ -1,0 +1,129 @@
+::ng-deep .smart-working-dialog .ui-dialog-content {
+  overflow: auto;
+  height: 100%;
+}
+
+.d-flex {
+  display: flex;
+}
+
+/* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.margin-left {
+  margin-left: 0.625rem;
+}
+
+::ng-deep .box-smart-working {
+  width: 100%;
+
+  .ui-fieldset-legend-text {
+    color: #946;
+    font-weight: bold;
+  }
+
+  div .ui-fieldset-content {
+    display: flex;
+    flex-wrap: wrap;
+    margin-right: -0.5em;
+    margin-left: -0.5em;
+    margin-top: -0.5em;
+    align-items: stretch;
+  }
+}
+
+.icon-button {
+  background: transparent;
+  border: none;
+  display: flex;
+  cursor: pointer;
+  margin-top: -0.188rem;
+
+  &:hover {
+    color: #946;
+  }
+}
+
+.form-group {
+  flex-grow: 444;
+  display: flex;
+
+  /* justify-content: space-between; */
+  .label {
+    padding-right: 0.938rem;
+    align-self: center;
+    width: 9.375rem;
+    text-align: right;
+  }
+
+  .left-label {
+    text-align: left;
+  }
+
+  .small-label {
+    width: 3.125rem;
+  }
+
+  .long-label {
+    width: 18.75rem;
+  }
+
+  .label-no-limit {
+    width: 100%;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+  }
+
+  textarea {
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    box-sizing: border-box;
+  }
+
+  .alert-danger {
+    color: red;
+  }
+}
+
+.no-flex {
+  display: initial;
+}
+
+.box-aziende {
+  ::ng-deep p-select {
+    width: 100%;
+
+    .ui-dropdown {
+      width: 100%;
+    }
+  }
+}
+
+.dichiarazione-finale {
+  padding-top: 0;
+  padding-bottom: 0;
+
+  li {
+    white-space: pre-wrap;
+  }
+}
+
+.footer {
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  margin: 0.625rem auto;
+}

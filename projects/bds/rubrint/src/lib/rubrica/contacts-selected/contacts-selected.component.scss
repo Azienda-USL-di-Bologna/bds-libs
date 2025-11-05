@@ -1,0 +1,46 @@
+:host {
+  height: 100%;
+  width: 100%;
+}
+
+h3 {
+  margin: 0.3rem;
+  white-space: nowrap;
+}
+
+.container-contacts-selected {
+  -moz-height: calc(100% - 3.063rem);
+  -webkit-height: calc(100% - 3.063rem);
+  height: calc(100% - 3.063rem);
+
+  .box-table {
+    height: 50%;
+  }
+
+  .slider {
+    position: relative;
+    cursor: row-resize;
+    border: solid 0.06rem grey;
+    height: 0.9rem !important;
+    border-right: none;
+    border-left: none;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .slider span {
+    position: absolute;
+    left: 50%;
+    margin-left: -0.6rem;
+    margin: 0.19rem 0 0 0.13rem;
+    width: 1.3rem;
+    height: 0.438rem;
+    display: block;
+    border-top: 0.06rem solid #ccc;
+    border-bottom: 0.06rem solid #ccc;
+  }
+}
+
+.box-table-full-height {
+  height: 100%;
+}

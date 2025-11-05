@@ -1,0 +1,39 @@
+<main #container class="container-organigramma p-col">
+  <div
+    #leftContainer
+    class="left-container"
+    >
+  <lib-structures
+    [showCalendar]="true"
+    (selectionEmitter)="structuresSelectionEmit($event)"
+    class="structures"
+    [azienda]="aziendaSelezionata">
+  </lib-structures>
+  </div>
+  <div #slider class="slider">
+    <span></span>
+  </div>
+  <div #rightContainer class="right-container">
+    <div class="detail-wrapper">
+      @switch (mode) {
+        @case (organigrammaMode.DETTAGLIO) {
+          <lib-structure-detail
+            [dataRiferimento]="dataRiferimento"
+            [dataOrganigrammaMode]="dataOrganigrammaMode"
+            [strutturaSelezionata]="strutturaSelezionataPerDettaglio"
+            [utenteStrutturaSelezionato]="utenteStrutturaPerDettaglio">
+          </lib-structure-detail>
+        }
+        @case (organigrammaMode.RUBRICA) {
+          <lib-detail-for-rubrica
+            [strutturaSelezionata]="strutturaSelezionataPerDettaglio"
+            [utenteStrutturaSelezionato]="utenteStrutturaPerDettaglio">
+          </lib-detail-for-rubrica>
+        }
+        @default {
+          <h3 class="no-struttura">Nessuna struttura selezionata</h3>
+        }
+      }
+    </div>
+  </div>
+</main>

@@ -1,0 +1,39 @@
+<mat-menu
+  #childMenu="matMenu"
+  [overlapTrigger]="false"
+  >
+  @for (child of items; track child) {
+    <span>
+      <!-- Handle branch node menu items -->
+      @if (child.children && child.children.length > 0) {
+        <span>
+          <button
+            mat-menu-item
+            color="primary"
+            [matMenuTriggerFor]="menu.childMenu"
+            >
+            <!-- <mat-icon>{{child.iconName}}</mat-icon> -->
+            <span [title]="child.descrizione">{{ child.descrizione }}</span>
+          </button>
+          <submenus
+            #menu
+            [items]="child.children"
+            [executeAction]="executeAction"
+          ></submenus>
+        </span>
+      }
+      <!-- Handle leaf node menu items -->
+      @if (!child.children || child.children.length === 0) {
+        <span>
+          <button
+            mat-menu-item
+            (click)="executeAction(child)"
+            >
+            <!-- <mat-icon>{{child.iconName}}</mat-icon> -->
+            <span [title]="child.descrizione">{{ child.descrizione }}</span>
+          </button>
+        </span>
+      }
+    </span>
+  }
+</mat-menu>

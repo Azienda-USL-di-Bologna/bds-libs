@@ -1,0 +1,1493 @@
+@if (loggedUserIsImportatorePregressi) {
+<p-toolbar styleClass="tip-toolbar">
+  <div class="zero-row row">
+    <div class="field">
+      <label class="field-label">Azienda</label>
+      <lib-aziende-autocomplete
+        style="padding: 0rem"
+        [(azienda)]="azienda"
+        (onChange)="onChangeAzienda()"
+        [idAziendeSceglibili]="idAziendeSceglibili"
+      >
+      </lib-aziende-autocomplete>
+    </div>
+    @if (true) {
+    <div class="field sessione-iportazione">
+      <label class="field-label">Sessione di importazione selezionata</label>
+      <div class="autocomplete-importazione-container">
+        @if (!inEditingNomeImportazione) {
+        <p-autoComplete
+          [(ngModel)]="sessioneImportazioneSelezionata"
+          [showEmptyMessage]="true"
+          emptyMessage="Nessuna sessione trovata"
+          [suggestions]="filteredSessioniAzienda"
+          (completeMethod)="filterSessioniAzienda($event)"
+          optionLabel="nome"
+          size="large"
+          (onSelect)="onSelectSession($any($event)?.value?.id)"
+          appendTo="body"
+          [dropdown]="true"
+          class="nome-importazione"
+        >
+        </p-autoComplete>
+        } @if (inEditingNomeImportazione) {
+        <div class="field div-rinomina">
+          <input
+            type="text"
+            pInputText
+            pSize="large"
+            class="rinomina-input"
+            [(ngModel)]="rinomina"
+          />
+          @if (inEditingNomeImportazione) {
+          <p-button
+            icon="pi pi-check icons"
+            size="large"
+            pTooltip="Conferma"
+            tooltipPosition="bottom"
+            label=""
+            (onClick)="onRinomina(); inEditingNomeImportazione = !inEditingNomeImportazione"
+          />
+          } @if (inEditingNomeImportazione) {
+          <p-button
+            icon="pi pi-times "
+            pTooltip="Annulla"
+            size="large"
+            tooltipPosition="bottom"
+            class="icon"
+            label=""
+            (onClick)="inEditingNomeImportazione = !inEditingNomeImportazione"
+          />
+          }
+        </div>
+        } @if (sessioneImportazioneSelezionata && !inEditingNomeImportazione) {
+        <p-button
+          class="icon"
+          pTooltip="Rinomina"
+          tooltipPosition="bottom"
+          icon="pi pi-pencil "
+          size="large"
+          label=""
+          (onClick)="inEditingNomeImportazione = !inEditingNomeImportazione; rinomina = sessioneImportazioneSelezionata.nome"
+        />
+        }
+        <p-button
+          icon="pi pi-plus"
+          class="icon button-nuova-importazione"
+          label="Crea nuova sessione di importazione"
+          (onClick)="onClearSession()"
+          size="large"
+        />
+      </div>
+    </div>
+    }
+  </div>
+  <div class="rows-container">
+    <div class="second-row row">
+      <div
+        class="field"
+        style="width: 19rem"
+      >
+        <label class="field-label">Tipologia</label>
+        <p-select
+          [options]="tipologie"
+          optionValue="value"
+          optionLabel="label"
+          size="large"
+          [(ngModel)]="tipologiaDocumento"
+          (onChange)="onChangeTipologia()"
+          placeholder="Seleziona una tipologia"
+          [disabled]="!!sessioneImportazioneSelezionata"
+        >
+        </p-select>
+      </div>
+      @if (this.tipologiaDocumento) {
+      <div class="field struttura-default">
+        <label class="field-label">Struttura di default</label>
+        <lib-structures-autocomplete
+          class="struttura"
+          style="padding: 0rem"
+          [enabled]="!!azienda && !sessioneImportazioneSelezionata"
+          [azienda]="azienda"
+          [strutturaIniziale]="strutturaDefault"
+          [tooltip]="tooltipStruttura"
+          (strutturaSelezionataEmit)="strutturaDefault = $event"
+          [showPool]="false"
+          [dataOrganigrammaMode]="dataOrganigrammaMode"
+        >
+        </lib-structures-autocomplete>
+      </div>
+      } @if (tipologiaDocumento && tipologiaDocumento !== TipologieDocumentiTip.ARCHIVI) {
+      <div class="field">
+        <label
+          class="field-label"
+          [ngClass]="!archivioDefault ? 'red-label' : ''"
+        >
+          Fascicolo di default
+        </label>
+        <app-archivio-ricerca
+          [idAzienda]="azienda.id"
+          [archivio]="archivioDefault"
+          [tooltip]="tooltipFascicolo"
+          (archivioSelectedEvent)="archivioSelectedEvent($event.arch)"
+          [enabled]="!!azienda && !sessioneImportazioneSelezionata"
+        >
+        </app-archivio-ricerca>
+      </div>
+      } @if (tipologiaDocumento && tipologiaDocumento === TipologieDocumentiTip.ARCHIVI) {
+      <div class="field">
+        <label class="field-label">Vicario di default</label>
+        <lib-users-autocomplete
+          [enabled]="!!azienda && !sessioneImportazioneSelezionata"
+          [azienda]="azienda"
+          [showPool]="false"
+          [dataOrganigrammaMode]="dataOrganigrammaMode"
+        >
+        </lib-users-autocomplete>
+      </div>
+      }
+      <div class="field separatore">
+        <label class="field-label">Separatore CSV</label>
+        <input
+          type="text"
+          pSize="large"
+          pInputText
+          [(ngModel)]="separatore"
+        />
+      </div>
+    </div>
+  </div>
+</p-toolbar>
+} @if (loggedUserIsImportatorePregressi && idSessioneImportazione !== undefined) {
+<p-table
+  stripedRows
+  #dtCSV
+  ariaLabel="Tabella pregressi da importare"
+  [value]="oggettiImportanti"
+  dataKey="id"
+  [columns]="filteredColumns"
+  [lazy]="true"
+  [lazyLoadOnInit]="false"
+  (onLazyLoad)="onLazyLoad($any($event))"
+  (onEditCancel)="onEdit($event, 'cancel')"
+  (onEditInit)="onEdit($event, 'init')"
+  (onEditComplete)="onEdit($event, 'complete')"
+  [rows]="rowsNumber"
+  [loading]="loading"
+  scrollHeight="flex"
+  [scrollable]="true"
+  [virtualScroll]="true"
+  [virtualScrollDelay]="150"
+  [virtualScrollItemSize]="54"
+  [reorderableColumns]="true"
+  styleClass="p-table-tip"
+  tableStyleClass="tip-table-body"
+>
+  <!-- CAPTION DELLA TABELLA -->
+  <ng-template pTemplate="caption">
+    <div class="left-content">
+      <!-- RICERCA -->
+      <span class="box-ricerca">
+        <p-iconfield
+          iconposition="left"
+          class="p-iconfield ricerca p-iconfield-left"
+        >
+          <p-inputicon class="p-inputicon">
+            <i class="pi pi-search"></i>
+          </p-inputicon>
+          <input
+            #inputGobalFilter
+            pInputText
+            type="text"
+            (input)="removeSort(); applyFilterGlobal($event, 'equals')"
+            placeholder="Ricerca..."
+          />
+        </p-iconfield>
+        <!-- BOTTONE AGGIORNA RICERCA -->
+        <p-button
+          class="p-button-outlined refresh-button"
+          icon="pi pi-filter"
+          pTooltip="Applica i filtri. Aggiorna"
+          aria-label="Applica i filtri"
+          tooltipPosition="bottom"
+          (click)="resetPaginationAndLoadData()"
+        ></p-button>
+        <!-- BOTTONE RESETTA RICERCA -->
+        <!-- <button
+                  class="p-button-outlined alarm-button"
+                  icon="pi pi-filter-slash"
+                  pTooltip="Ripristina filtri iniziali"
+                  aria-label="Ripristina filtri iniziali"
+                  tooltipPosition="bottom"
+                  (click)="'inputGobalFilter.value = null; clear()'">
+                </button> -->
+      </span>
+      <span class="filtri-stato">
+        <p-selectbutton
+          [options]="tipologieErrore"
+          [(ngModel)]="selectedErrore"
+          optionLabel="value"
+          [multiple]="true"
+          (onOptionClick)="onSelectButtonErrore($event)"
+        >
+          <ng-template
+            #item
+            let-item
+          >
+            <div
+              role="button"
+              pripple=""
+              class="p-ripple p-button p-component"
+              [ngClass]="item.class"
+              tabindex="0"
+            >
+              <span class="stato-label">{{ item.label }}</span>
+            </div>
+            <!--  <div
+                    role="button"
+                    pripple=""
+                    class="p-ripple p-element p-button p-component"
+                    [ngClass]="item.class"
+                    aria-pressed="false"
+                    aria-label="Info"
+                    tabindex="0"
+                    aria-labelledby="INFO"> -->
+            <!-- <span class="p-button-label" [ngClass]="item.class">{{item.label}}</span> -->
+            <!-- </div> -->
+          </ng-template>
+        </p-selectbutton>
+        <!-- <label>Filtra per errore:</label>
+              <p-tag icon="pi pi-info-circle" severity="info" value="Info"></p-tag>
+              <p-tag icon="pi pi-exclamation-triangle" severity="warning" value="Attenzione"></p-tag>
+              <p-tag icon="pi pi-times" severity="danger" value="Errore"></p-tag> -->
+      </span>
+    </div>
+    <div class="right-content">
+      @if (activeSpinner) {
+      <p-progressSpinner
+        [style]="{ width: '2rem', height: '2rem', marginRight: '7px' }"
+        strokeWidth="8"
+        fill="#FFFFFF"
+        animationDuration=".5s"
+      >
+      </p-progressSpinner>
+      }
+      <!-- UPLOAD CSV -->
+      <p-fileUpload
+        #importaCSV
+        icon="pi pi-plus"
+        chooseLabel="Carica CSV"
+        [disabled]="
+          !(
+            tipologiaDocumento &&
+            azienda &&
+            strutturaDefault &&
+            ((archivioDefault && tipologiaDocumento !== TipologieDocumentiTip.ARCHIVI) ||
+              (vicarioDefault && tipologiaDocumento === TipologieDocumentiTip.ARCHIVI)) &&
+            separatore
+          )
+        "
+        mode="basic"
+        name="demo[]"
+        accept=".csv"
+        [customUpload]="true"
+        [maxFileSize]="100000000"
+        invalidFileSizeMessageSummary="{0}: Dimensione del file non valida! "
+        invalidFileSizeMessageDetail="La dimensione massima di upload è di 100 Megabyte "
+        invalidFileTypeMessageSummary="{0}: Tipo di file non valido! "
+        invalidFileTypeMessageDetail="Tipi di file consentiti: .csv "
+        (uploadHandler)="uploadHandler($event)"
+        (onError)="onError($event)"
+        [auto]="true"
+      >
+      </p-fileUpload>
+      <p-button
+        icon="pi pi-sync"
+        label="Rivalida"
+        [disabled]="importaESalvaDisabled"
+        (onClick)="rivalidaPregressi()"
+      >
+      </p-button>
+      <!-- IMPORTA E SALVA -->
+      <p-button
+        icon="pi pi-upload"
+        label="Importa e salva"
+        [disabled]="importaESalvaDisabled"
+        (onClick)="importaPregressi()"
+      >
+      </p-button>
+      <!-- BOTTONE FUNZIONI -->
+      <i
+        class="pi p-mr-2 pi-cog funzionigear"
+        (click)="functionsSelection.toggle($event)"
+        tooltipPosition="bottom"
+      >
+      </i>
+      <p-tieredMenu
+        appendTo="body"
+        #functionsSelection
+        [model]="toolbarFunctionItems"
+        [popup]="true"
+      >
+      </p-tieredMenu>
+      <!-- SELEZIONE COLONNE -->
+      <!-- <p-multiSelect #ms
+            [options]="referenceTableComponent.selectableColumns"
+            [(ngModel)]="referenceTableComponent.selectedColumns"
+            (onChange)="referenceTableComponent.onChangeSelectedColumns($event)"
+            optionLabel="header"
+            optionDisabled="selectionDisabled"
+            [showHeader]="false"
+            selectedItemsLabel="{0} colonne selezionate"
+            dataKey="field"
+            placeholder="Scegli le colonne da visualizzare"
+            aria-label="Scegli le colonne da visualizzare">
+            <ng-template let-column pTemplate="item"  >
+              <div class="column-item">
+                <span >{{column.header}}</span></span>
+              </div>
+            </ng-template>
+          </p-multiSelect> -->
+    </div>
+  </ng-template>
+  <!-- TEMPLATE PER HEADERS -->
+  <ng-template
+    pTemplate="header"
+    let-columns
+  >
+    <tr>
+      @for (col of columns; track col) {
+      <th
+        [ngClass]="col.headerClass"
+        pFrozenColumn
+        [frozen]="col.field === 'stato'"
+      >
+        <div class="headers-text">{{ col.header }}</div>
+      </th>
+      }
+    </tr>
+  </ng-template>
+  <!-- TEMPLATE PER BODY -->
+  <ng-template
+    pTemplate="body"
+    let-rowData
+    let-columns="columns"
+    let-index="rowIndex"
+  >
+    <tr
+      [pSelectableRow]="rowData"
+      class="row-height"
+      [pEditableRow]="rowData"
+    >
+      @for (col of columns; track col) {
+      <td
+        [pEditableColumn]="rowData"
+        [pEditableColumnField]="col.field"
+        [pEditableColumnRowIndex]="index"
+        alignFrozen="left"
+        pFrozenColumn
+        [frozen]="col.field === 'stato'"
+        [class.scrollable-column]="col.fieldType === 'string'"
+        [ngClass]="rowData.bodyClasses[col.field]"
+        [pTooltip]="rowData.bodyTooltip[col.field]"
+        pEditableColumn
+      >
+        @switch (col.field) { 
+          @case ('stato') {
+            <div>
+              <span>{{ rowData.statoVisualizzazione }}</span>
+            </div>
+          } 
+          @case ('registro') {
+            <p-cellEditor>
+              <ng-template pTemplate="input">
+                <input
+                  pInputText
+                  type="text"
+                  [(ngModel)]="rowData.registro"
+                />
+              </ng-template>
+              <ng-template pTemplate="output">
+                <div>
+                  <span>{{ rowData.registro }}</span>
+                </div>
+              </ng-template>
+            </p-cellEditor>
+          } @case ('numero') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.numero"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.numero }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('anno') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.anno"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.anno }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('oggetto') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <textarea
+              pInputTextarea
+              type="text"
+              [(ngModel)]="rowData.oggetto"
+            ></textarea>
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.oggetto }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('dataAdozione') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.dataAdozione"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.dataAdozione }}</span>
+            </div>
+            
+          </ng-template>
+        </p-cellEditor>
+        } @case ('dataRegistrazione') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.dataRegistrazione"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.dataRegistrazione }}</span>
+            </div>
+            
+          </ng-template>
+        </p-cellEditor>
+        } @case ('dataArrivo') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.dataArrivo"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.dataArrivo }}</span>
+            </div>
+            
+          </ng-template>
+        </p-cellEditor>
+        } @case ('destinatariInterni') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.destinatariInterni"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.destinatariInterni }}</span>
+            </div>
+            
+          </ng-template>
+        </p-cellEditor>
+        } @case ('destinatariInterniA') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.destinatariInterniA"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.destinatariInterniA }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('destinatariInterniCC') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.destinatariInterniCC"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.destinatariInterniCC }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('destinatariPrincipali') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.destinatariPrincipali"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.destinatariPrincipali }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('descrizioneIndirizziPrincipali') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.descrizioneIndirizziPrincipali"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.descrizioneIndirizziPrincipali }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('indirizziAltriDestinatari') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.indirizziAltriDestinatari"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.indirizziAltriDestinatari }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('altriDestinatari') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.altriDestinatari"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.altriDestinatari }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('descrizioneAltriIndirizzi') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.descrizioneAltriIndirizzi"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.descrizioneAltriIndirizzi }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('indirizziDestinatariPrincipali') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.indirizziDestinatariPrincipali"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.indirizziDestinatariPrincipali }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('indirizziDestinatariEsterni') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.indirizziDestinatariEsterni"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.indirizziDestinatariEsterni }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('nomiDestinatariEsterni') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.nomiDestinatariEsterni"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.nomiDestinatariEsterni }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('adottatoDa') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.adottatoDa"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.adottatoDa }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('direttoreGenerale') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.direttoreGenerale"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.direttoreGenerale }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('vicarioDirettoreGenerale') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.vicarioDirettoreGenerale"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.vicarioDirettoreGenerale }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('direttoreSanitario') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.direttoreSanitario"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.direttoreSanitario }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('direttoreAmministrativo') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.direttoreAmministrativo"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.direttoreAmministrativo }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('propostoDa') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.propostoDa"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.propostoDa }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('proponente') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.proponente"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.proponente }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('protocollatoDa') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.protocollatoDa"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.protocollatoDa }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('protocolloEsterno') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.protocolloEsterno"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.protocolloEsterno }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('dataProtocolloEsterno') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.dataProtocolloEsterno"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.dataProtocolloEsterno }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('pecMittente') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.pecMittente"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.pecMittente }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('indirizzoMittente') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.indirizzoMittente"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.indirizzoMittente }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('mittente') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.mittente"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.mittente }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('mezzo') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.mezzo"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.mezzo }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('firmatari') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.firmatari"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.firmatari }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('firmatario') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.firmatario"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.firmatario }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('pareri') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.pareri"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.pareri }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('redattore') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.redattore"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.redattore }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('visto') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.visto"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.visto }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('idFascicoloPregresso') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.idFascicoloPregresso"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.idFascicoloPregresso }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('nome') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.nome"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.nome }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('tipo') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.tipo"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.tipo }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('categoria') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.categoria"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.categoria }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('classe') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.classe"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.classe }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('sottoclasse') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.sottoclasse"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.sottoclasse }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('apertoDa') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.apertoDa"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.apertoDa }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('responsabile') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.responsabile"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.responsabile }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('strutturaResponsabile') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.strutturaResponsabile"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.strutturaResponsabile }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('vicario') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.vicario"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.vicario }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('dataChiusura') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.dataChiusura"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.dataChiusura }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('collegamentoAltroFascicolo') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.collegamentoAltroFascicolo"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.collegamentoAltroFascicolo }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('fascicolazione') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.fascicolazione"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.fascicolazione }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('classificazione') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.classificazione"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.classificazione }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('visibilitaLimitata') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.visibilitaLimitata"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.visibilitaLimitata }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('riservato') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.riservato"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.riservato }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('allegati') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.allegati"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.allegati }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('annotazioni') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.annotazioni"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.annotazioni }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('numeroPubblicazione') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.numeroPubblicazione"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.numeroPubblicazione }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('dataInizio') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.dataInizio"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.dataInizio }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('dataFine') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.dataFine"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.dataFine }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('annoPubblicazione') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.annoPubblicazione"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.annoPubblicazione }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('dataEsecutivita') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.dataEsecutivita"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.dataEsecutivita }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('controlloRegionale') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.controlloRegionale"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.controlloRegionale }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('conservato') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.conservato"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.conservato }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('collegamentoPrecedente') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.collegamentoPrecedente"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.collegamentoPrecedente }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('sottofascicoliInserti') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.sottofascicoliInserti"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.sottofascicoliInserti }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('note') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.note"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.note }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('descrizione') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.descrizione"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.descrizione }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('annullato') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.annullato"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.annullato }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('noteAnnullamento') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.noteAnnullamento"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.noteAnnullamento }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('dataAnnullamento') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.dataAnnullamento"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.dataAnnullamento }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('dataInvioConservazione') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.dataInvioConservazione"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.dataInvioConservazione }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } @case ('strutturaVisibilita') {
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.strutturaVisibilita"
+            />
+          </ng-template>
+          <ng-template pTemplate="output">
+            <div>
+              <span>{{ rowData.strutturaVisibilita }}</span>
+            </div>
+          </ng-template>
+        </p-cellEditor>
+        } }
+      </td>
+      }
+    </tr>
+  </ng-template>
+  <!-- No Records-->
+  <ng-template
+    pTemplate="emptymessage"
+    let-columns
+  >
+    <tr>
+      <td
+        [attr.colspan]="10"
+        class="emptyMessage"
+      >
+        <!-- filteredColumns.length -->
+        <h3>Seleziona una sessione precedente o la Tipologia e carica un nuovo CSV</h3>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+}
+
+<p-toast key="tipToast"></p-toast>

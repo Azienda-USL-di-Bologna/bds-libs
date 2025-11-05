@@ -1,0 +1,18 @@
+{
+  "name": "@bds/jwt-login",
+  "version": "20.0.2",
+  "peerDependencies": {
+    "@angular/common": "^20.1.6",
+    "@angular/compiler": "^20.1.6",
+    "@angular/core": "^20.1.6",
+    "@angular/forms": "^20.1.6",
+    "@angular/platform-browser": "^20.1.6",
+    "@angular/platform-browser-dynamic": "^20.1.6",
+    "rxjs": "^7.8.2",
+    "zone.js": "^0.15.1",
+    "@ng-idle/core": "^16.0.0",
+    "@ng-idle/keepalive": "^16.0.0",
+    "@bds/common-tools": "^20.0.0",
+    "@bds/internauta-model": "^20.0.0"
+  }
+}

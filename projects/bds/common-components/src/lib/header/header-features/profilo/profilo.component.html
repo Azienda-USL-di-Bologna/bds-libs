@@ -1,0 +1,206 @@
+<div class="vertical-container-profilo-utente">
+  <p-card styleClass="card-class card-immagine-nome">
+    <img
+      class="img-circle user-img"
+      src="assets/images/user-default.png"
+      alt="Foto utente"
+      />
+      <strong class="user-label">{{ profilo.nome }} {{ profilo.cognome }}</strong>
+    </p-card>
+    <div class="right-box">
+      <div class="buttons-bar">
+        @if (showSmartWorkingButton) {
+          <p-button
+            label="Richiesta Smart Working"
+            (onClick)="showSmartWorkingPopupDialog()"
+          ></p-button>
+        }
+        @if (true) {
+          <p-button
+            label="Impostazioni firma"
+            (onClick)="showImpostazioniFirmaPopup = true"
+          ></p-button>
+        }
+      </div>
+      <p-card header="Informazioni personali" >
+        <div class="flex flex-row gap-8">
+          <div class="">
+            <label
+              class="p-col-4 d-inline"
+              style="font-weight: bold"
+              >
+              Nome:
+            </label>
+            <div class="p-col-8 d-inline">{{ profilo.nome }}</div>
+            <label
+              class="p-col-4 d-inline"
+              style="font-weight: bold"
+              >
+              Email:
+            </label>
+            <div class="p-col-8 d-inline">{{ profilo.email }}</div>
+            <label
+              class="p-col-4 d-inline"
+              style="font-weight: bold"
+              >
+              Aziende:
+            </label>
+            <div class="p-col-8 d-inline">{{ profilo.aziende.join(", ") }}</div>
+            <div style="display: flex">
+              <label
+                class="p-col-4 d-inline"
+                style="font-weight: bold"
+                >
+                Ruoli:
+              </label>
+              <div
+                class="d-inline"
+                style="padding: 0.5em"
+                >
+                @for (ruolo of profilo.ruoli; track ruolo) {
+                  <span> {{ ruolo }} <br /> </span>
+                }
+              </div>
+            </div>
+            <div style="display: flex">
+              <label
+                class="p-col-4 d-inline"
+                style="font-weight: bold"
+                >
+                Attività In Corso:
+              </label>
+
+              <div class="p-col-8 d-inline container-profilo">
+                <div class="item">
+                  <!-- <p-inputNumber [(ngModel)]="workingObjectNumber" [disabled]="true"></p-inputNumber> -->
+                  {{ workingObjectNumber }}
+                </div>
+                <button
+                  class="pi pi-refresh refresh-button item"
+                  (click)="loadWorkingObjcetsNumber()"
+                ></button>
+                <p-progressSpinner
+                  [style.visibility]="workingObjectsLoading ? 'visible' : 'hidden'"
+                  styleClass="refresh-button-spinner"
+                  class="item"
+                ></p-progressSpinner>
+              </div>
+            </div>
+          </div>
+          <div class="">
+            <label
+              class="p-col-4 d-inline"
+              style="font-weight: bold"
+              >
+              Cognome:
+            </label>
+            <div class="p-col-8 d-inline">{{ profilo.cognome }}</div>
+            <label
+              class="p-col-4 d-inline"
+              style="font-weight: bold"
+              >
+              Telefono:
+            </label>
+            <div class="p-col-8 d-inline">{{ profilo.telefono }}</div>
+            <label
+              class="p-col-4 d-inline"
+              style="font-weight: bold"
+              >
+              Codice fiscale:
+            </label>
+            <div class="p-col-8 d-inline">{{ profilo.codiceFiscale }}</div>
+            <label
+              class="p-col-4 d-inline"
+              style="font-weight: bold"
+              >
+              Accessibile:
+            </label>
+            <div class="p-col-8 d-inline">
+              <p-toggleswitch
+                (onChange)="save($event)"
+                [(ngModel)]="profilo.accessibile"
+              />
+            </div>
+          </div>
+        </div>
+      </p-card>
+  </div>
+</div>
+
+<p-dialog
+  appendTo="body"
+  header="Richiesta Smart Working"
+  [(visible)]="showSmartWorkingPopup"
+  [focusOnShow]="true"
+  [modal]="true"
+  [maximizable]="false"
+  [baseZIndex]="10000"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '70vw', height: '80vh', overflow: 'hidden', maxHeight: '80vh' }"
+  styleClass="smart-working-dialog"
+  >
+  <prp-smart-working (smartWorkingOnClose)="showSmartWorkingPopup = false"></prp-smart-working>
+</p-dialog>
+
+<p-dialog
+  appendTo="body"
+  header="Nessuna Azienda Attiva "
+  [(visible)]="noAttiveAziende"
+  [focusOnShow]="true"
+  [modal]="true"
+  [maximizable]="false"
+  [baseZIndex]="10000"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '25vw', overflow: 'hidden', maxHeight: '80vh' }"
+  styleClass="smart-working-dialog"
+  >
+  <p>È necessario avere almeno un'azienda attiva per richiedere lo smart working!</p>
+  <ng-template pTemplate="footer">
+    <p-button
+      icon="pi pi-check"
+      (onClick)="noAttiveAziende = false"
+      label="Ok"
+      class="p-button-text"
+    ></p-button>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  appendTo="body"
+  header="Impostazioni firma"
+  [(visible)]="showImpostazioniFirmaPopup"
+  [focusOnShow]="true"
+  [modal]="true"
+  [maximizable]="false"
+  [baseZIndex]="100000"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '50rem', height: '54.375rem', maxHeight: '90vh' }"
+  styleClass="firma-dialog-container"
+  >
+  <impostazioni-firma (impostazioniFirmaOnClose)="showImpostazioniFirmaPopup = false"></impostazioni-firma>
+  <ng-template #footer>
+    <button
+      type="button"
+      pButton
+      icon="pi pi-download"
+      (click)="scaricaFirmaJNJ()"
+      label="Firma JNJ"
+    ></button>
+    <button
+      type="button"
+      pButton
+      icon="pi pi-times"
+      (click)="showImpostazioniFirmaPopup = false"
+      label="Chiudi"
+      class="ui-button-secondary"
+    ></button>
+  </ng-template>
+</p-dialog>
+<p-toast
+  [style]="{ marginTop: '5rem' }"
+  key="sendSmartWorkingMailSuccess"
+  position="top-center"
+></p-toast>

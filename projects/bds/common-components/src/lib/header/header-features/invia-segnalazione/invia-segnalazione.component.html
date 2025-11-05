@@ -1,0 +1,467 @@
+<section class="main-container">
+  <div class="header-container">
+    <h3 class="form-header">Apri una nuova segnalazione</h3>
+    <img
+      class="logo"
+      src="assets/images/logo_icon.png"
+      alt="logo"
+      />
+    </div>
+    <form
+      [formGroup]="segnalazioneForm"
+      (ngSubmit)="onSubmit()"
+      >
+      <ul>
+        <li>
+          <!-- Azienda -->
+          <div class="azienda-and-icon">
+            <label for="azienda">Azienda* </label>
+            <p-autoComplete
+              [suggestions]="filteredAziende"
+              (completeMethod)="filterAziende($event)"
+              placeholder="Seleziona..."
+              optionLabel="descrizione"
+              [dropdown]="true"
+              formControlName="azienda"
+              [forceSelection]="true"
+              (onSelect)="selectAzienda($event.value); loadStruttura($event.value)"
+              [forceSelection]="true"
+              [required]="true"
+              >
+            </p-autoComplete>
+            <button
+              type="button"
+              (mouseenter)="overlayCentroDiGestione.toggle($event)"
+              (mouseleave)="overlayCentroDiGestione.toggle($event)"
+              class="icon-button"
+              >
+              <em
+                class="pi pi-info-circle"
+                style="font-size: 2em"
+              ></em>
+            </button>
+          </div>
+          <p-popover
+            #overlayCentroDiGestione
+            appendTo="body"
+            [baseZIndex]="10000000000000"
+            >
+            <ul style="width: 8.5rem">
+              <li>L'azienda dove si presenta il problema</li>
+            </ul>
+          </p-popover>
+          @if ((azienda.dirty || azienda.touched) && azienda.errors?.required) {
+            <div
+              class="error-text"
+              >
+              L'Azienda è obbligatoria.
+            </div>
+          }
+        </li>
+        <li class="flex">
+          <!-- Cognome -->
+          <span class="flex">
+            <label for="cognome">Cognome* </label>
+            <input
+              name="cognome"
+              type="text"
+              formControlName="cognome"
+              required
+              pInputText
+              />
+              @if ((cognome.dirty || cognome.touched) && cognome.errors?.required) {
+                <div
+                  class="error-text"
+                  >
+                  Il cognome è obbligatorio.
+                </div>
+              }
+            </span>
+            <span class="flex">
+              <!-- Nome -->
+              <label for="name">Nome* </label>
+              <input
+                name="name"
+                type="text"
+                formControlName="nome"
+                required
+                pInputText
+                />
+                @if ((nome.dirty || nome.touched) && nome.errors?.required) {
+                  <div
+                    class="error-text"
+                    >
+                    Il nome è obbligatorio.
+                  </div>
+                }
+              </span>
+            </li>
+            <li>
+              <!-- Struttura -->
+              <div class="azienda-and-icon">
+                <label for="struttura"> Struttura di appartenenza* </label>
+                <p-autoComplete
+                  formControlName="struttura"
+                  [suggestions]="filteredStruttura"
+                  (completeMethod)="filterStruttura($event)"
+                  [placeholder]="filteredStruttura.length === 0 ? 'Nessuna struttura attiva ' : 'Seleziona...'"
+                  optionLabel="nome"
+                  [dropdown]="true"
+                  [forceSelection]="true"
+                  (onSelect)="selectStruttura($event.value)"
+                  [forceSelection]="true"
+                  [required]="false"
+                  [readonly]="true"
+                  >
+                </p-autoComplete>
+              </div>
+              @if ((struttura.dirty || struttura.touched) && struttura.errors?.required) {
+                <div
+                  class="error-text"
+                  >
+                  L'Afferenza è obbligatoria.
+                </div>
+              }
+            </li>
+            <!--  <li>
+            <label for="username">Username </label>
+            <input name="username" type="text" formControlName="username" required  pInputText />
+            <div class="error-text"
+              *ngIf="(username.dirty || username.touched) && username.errors?.required">
+              L'username è obbligatorio.
+            </div>
+          </li> -->
+          <li class="flex">
+            <span class="flex">
+              <!-- Telefono -->
+              <div class="flex">
+                <label for="telefono">Telefono* </label>
+                <input
+                  name="telefono"
+                  type="tel"
+                  formControlName="telefono"
+                  required
+                  pInputText
+                  />
+                </div>
+                @if ((telefono.dirty || telefono.touched) && telefono.errors?.required) {
+                  <div
+                    class="error-text"
+                    >
+                    Il telefono è obbligatorio.
+                  </div>
+                }
+                @if (telefono.invalid && telefono.errors?.pattern) {
+                  <div
+                    class="error-text"
+                    >
+                    Il telefono non è valido.
+                  </div>
+                }
+              </span>
+              <span class="flex">
+                <!-- Mail -->
+                <div class="flex">
+                  <label for="mail">Mail* </label>
+                  <p-autoComplete
+                    formControlName="mail"
+                    [suggestions]="filteredMails"
+                    (completeMethod)="filterMails($event)"
+                    placeholder="Email..."
+                    [dropdown]="utenteEmails.length > 0 ? true : false"
+                    (onSelect)="selectMail($event)"
+                    (onClear)="clearMail()"
+                    [required]="true"
+                    >
+                  </p-autoComplete>
+                </div>
+                @if ((mail.dirty || mail.touched) && mail.errors?.required) {
+                  <div
+                    class="error-text"
+                    >
+                    La mail è obbligatoria.
+                  </div>
+                }
+                @if (mail.invalid && mail.errors?.pattern) {
+                  <div
+                    class="error-text"
+                    >
+                    La mail non è valida.
+                  </div>
+                }
+              </span>
+            </li>
+            @if (usaNuoveFunzioniBabelForm) {
+              <li
+                class="flex"
+                >
+                <!-- Tipo segnalazione -->
+                <div class="flex">
+                  <label for="tipologiaSegnalazione">Tipo segnalazione* </label>
+                  <p-select
+                    formControlName="tipologiaSegnalazione"
+                    name="tipologiaSegnalazione"
+                    [options]="tipiSegnalazione"
+                    placeholder="Seleziona il tipo di segnalazione"
+                    [showClear]="true"
+                    >
+                  </p-select>
+                  @if ((tipologiaSegnalazione.dirty || tipologiaSegnalazione.touched) && tipologiaSegnalazione.errors?.required) {
+                    <div
+                      class="error-text"
+                      >
+                      Il tipo segnalazione è obbligatorio.
+                    </div>
+                  }
+                </div>
+                @if (tipologiaSegnalazione.value === 'CORREZIONE_DOCUMENTALE') {
+                  <div
+                    class="flex"
+                    >
+                    <label for="autorizzatore">Autorizzatore </label>
+                    <!-- {{tipologiaSegnalazione.value}} -->
+                    <input
+                      name="autorizzatore"
+                      type="text"
+                      disabled
+                      [value]="autorizzatore.value.idPersona.descrizione"
+                      pInputText
+                      /><!-- formControlName -->
+                    </div>
+                  }
+                </li>
+              }
+              <li>
+                <!-- Oggetto -->
+                <div class="flex">
+                  <div class="flex">
+                    <label for="oggetto">Oggetto* </label>
+                    <input
+                      name="oggetto"
+                      type="text"
+                      formControlName="oggetto"
+                      required
+                      pInputText
+                      />
+                    </div>
+                    @if ((oggetto.dirty || oggetto.touched) && oggetto.errors?.required) {
+                      <div
+                        class="error-text"
+                        >
+                        L'oggetto è obbligatorio.
+                      </div>
+                    }
+                  </div>
+                </li>
+                <li>
+                  <!-- Descrizione problema -->
+                  <label
+                    for="descrizione"
+                    class="d-block label-descrizione-problema no-images"
+                    style="width: 100%"
+                    >Descrizione del problema*
+                  </label>
+                  <span class="height-100 d-flex flex-1 min-height-0">
+                    <p-editor
+                      ngDefaultControl
+                      formControlName="descrizione"
+                      required
+                      (onInit)="editorInit($event)"
+                      >
+                      <ng-template pTemplate="header">
+                        <span class="ql-formats">
+                          <select class="ql-font"></select>
+                          <select class="ql-size"></select>
+                        </span>
+                        <span class="ql-formats">
+                          <button
+                            type="button"
+                            class="ql-bold"
+                            aria-label="Bold"
+                          ></button>
+                          <button
+                            type="button"
+                            class="ql-italic"
+                            aria-label="Italic"
+                          ></button>
+                          <button
+                            type="button"
+                            class="ql-underline"
+                            aria-label="Underline"
+                          ></button>
+                          <button
+                            type="button"
+                            class="ql-link"
+                            aria-label="Link"
+                          ></button>
+                        </span>
+                        <span class="ql-formats">
+                          <select
+                            title="Text Color"
+                            class="ql-color"
+                            defaultValue="rgb(0, 0, 0)"
+                            >
+                            <option
+                              value="rgb(0, 0, 0)"
+                              label="rgb(0, 0, 0)"
+                            ></option>
+                            <option
+                              value="rgb(0, 255, 0)"
+                              label="rgb(0, 255, 0)"
+                            ></option>
+                            <option
+                              value="rgb(255, 255, 255)"
+                              label="rgb(255, 255, 255)"
+                            ></option>
+                            <option
+                              value="rgb(255, 0, 0)"
+                              label="rgb(255, 0, 0)"
+                            ></option>
+                            <option
+                              value="rgb(0, 255, 255)"
+                              label="rgb(0, 255, 255)"
+                            ></option>
+                          </select>
+                          <span class="ql-format-separator"></span>
+                          <select
+                            title="Background Color"
+                            class="ql-background"
+                            defaultValue="rgb(255, 255, 255)"
+                            >
+                            <option
+                              value="rgb(0, 0, 0)"
+                              label="rgb(0, 0, 0)"
+                            ></option>
+                            <option
+                              value="rgb(0, 255, 0)"
+                              label="rgb(0, 255, 0)"
+                            ></option>
+                            <option
+                              value="rgb(255, 255, 255)"
+                              label="rgb(255, 255, 255)"
+                            ></option>
+                            <option
+                              value="rgb(255, 0, 0)"
+                              label="rgb(255, 0, 0)"
+                            ></option>
+                          </select>
+                        </span>
+                        <span class="ql-formats">
+                          <button
+                            class="ql-list"
+                            value="ordered"
+                          ></button>
+                          <button
+                            class="ql-list"
+                            value="bullet"
+                          ></button>
+                          <button
+                            type="button"
+                            class="ql-clean"
+                            aria-label="clean"
+                          ></button>
+                        </span>
+                      </ng-template>
+                    </p-editor>
+                  </span>
+                  @if ((descrizione.dirty || descrizione.touched) && descrizione.errors?.required) {
+                    <div
+                      class="error-text"
+                      >
+                      La descrizione è obbligatoria.
+                    </div>
+                  }
+                  @if (descrizione.invalid && descrizione.errors?.pattern) {
+                    <div
+                      class="error-text"
+                      >
+                      La descrizione non può contenere immagini.
+                    </div>
+                  }
+                </li>
+                <li>
+                  <!-- Allegati -->
+                  <label
+                    for="allegati"
+                    class="d-inline-flex optional"
+                    >Allegati
+                  </label>
+                  <div class="box-allegati">
+                    <p-fileUpload
+                      #fileInput
+                      name="file"
+                      [multiple]="true"
+                      [showUploadButton]="false"
+                      [showCancelButton]="false"
+                      [maxFileSize]="20000000"
+                      accept="image/*,.doc,.docx,.pdf"
+                      chooseLabel="Allega"
+                      (onSelect)="onSelect($event)"
+                      (onRemove)="onRemove($event)"
+                      styleClass="babel-color"
+                      [ngStyle]="{ width: '100%' }"
+                    ></p-fileUpload>
+                    <!-- <span class="ui-fileupload-choose ui-button-secondary custom-allegati" label="Allega" icon="pi pi-paperclip"
+                    pButton>
+                    <input #fileinput type="file" (change)="onFileChange($event, fileinput)" multiple="multiple">
+                  </span>
+                  <p-chips #allegati name="allegati" styleClass="custom-chips" formControlName="allegati">
+                    <ng-template let-item pTemplate="item">
+                      {{ item.name ? item.name : item.displayName }} ({{item.id ? formatSize(item.size) : formatSize(item.size,true)}})
+                      <em style="margin-right:1.5em"></em>
+                    </ng-template>
+                  </p-chips>
+                  <button pButton type="button" icon="pi pi-times"
+                    class="ui-fileupload-choose ui-button-secondary custom-rimuovi-allegati" (click)="clearAttachmentsField()"
+                    pTooltip="Svuota allegati">
+                  </button> -->
+                </div>
+              </li>
+            </ul>
+            <!-- Footer -->
+            <p-footer class="footer-class">
+              <button
+                type="button"
+                pButton
+                (click)="close()"
+                class="ui-button-raised ui-button-secondary button-styles custom-secondary-button"
+                label="Annulla"
+              ></button>
+              <button
+                type="submit"
+                pButton
+                [disabled]="!segnalazioneForm.valid"
+                class="ui-button-raised ui-button-secondary button-styles custom-secondary-button"
+                label="Invia"
+              ></button>
+            </p-footer>
+          </form>
+        </section>
+
+        <p-confirmDialog
+          #cd
+          key="inviaSegnalazione"
+          acceptLabel="Sì"
+          rejectLabel="No"
+          appendTo="body"
+          [style]="{ width: '20vw' }"
+          >
+          <ng-template #footer let-onAccept="onAccept" let-onReject="onReject">
+            <button
+              type="button"
+              pButton
+              icon="pi pi-check"
+              label="Sì"
+              (click)="onAccept()"
+              class="confirm-buttons ui-button-raised ui-button-secondary custom-secondary-button"
+            ></button>
+            <button
+              type="button"
+              pButton
+              icon="pi pi-times"
+              label="No"
+              (click)="onReject()"
+              class="confirm-buttons ui-button-raised ui-button-secondary custom-secondary-button"
+            ></button>
+          </ng-template>
+        </p-confirmDialog>

@@ -1,0 +1,329 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "cli": {
+    "analytics": false
+  },
+  "version": 1,
+  "newProjectRoot": "projects",
+  "projects": {
+    "bds-lib": {
+      "root": "",
+      "sourceRoot": "src",
+      "projectType": "application",
+      "prefix": "app",
+      "schematics": {},
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:application",
+          "options": {
+            "outputPath": {
+              "base": "dist/bds-lib"
+            },
+            "index": "src/index.html",
+            "polyfills": ["zone.js"],
+            "tsConfig": "src/tsconfig.app.json",
+            "assets": ["src/favicon.ico", "src/assets"],
+            "styles": [
+              "./node_modules/@angular/material/prebuilt-themes/pink-bluegrey.css",
+              "src/styles.css",
+              "node_modules/@fortawesome/fontawesome-free/css/all.css"
+            ],
+            "scripts": [],
+            "browser": "src/main.ts"
+          },
+          "configurations": {
+            "production": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": {
+                "scripts": true,
+                "styles": true,
+                "vendor": true,
+                "hidden": false
+              },
+              "namedChunks": true,
+              "aot": true
+            }
+          }
+        },
+        "serve": {
+          "builder":  "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "buildTarget": "bds-lib:build"
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "bds-lib:build:production"
+            }
+          }
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "buildTarget": "bds-lib:build"
+          }
+        }
+      }
+    },
+
+    "@bds/common-tools": {
+      "root": "projects/bds/common-tools",
+      "sourceRoot": "projects/bds/common-tools/src",
+      "projectType": "library",
+      "prefix": "cmn",
+
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "tsConfig": "projects/bds/common-tools/tsconfig.lib.json",
+            "project": "projects/bds/common-tools/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "project": "projects/bds/common-tools/ng-package.prod.json"
+            },
+            "development": {
+              "project": "projects/bds/common-tools/ng-package.dev.json"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular/build:karma",
+          "options": {
+            "main": "projects/bds/common-tools/src/test.ts",
+            "tsConfig": "projects/bds/common-tools/tsconfig.spec.json",
+            "karmaConfig": "projects/bds/common-tools/karma.conf.js"
+          }
+        }
+      }
+    },
+    "@bds/next-sdr": {
+      "root": "projects/bds/next-sdr",
+      "sourceRoot": "projects/bds/next-sdr/src",
+      "projectType": "library",
+      "prefix": "cmn",
+
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "tsConfig": "projects/bds/next-sdr/tsconfig.lib.json",
+            "project": "projects/bds/next-sdr/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "project": "projects/bds/next-sdr/ng-package.prod.json"
+            },
+            "development": {
+              "project": "projects/bds/next-sdr/ng-package.dev.json"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular/build:karma",
+          "options": {
+            "main": "projects/bds/next-sdr/src/test.ts",
+            "tsConfig": "projects/bds/next-sdr/tsconfig.spec.json",
+            "karmaConfig": "projects/bds/next-sdr/karma.conf.js"
+          }
+        }
+      }
+    },
+    "@bds/primeng-plugin": {
+      "root": "projects/bds/primeng-plugin",
+      "sourceRoot": "projects/bds/primeng-plugin/src",
+      "projectType": "library",
+      "prefix": "pnp",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "tsConfig": "projects/bds/primeng-plugin/tsconfig.lib.json"
+          },
+          "configurations": {
+            "production": {
+              "project": "projects/bds/primeng-plugin/ng-package.prod.json"
+            },
+            "development": {
+              "project": "projects/bds/primeng-plugin/ng-package.dev.json"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular/build:karma",
+          "options": {
+            "main": "projects/bds/primeng-plugin/src/test.ts",
+            "tsConfig": "projects/bds/primeng-plugin/tsconfig.spec.json",
+            "karmaConfig": "projects/bds/primeng-plugin/karma.conf.js"
+          }
+        }
+      }
+    },
+    "@bds/jwt-login": {
+      "root": "projects/bds/jwt-login",
+      "sourceRoot": "projects/bds/jwt-login/src",
+      "projectType": "library",
+      "prefix": "lgn",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "tsConfig": "projects/bds/jwt-login/tsconfig.lib.json",
+            "project": "projects/bds/jwt-login/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "project": "projects/bds/jwt-login/ng-package.prod.json"
+            },
+            "development": {
+              "project": "projects/bds/jwt-login/ng-package.dev.json"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:karma",
+          "options": {
+            "main": "projects/bds/jwt-login/src/test.ts",
+            "tsConfig": "projects/bds/jwt-login/tsconfig.spec.json",
+            "karmaConfig": "projects/bds/jwt-login/karma.conf.js"
+          }
+        }
+      }
+    },
+    "@bds/internauta-model": {
+      "root": "projects/bds/internauta-model",
+      "sourceRoot": "projects/bds/internauta-model/src",
+      "projectType": "library",
+      "prefix": "lib",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "tsConfig": "projects/bds/internauta-model/tsconfig.lib.json",
+            "project": "projects/bds/internauta-model/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "project": "projects/bds/internauta-model/ng-package.prod.json"
+            },
+            "development": {
+              "project": "projects/bds/internauta-model/ng-package.dev.json"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular/build:karma",
+          "options": {
+            "main": "projects/bds/internauta-model/src/test.ts",
+            "tsConfig": "projects/bds/internauta-model/tsconfig.spec.json",
+            "karmaConfig": "projects/bds/internauta-model/karma.conf.js"
+          }
+        }
+      }
+    },
+    "@bds/common-components": {
+      "root": "projects/bds/common-components",
+      "sourceRoot": "projects/bds/common-components/src",
+      "projectType": "library",
+      "prefix": "lib",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "tsConfig": "projects/bds/common-components/tsconfig.lib.json",
+            "project": "projects/bds/common-components/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "project": "projects/bds/common-components/ng-package.prod.json"
+            },
+            "development": {
+              "project": "projects/bds/common-components/ng-package.dev.json"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular/build:karma",
+          "options": {
+            "main": "projects/bds/common-components/src/test.ts",
+            "tsConfig": "projects/bds/common-components/tsconfig.spec.json",
+            "karmaConfig": "projects/bds/common-components/karma.conf.js"
+          }
+        }
+      }
+    },
+    "@bds/rubrint": {
+      "root": "projects/bds/rubrint",
+      "sourceRoot": "projects/bds/rubrint/src",
+      "projectType": "library",
+      "prefix": "lib",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "project": "projects/bds/rubrint/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/bds/rubrint/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/bds/rubrint/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:karma",
+          "options": {
+            "main": "projects/bds/rubrint/src/test.ts",
+            "tsConfig": "projects/bds/rubrint/tsconfig.spec.json",
+            "karmaConfig": "projects/bds/rubrint/karma.conf.js"
+          }
+        }
+      }
+    }
+  },
+  "schematics": {
+    "@schematics/angular:component": {
+      "type": "component"
+    },
+    "@schematics/angular:directive": {
+      "type": "directive"
+    },
+    "@schematics/angular:service": {
+      "type": "service"
+    },
+    "@schematics/angular:guard": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:interceptor": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:module": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:pipe": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:resolver": {
+      "typeSeparator": "."
+    }
+  }
+}

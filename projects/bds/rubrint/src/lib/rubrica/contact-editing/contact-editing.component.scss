@@ -1,0 +1,528 @@
+:host {
+  width: 100%;
+}
+
+#similar-contact-dialog {
+  ::ng-deep .ui-dialog-content {
+    height: calc(100vh - 12.5rem);
+  }
+
+  ::ng-deep p-footer {
+    display: flex;
+    justify-content: space-around;
+
+    .done,
+    .close {
+      font-size: 1.25rem;
+    }
+
+    .ui-button-text {
+      margin-left: 0.4rem;
+      font-size: 0.9rem;
+    }
+  }
+}
+
+form {
+  height: 100%;
+  overflow: auto;
+}
+
+.content-container {
+  padding: 0 0.5rem;
+  overflow: auto;
+  height: 100%;
+  overflow-y: scroll;
+  position: relative;
+
+  .header-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+
+    .title-container {
+      font-weight: bold;
+      font-size: 1.5rem;
+      ///color: #223446;
+    }
+
+    .submit-container {
+      display: flex;
+      flex-direction: row;
+
+      .submit {
+        align-self: end;
+        margin-left: 1rem;
+        button {
+          text-decoration: underline !important;
+          background-color: transparent !important;
+          border: 0;
+          color: blue !important;
+          opacity: 1 !important;
+          color: #15c !important;
+          cursor: pointer !important;
+          text-decoration: none !important;
+          margin: 0 0.3rem;
+          font-family: Roboto, RobotoDraft, Helvetica, Arial, sans-serif;
+          line-height: 2.063rem;
+          font-size: 0.875rem;
+        }
+        .salva {
+          text-decoration: underline !important;
+          background-color: transparent !important;
+          border: 0;
+          color: blue !important;
+          opacity: 1 !important;
+          color: #15c !important;
+          cursor: pointer !important;
+          text-decoration: none !important;
+          margin: 0 0.3rem;
+          font-family: Roboto, RobotoDraft, Helvetica, Arial, sans-serif;
+          line-height: 2.063rem;
+        }
+      }
+      .submit button:hover {
+        text-decoration: underline !important;
+      }
+
+      .submit .disabled {
+        color: gray !important;
+      }
+    }
+  }
+
+  .fixed-header {
+    z-index: 1;
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    -webkit-box-shadow: 0 0.13rem 0.6rem -0.6rem rgba(0, 0, 0, 0.15);
+    box-shadow: 0 0.13rem 0.6rem -0.6rem rgba(0, 0, 0, 0.15);
+    box-shadow: 0 0.3rem 0.4rem -0.4rem grey;
+    //background-color: #fff;
+
+    .alert {
+      color: #856404;
+      background-color: #fff3cd;
+      border-color: #ffeeba;
+      position: relative;
+      /* padding: .75rem 1.25rem;
+      margin-bottom: 1rem; */
+      border: 0.06rem solid transparent;
+      border-radius: 0.25rem;
+
+      .alertDescription {
+        cursor: pointer;
+        text-transform: capitalize;
+      }
+    }
+
+    .header-contatto {
+      .first-row {
+        display: flex;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+        .label-descrizione {
+          align-self: flex-start;
+        }
+        .ui-float-label {
+          width: 80%;
+          display: flex;
+          align-self: center;
+        }
+
+        label {
+          ///color: #223446;
+        }
+
+        input {
+          width: 100%;
+        }
+
+        .tipologia-contatto-container {
+          display: flex;
+          margin-top: 1rem;
+        }
+      }
+
+      .second-row {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        font-size: 0.875rem;
+
+        .left-content {
+          flex-grow: 1;
+
+          p-message {
+            width: 80%;
+          }
+        }
+
+        .right-content {
+          flex-grow: 1;
+          max-width: 16.875rem;
+          text-align: right;
+        }
+      }
+    }
+  }
+}
+
+.dati-gruppo {
+  margin-top: 0.625rem;
+
+  .elenco {
+    max-height: 18.75rem;
+    overflow-y: auto;
+
+    > div {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+
+      .icon {
+        width: 1.25rem;
+        ///color: #203244;
+        margin: 0.313rem;
+      }
+
+      .contact-description {
+        width: 100%;
+        margin: 0.313rem;
+      }
+
+      .contact-delete-icon {
+        cursor: pointer;
+      }
+
+      .contact-delete-icon:hover {
+        color: #936;
+      }
+    }
+  }
+
+  .elenco > div:nth-child(even) {
+    background-color: #cccccc54;
+  }
+}
+
+.dati-contatto {
+  margin-top: 0.6rem;
+
+  .general-field {
+    display: flex;
+    margin-bottom: 0.13rem;
+
+    label {
+      width: 10.375rem;
+      text-align: right;
+      margin-right: 0.6rem;
+      padding-right: 0.6rem;
+      ///color: #223446;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    input {
+      width: 100%;
+    }
+  }
+}
+
+.contatto-detail-list {
+  .contatto-detail-header {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.6rem;
+    width: 100%;
+    margin-bottom: 0rem;
+    font-weight: 500;
+    border-bottom: 0.06rem solid gray;
+    border-top: 0.06rem solid transparent;
+    border-left: 0.06rem solid transparent;
+    border-right: 0.06rem solid transparent;
+    transition: border 0.3s ease-out;
+    ///color: #223446;
+    font-weight: bold;
+
+    &:hover {
+      background-color: #eaeaea;
+    }
+
+    .header-left {
+      display: flex;
+
+      p-checkbox {
+        font-weight: 500;
+        margin-left: 1.875rem;
+      }
+    }
+
+    .contatto-detail-list-title {
+      width: 7.5rem;
+    }
+
+    .contatto-detail-list-addButton-caret {
+      display: flex;
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    .contatto-detail-list-addPermessi-caret {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .add-item-icon {
+      margin-left: 1.25rem;
+      cursor: pointer;
+      border: none;
+      background-color: transparent;
+      ///color: #223446;
+    }
+
+    .add-item-icon:hover {
+      color: #936;
+
+      &[disabled] {
+        color: gray;
+        cursor: default;
+      }
+    }
+  }
+
+  .contatto-detail-item {
+    display: flex;
+    width: 100%;
+    margin: 0.3rem 0;
+
+    .no-wrap {
+      flex-wrap: nowrap !important;
+    }
+
+    .item-wrapper {
+      width: 100%;
+      display: flex;
+      flex-wrap: nowrap;
+
+      .general-field {
+        display: flex;
+        justify-content: space-between;
+        flex-grow: 1;
+
+        .numero-utenti {
+          white-space: nowrap;
+        }
+
+        label {
+          padding: 0 0.6rem;
+          display: flex;
+          align-items: center;
+          width: 6.063rem;
+          justify-content: flex-end;
+        }
+
+        .label-propaga {
+          padding-right: 0;
+          width: 4rem;
+        }
+
+        .delete-icon {
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          ///color: #223446;
+        }
+
+        .delete-icon:hover {
+          color: #936;
+        }
+
+        .check-star {
+          visibility: hidden;
+          font-size: 1.875rem;
+          cursor: pointer;
+          position: relative;
+
+          & + .label-star {
+            position: relative;
+            padding: 0;
+            display: initial;
+            align-items: initial;
+            width: auto;
+            justify-content: none;
+            height: 1.313rem;
+            width: 1.313rem;
+          }
+
+          & + .label-star:hover {
+            color: #936;
+          }
+
+          & + .label-star:hover:before {
+            content: "\272D";
+            position: absolute;
+            visibility: visible;
+            color: #936;
+            bottom: -0.438rem;
+            right: -0.06rem;
+            font-size: 1.75rem;
+          }
+
+          & + .label-star:before {
+            content: "\2606";
+            position: absolute;
+            visibility: visible;
+            ///color: #223446;
+            bottom: -0.438rem;
+            right: -0.06rem;
+            font-size: 1.75rem;
+          }
+
+          &:checked + .label-star:before {
+            content: "\2605";
+            position: absolute;
+            color: #936;
+          }
+
+          &:checked:hover + .label-star:before {
+            content: "\2605";
+            position: absolute;
+            color: #936;
+            animation: shake 0.82s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+            transform: translate3d(0, 0, 0);
+          }
+        }
+      }
+
+      .long-field {
+        flex-grow: 999;
+      }
+
+      .input-height-std {
+        height: 2.063rem;
+        margin: auto;
+      }
+
+      .small-item-box {
+        padding: 0 0.938rem;
+      }
+
+      .indirizzo-dettaglio {
+        flex-grow: 999;
+        display: flex;
+        flex-wrap: wrap;
+
+        label {
+          width: 7.5rem;
+        }
+      }
+
+      .indirizzo-dettaglio + .small-item-box {
+        padding: 0 0.938rem;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    }
+  }
+
+  .list-item:nth-child(odd) {
+    background-color: #cccccc54;
+
+    input {
+      background-color: transparent;
+    }
+  }
+}
+
+input.ng-invalid.ng-touched {
+  border-left: 0.313rem solid red;
+}
+
+input.ng-valid.ng-dirty {
+  border-left: 0.313rem solid green;
+}
+
+.alert {
+  color: #856404;
+  background-color: #fff3cd;
+  border-color: #ffeeba;
+  position: relative;
+  padding: 0.35rem 1.25rem;
+  border: 0.06rem solid transparent;
+  border-radius: 0.25rem;
+}
+
+.shake-class {
+  animation: shake 1s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  transform: translate3d(0, 0, 0);
+}
+
+@keyframes shake {
+  10%,
+  90% {
+    transform: translate3d(-0.06rem, 0, 0);
+  }
+
+  20%,
+  80% {
+    transform: translate3d(0.13rem, 0, 0);
+  }
+
+  30%,
+  50%,
+  70% {
+    transform: translate3d(-0.25rem, 0, 0);
+  }
+
+  40%,
+  60% {
+    transform: translate3d(0.25rem, 0, 0);
+  }
+}
+
+// gli accordion
+
+.list-container {
+  margin: 0;
+  padding: 0;
+  max-height: 6249.938rem; // Necessario per animazione.
+  transition: max-height 0.45s ease-in;
+}
+
+.check-bar-button {
+  position: absolute;
+  top: -624.938rem;
+  left: -624.938rem;
+}
+
+.check-bar-button:checked ~ .list-container {
+  max-height: 0;
+  transition: max-height 0.15s ease-out;
+  overflow: hidden;
+}
+
+.close-detail {
+  max-height: 0;
+  transition: max-height 0.15s ease-out;
+  overflow: hidden;
+}
+
+.accordion-title-div {
+  width: 11.125rem !important;
+  justify-content: space-between;
+}
+
+.check-bar-button:checked + label {
+  //color: gray;
+}
+
+// --

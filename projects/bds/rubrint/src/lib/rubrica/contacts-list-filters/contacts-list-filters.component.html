@@ -1,0 +1,386 @@
+@if (utenteUtilities) {
+<section class="list-contacts-filters-search">
+  <!-- header for the contacts list -->
+  <header class="list-search-order-header">
+    <!-- search bar -->
+    <div class="search-wrapper">
+      <div class="box p-inputgroup">
+        <span class="p-inputgroup-addon search-filter-icon">
+          <em class="material-icons-outlined">{{ filterBarSelected.icon }}</em>
+        </span>
+        <form style="display: flex; width: 100%">
+          <input
+            #search
+            title="ricerca contatti"
+            name="ricerca contatti"
+            pInputText
+            placeholder="Cerca inserendo almeno 3 caratteri ..."
+            type="text"
+            (search)="onEnter(search.value); stopPropagation($event)"
+            (keydown.enter)="onEnter(search.value); stopPropagation($event)"
+            required
+            class="search-box"
+          />
+          <button
+            class="material-icons close-icon"
+            type="reset"
+            (click)="clearInput()"
+          >
+            close
+          </button>
+        </form>
+        <button
+          class="custom-search-button"
+          (click)="onEnter(search.value); stopPropagation($event)"
+        >
+          <em class="pi pi-search"></em>
+        </button>
+      </div>
+    </div>
+    <!-- Order By -->
+    <!--  <div class="order-list">
+        <a
+          class="link wipe"
+          role="button"
+          (click)="onSortClicked()"
+>>>>>>> sviluppo
+          >
+          <em
+            *ngIf="sorting.sortMode === 'asc'"
+            class="fa fa-sort-alpha-down"
+          ></em>
+          <em
+            *ngIf="sorting.sortMode === 'desc'"
+            class="fa fa-sort-alpha-down-alt"
+          ></em>
+          <span>Ordina</span>
+        </a>
+      </div> -->
+  </header>
+  <div
+    class="p-grid p-nogutter list-filters-and-contacts"
+    [ngClass]="selectionModeActive ? 'selectionModeActive' : ''"
+  >
+    @if (rubricaVisualizer.filterList) {
+    <div class="p-col-fixed filters">
+      <ul class="filter-list">
+        @for (item of filterItems; track item) {
+        <li
+          (click)="onFilterBarSelected(item, search.value)"
+          [pTooltip]="currentUrl.indexOf('editing') > -1 || loading ? 'disabilitato' : item.label"
+          tooltipPosition="bottom"
+          [ngClass]="{ 'active spin-class': item.filter === filterBarSelected.filter }"
+        >
+          <div
+            class="filter-link"
+            [ngClass]="{ disabled: currentUrl.indexOf('editing') > -1 || loading }"
+          >
+            @if (item.icon) {
+            <div class="material-icons-outlined m-icon">
+              {{ item.icon }}
+            </div>
+            }
+            <div class="p-menuitem-text icon-description">
+              {{ item.label }}
+            </div>
+          </div>
+        </li>
+        }
+      </ul>
+    </div>
+    } @if (filterBarSelected.filter === enumFilterBar.GLOBALE && !contactListService.contacts.length && !loading) {
+    <div class="container-mostrare-ricerca">
+      <h3>Per favore effettuare una ricerca.</h3>
+    </div>
+    } @if (mostraTable) {
+    <div class="p-col contacts-list">
+      <p-table
+        stripedRows
+        #contactsListTable
+        [columns]="cols"
+        [value]="contactListService.contacts"
+        [(selection)]="contactListService.selectedContacts"
+        [totalRecords]="totalRecords"
+        [rows]="rowsNumber"
+        [loading]="loading"
+        selectionMode="multiple"
+        [metaKeySelection]="true"
+        [lazy]="true"
+        (onLazyLoad)="lazyLoad($any($event))"
+        [lazyLoadOnInit]="false"
+        [paginator]="false"
+        scrollHeight="flex"
+        [scrollable]="true"
+        [virtualScroll]="true"
+        [rowTrackBy]="trackByFn"
+        [virtualScrollOptions]="{ trackBy: trackByFn, autoSize: false, delay: 0, itemSize: 89 }"
+        [virtualScrollDelay]="0"
+        [virtualScrollItemSize]="89"
+        dataKey="id"
+        (onRowSelect)="handleEvent('onRowSelect', $event)"
+        (onRowUnselect)="handleEvent('onRowUnselect', $event)"
+        (onContextMenuSelect)="handleEvent('onContextMenuSelect', $event)"
+      >
+        <ng-template
+          pTemplate="body"
+          let-rowData
+          let-contact
+          let-rowIndex="rowIndex"
+        >
+          <tr
+            #selRow
+            id="{{ contact.id }}"
+            [pSelectableRow]="rowData"
+            [pSelectableRowIndex]="rowIndex"
+            [pContextMenuRow]="rowData"
+            class="tr-contact"
+          >
+            <td class="contact-row">
+              <div class="row contact-first-row">
+                <div class="left-side">
+                  <span class="icon-container">
+                    <em
+                      class="material-icons-outlined icon"
+                      tooltipPosition="top"
+                      [pTooltip]="
+                        contact.categoria === categoriaContattoEnum.ESTERNO
+                          ? 'Esterno'
+                          : contact.categoria === categoriaContattoEnum.PERSONA
+                          ? 'Utente'
+                          : contact.categoria === categoriaContattoEnum.STRUTTURA
+                          ? 'Struttura'
+                          : 'Gruppo'
+                      "
+                    >
+                      {{
+                        contact.categoria === categoriaContattoEnum.ESTERNO
+                          ? "perm_identity"
+                          : contact.categoria === categoriaContattoEnum.PERSONA
+                          ? "face"
+                          : contact.categoria === categoriaContattoEnum.STRUTTURA
+                          ? "account_balance"
+                          : "people"
+                      }}
+                    </em>
+                  </span>
+                  <span class="icon-container">
+                    @if (contact.idPersonaCreazione?.id === personaLogged?.id) {
+                    <em
+                      class="material-icons-outlined icon"
+                      pTooltip="Creato da me"
+                      tooltipPosition="top"
+                      >loyalty</em
+                    >
+                    }
+                  </span>
+                  <span class="icon-container">
+                    @if (contact.riservato) {
+                    <em
+                      class="material-icons-outlined icon"
+                      [pTooltip]="'Riservato'"
+                      tooltipPosition="top"
+                      >visibility_off</em
+                    >
+                    }
+                  </span>
+                  <span class="icon-container">
+                    <em
+                      class="material-icons-outlined icon"
+                      tooltipPosition="top"
+                      pTooltip="protocontatto. Essendo un contatto da completare, non può essere usato come destinatario di un documento"
+                    >
+                      {{ contact.protocontatto === true ? "settings" : "" }}
+                    </em>
+                  </span>
+                </div>
+                <div class="right-side">
+                  @if (contact.contattoErrato !== null) {
+                  <em
+                    class="material-icons-outlined icon-error"
+                    [pTooltip]="'Il contatto sembra presentare anomalie'"
+                    tooltipPosition="bottom"
+                  >
+                    warning
+                  </em>
+                  }
+                </div>
+              </div>
+              <div class="row contact-middle-row">
+                <div class="left-side">{{ contact.titolo }} {{ contact.descrizione }}</div>
+                <div class="right-side">
+                  @if (contact.modificabile && !contact.eliminato &&
+                  !visualizationRequests?.includes(visualizationRequestEnum.FILTER_GROUPS)) {
+                  <em
+                    class="material-icons-outlined icon icon-delete"
+                    [pTooltip]="'Elimina'"
+                    tooltipPosition="top"
+                    (click)="onDeleteContact(contact)"
+                  >
+                    delete
+                  </em>
+                  } @if (contact.eliminato) {
+                  <em
+                    class="material-icons-outlined icon restore_from_trash"
+                    [pTooltip]="'Ripristina'"
+                    tooltipPosition="top"
+                    (click)="onRestoreFromTrash(contact)"
+                  >
+                    restore_from_trash
+                  </em>
+                  }
+                </div>
+              </div>
+              <div class="row contact-last-row">
+                <div class="left-side">
+                  <!-- Il contact selection è attivo se:
+                        1- selectionModeactive è diverso da OFF
+                        2- Esiste un addres principale per il contatto
+                        3- Se selectionModeactive è il MITTENTE allora il contatto non deve essere di categoria PERSONA o GRUPPO
+                        4- Se la categoria è PERSONA allora il codice azienda dell'address principale (cioè la struttura) deve essere lo stesso codice dell'_callerData.codiceAzienda
+                        5- Se la categoria è STRUTTURA allora il codice azienda della struttura deve essere lo stesso codice dell'_callerData.codiceAzienda
+                        6- Nei casi 4 e 5 viene controllato anche che la struttura non sia anarchica
+                        -->
+                  <span>
+                    @switch (callerApp) { @case ('procton') {
+                    <div>
+                      @if ( selectionModeActive && selectionModeActive !== selectionModesEnum.OFF && (contact.principale ||
+                      contact.categoria === categoriaContattoEnum.GRUPPO) && (selectionModeActive ===
+                      selectionModesEnum.DESTINATARI || contact.categoria !== categoriaContattoEnum.PERSONA) && (contact.categoria
+                      !== categoriaContattoEnum.PERSONA || (!contact.principale.utenteStruttura?.idStruttura?.anarchica &&
+                      contact.principale.utenteStruttura?.idStruttura?.idAzienda.codice ===
+                      customContactService._callerData.codiceAzienda)) && (contact.categoria !== categoriaContattoEnum.STRUTTURA
+                      || (!contact?.idStruttura?.anarchica && !contact?.idStruttura?.spettrale && !contact?.idStruttura?.spettrale
+                      && contact?.idStruttura?.idAzienda?.codice === customContactService._callerData.codiceAzienda)) ) {
+                      <span>
+                        <contact-selection
+                          caller="contactListFilter"
+                          [contatto]="contact"
+                          [address]="contact.principale"
+                          [addressType]="'principale'"
+                        ></contact-selection>
+                      </span>
+                      }
+                    </div>
+                    } @case ('pec') {
+                    <div>
+                      @if ( selectionModeActive && selectionModeActive !== selectionModesEnum.OFF && ((contact.principale &&
+                      contact.principale.tipo === 'EMAIL') || contact.categoria === categoriaContattoEnum.GRUPPO) &&
+                      (selectionModeActive === selectionModesEnum.DESTINATARI || contact.categoria !==
+                      categoriaContattoEnum.PERSONA) && (contact.categoria !== categoriaContattoEnum.PERSONA ||
+                      (!contact.principale.utenteStruttura?.idStruttura?.anarchica &&
+                      contact.principale.utenteStruttura?.idStruttura?.idAzienda.codice ===
+                      customContactService._callerData.codiceAzienda)) && (contact.categoria !== categoriaContattoEnum.STRUTTURA
+                      || (!contact?.idStruttura?.anarchica && !contact?.idStruttura?.spettrale && !contact?.idStruttura?.spettrale
+                      && contact?.idStruttura?.idAzienda?.codice === customContactService._callerData.codiceAzienda)) ) {
+                      <span>
+                        <contact-selection
+                          caller="contactListFilter"
+                          [contatto]="contact"
+                          [address]="contact.principale"
+                          [addressType]="'principale'"
+                        ></contact-selection>
+                      </span>
+                      }
+                    </div>
+                    } @case ('dete') {
+                    <div>
+                      @if ( selectionModeActive && selectionModeActive !== selectionModesEnum.OFF && contact.principale &&
+                      selectionModeActive === selectionModesEnum.DESTINATARI && ((contact.categoria ===
+                      categoriaContattoEnum.ESTERNO && (contact.categoria !== categoriaContattoEnum.PERSONA ||
+                      (!contact.principale.utenteStruttura?.idStruttura?.anarchica &&
+                      contact.principale.utenteStruttura?.idStruttura?.idAzienda.codice ===
+                      customContactService._callerData.codiceAzienda)) && (contact.categoria !== categoriaContattoEnum.STRUTTURA
+                      || (!contact?.idStruttura?.anarchica && !contact?.idStruttura?.spettrale &&
+                      contact?.idStruttura?.idAzienda?.codice === customContactService._callerData.codiceAzienda)))||
+                      (contact.categoria === categoriaContattoEnum.GRUPPO &&
+                      visualizationRequests?.includes(visualizationRequestEnum.FILTER_GROUPS))) ) {
+                      <span>
+                        <contact-selection
+                          caller="contactListFilter"
+                          [contatto]="contact"
+                          [address]="contact.principale"
+                          [addressType]="'principale'"
+                        ></contact-selection>
+                      </span>
+                      }
+                    </div>
+                    } @case ('deli') {
+                    <div>
+                      @if ( selectionModeActive && selectionModeActive !== selectionModesEnum.OFF && contact.principale &&
+                      selectionModeActive === selectionModesEnum.DESTINATARI && ((contact.categoria ===
+                      categoriaContattoEnum.ESTERNO && (contact.categoria !== categoriaContattoEnum.PERSONA ||
+                      (!contact.principale.utenteStruttura?.idStruttura?.anarchica &&
+                      contact.principale.utenteStruttura?.idStruttura?.idAzienda.codice ===
+                      customContactService._callerData.codiceAzienda)) && (contact.categoria !== categoriaContattoEnum.STRUTTURA
+                      || (!contact?.idStruttura?.anarchica && !contact?.idStruttura?.spettrale && !contact?.idStruttura?.spettrale
+                      && contact?.idStruttura?.idAzienda?.codice === customContactService._callerData.codiceAzienda)))||
+                      (contact.categoria === categoriaContattoEnum.GRUPPO &&
+                      visualizationRequests?.includes(visualizationRequestEnum.FILTER_GROUPS))) ) {
+                      <span>
+                        <contact-selection
+                          caller="contactListFilter"
+                          [contatto]="contact"
+                          [address]="contact.principale"
+                          [addressType]="'principale'"
+                        ></contact-selection>
+                      </span>
+                      }
+                    </div>
+                    } }
+                  </span>
+                  <!-- <div  *ngIf="selectionModeActive && selectionModeActive !== selectionModesEnum.OFF
+																&& (selectionModeActive === selectionModesEnum.DESTINATARI || 
+																		(contact.categoria !== categoriaContattoEnum.PERSONA)
+																)
+																&& (contact.categoria !== categoriaContattoEnum.PERSONA
+																	|| (!contact.principale.utenteStruttura?.idStruttura.anarchica && contact.principale.utenteStruttura?.idStruttura.idAzienda.codice === customContactService._callerData.codiceAzienda)
+																)
+																&& (contact.categoria !== categoriaContattoEnum.STRUTTURA
+																	|| (!contact?.idStruttura.anarchica && contact?.idStruttura?.idAzienda?.codice === customContactService._callerData.codiceAzienda)
+																)">
+                        <contact-selection [contatto]="contact" [address]="contact.principale" [addressType]="'principale'"></contact-selection>
+                      </div> -->
+                  <span>{{ contact.principale?.descrizione }}</span>
+                </div>
+                <div class="right-side"></div>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    }
+  </div>
+</section>
+}
+<p-confirmDialog
+  #cd
+  acceptLabel="Sì"
+  rejectLabel="No"
+  [style]="{ width: '30vw' }"
+  key="confirmation"
+  appendTo="body"
+>
+  <ng-template
+    #footer
+    let-onAccept="onAccept"
+    let-onReject="onReject"
+  >
+    <button
+      type="button"
+      pButton
+      icon="pi pi-check"
+      label="Sì"
+      (click)="cd.onAccept()"
+      class="confirm-buttons p-button-raised custom-primary-button"
+    ></button>
+    <button
+      type="button"
+      pButton
+      icon="pi pi-times"
+      label="No"
+      (click)="cd.onReject()"
+      class="confirm-buttons p-button-raised custom-primary-button"
+    ></button>
+  </ng-template>
+</p-confirmDialog>

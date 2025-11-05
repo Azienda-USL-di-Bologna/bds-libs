@@ -1,0 +1,61 @@
+<p-table stripedRows
+  #dt
+  [value]="struttureConnesse"
+  [paginator]="false"
+  [totalRecords]="totalRecords"
+  responsiveLayout="scroll"
+  [scrollable]="true"
+  scrollHeight="flex"
+  >
+  <!-- HEADER -->
+  <ng-template
+    pTemplate="header"
+    let-columns
+    >
+    <tr>
+      <th class="column-nome">Nome</th>
+      <th class="column-propaga">Propaga</th>
+    </tr>
+  </ng-template>
+  <!-- BODY -->
+  <ng-template
+    pTemplate="body"
+    let-rowData
+    >
+    <tr>
+      @if (!rowData.padre) {
+        <td
+          class="column-nome"
+          >
+          {{ rowData.nome }}
+        </td>
+      }
+      @if (rowData.padre) {
+        <td
+          class="column-nome"
+          >
+          <span class="nome"><i
+            class="pi pi-sitemap icon"
+            pTooltip="Struttura Padre"
+            tooltipPosition="top"
+          ></i>{{ rowData.nome }}</span>
+        </td>
+      }
+      <td class="column-propaga">
+        <p-checkbox
+          [ngModel]="rowData.propaga"
+          [binary]="true"
+          inputId="binary"
+          [disabled]="true"
+          >
+        </p-checkbox>
+      </td>
+    </tr>
+  </ng-template>
+  <!-- EMPTY MESSAGE -->
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td colspan="2">Non sono presenti strutture connesse.</td>
+    </tr>
+  </ng-template>
+</p-table>

@@ -1,0 +1,70 @@
+<div class="contact-selection-container">
+  @switch (callerApp) { @case ('procton') { @if (selectionModeActive === selectiondModes.DESTINATARI && !Contatto.protocontatto) {
+  <div class="container-selection-enabled">
+    <span (click)="onSelection($event, 'A')">A</span>
+    <span (click)="onSelection($event, 'CC')">CC</span>
+  </div>
+  } @if (selectionModeActive === selectiondModes.MITTENTE) {
+  <div [ngClass]="isButtonDisabled() ? 'container-selection-disabled' : 'container-selection-enabled'">
+    <button
+      [disabled]="isButtonDisabled()"
+      (click)="onSelection($event, 'MITTENTE')"
+    >
+      Scegli
+    </button>
+  </div>
+  } } @case ('pec') { @if (!Contatto.protocontatto) {
+  <div class="container-selection-enabled">
+    <span (click)="onSelection($event, 'A')">A</span>
+    <span (click)="onSelection($event, 'CC')">CC</span>
+  </div>
+  } } @case ('dete') { @if (selectionModeActive === selectiondModes.DESTINATARI && !Contatto.protocontatto) {
+  <div [ngClass]="isButtonDisabled() ? 'container-selection-disabled' : 'container-selection-enabled'">
+    <button
+      [disabled]="isButtonDisabled()"
+      (click)="onSelection($event, usingGruppiDestinatariInterni ? 'CC' : 'A')"
+    >
+      Scegli
+    </button>
+  </div>
+  } } @case ('deli') { @if (selectionModeActive === selectiondModes.DESTINATARI && !Contatto.protocontatto) {
+  <div [ngClass]="isButtonDisabled() ? 'container-selection-disabled' : 'container-selection-enabled'">
+    <button
+      [disabled]="isButtonDisabled()"
+      (click)="onSelection($event, usingGruppiDestinatariInterni ? 'CC' : 'A')"
+    >
+      Scegli
+    </button>
+  </div>
+  } } }
+</div>
+
+<p-confirmDialog
+  #cd
+  [key]="proponiDomicilioDigitaleOnContactSelectionKey"
+  acceptLabel="Sì"
+  rejectLabel="No"
+  appendTo="body"
+  [style]="{ width: '20vw' }"
+>
+  <ng-template
+    #footer
+    let-onAccept="onAccept"
+    let-onReject="onReject"
+  >
+    <button
+      type="button"
+      pButton
+      icon="pi pi-check"
+      label="Sì"
+      (click)="cd.onAccept()"
+    ></button>
+    <button
+      type="button"
+      pButton
+      icon="pi pi-times"
+      label="No"
+      (click)="cd.onReject()"
+    ></button>
+  </ng-template>
+</p-confirmDialog>

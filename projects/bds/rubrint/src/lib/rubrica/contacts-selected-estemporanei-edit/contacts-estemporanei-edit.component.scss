@@ -1,0 +1,87 @@
+.content-section-estemporanei {
+  padding: 2rem;
+  h3 {
+    margin: unset;
+  }
+  .card {
+    background: #ffffff;
+    padding: 2rem;
+    box-shadow:
+      0 0.13rem 0.06rem -0.06rem rgba(0, 0, 0, 0.2),
+      0 0.06rem 0.06rem 0 rgba(0, 0, 0, 0.14),
+      0 0.06rem 0.19rem 0 rgba(0, 0, 0, 0.12);
+    border-radius: 0.3rem;
+  }
+}
+.column-mezzo {
+  width: 8rem;
+}
+.width7em {
+  width: 7em;
+}
+.width9em {
+  width: 9em;
+}
+.text-align-center {
+  text-align: center;
+}
+.overflow-visible {
+  overflow: visible;
+}
+.bg-error {
+  background-color: #f8d7da !important;
+}
+.word-break-all {
+  word-break: break-all;
+}
+
+::ng-deep .content-section-estemporanei {
+  section {
+    form {
+      max-width: 43.75rem;
+      margin: 0 auto;
+      .box-descrizione {
+        display: flex;
+        flex-wrap: nowrap;
+        margin-bottom: 0.6rem;
+      }
+      .box-mezzo-and-recapito {
+        display: flex;
+        flex-wrap: nowrap;
+        width: 100%;
+        margin-bottom: 0.6rem;
+        .box-mezzo {
+          display: flex;
+          flex-wrap: nowrap;
+        }
+        .box-recapito {
+          display: flex;
+          flex-wrap: nowrap;
+          width: 100%;
+          margin-left: 0.6rem;
+        }
+      }
+      .box-bottoni-scelta-and-protocontatto {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-around;
+        margin-bottom: 0.6rem;
+
+        .box-protocontatto {
+          label {
+            padding-left: 0.6rem;
+            padding-right: 0;
+          }
+        }
+        button {
+          width: 5.063rem;
+          margin-right: 0.6rem;
+        }
+      }
+    }
+  }
+}
+.error-styles {
+  background-color: rgba(204, 46, 46, 0.527) !important;
+}

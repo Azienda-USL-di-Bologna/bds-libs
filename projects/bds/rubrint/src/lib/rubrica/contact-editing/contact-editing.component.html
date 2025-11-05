@@ -1,0 +1,995 @@
+<p-dialog
+  id="protoDialog"
+  header="Conferma dati"
+  [(visible)]="dialogDisplayProtocontatto"
+>
+  Salvando il protocontatto diventerà un contatto, vuoi procedere?
+  <ng-template #footer>
+    <button
+      type="button"
+      pButton
+      icon="pi pi-check"
+      (click)="onSaveProtocontatto()"
+      label="Ok"
+    ></button>
+    <button
+      type="button"
+      pButton
+      icon="pi pi-times"
+      (click)="dialogDisplayProtocontatto = false"
+      label="Cancella"
+      class="ui-button-secondary"
+    ></button>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  *ngIf="displaySimilarContactModal"
+  id="similar-contact-dialog"
+  header="Detaglio Contatto"
+  [(visible)]="displaySimilarContactModal"
+  [modal]="true"
+  [style]="{ width: '50vw', minWidth: '12.5rem', minHeight: '31.25rem', overflow: 'auto' }"
+  [maximizable]="true"
+  [baseZIndex]="10000"
+>
+  <app-contact-readonly [contactSimilar]="contactSimilarToLoad"></app-contact-readonly>
+  <ng-template #footer>
+    <button
+      type="button"
+      pButton
+      icon="material-icons-outlined done"
+      (click)="onAcceptSimilarContact(contactSimilarToLoad)"
+      label="Accetta"
+    ></button>
+    <button
+      type="button"
+      pButton
+      icon="material-icons-outlined close"
+      (click)="onCancelSimilarContact()"
+      label="Rifiuta"
+      class="ui-button-secondary"
+    ></button>
+  </ng-template>
+</p-dialog>
+
+<form
+  *ngIf="contactLoaded"
+  [formGroup]="contactForm"
+  (ngSubmit)="onSave()"
+  (keydown.enter)="$event.preventDefault()"
+>
+  <div class="content-container">
+    <div class="header-container">
+      <div class="title-container">{{ editMode ? "Modifica contatto" : "Nuovo contatto" }}</div>
+      <div class="submit-container">
+        <div class="submit salva">
+          <button
+            type="submit"
+            [disabled]="contactForm.invalid || !isValidContactForm() || isLoading"
+            [ngClass]="{
+              disabled: contactForm.invalid || !isValidContactForm() || isLoading,
+              'shake-class': similaritiesAlreadyChecked
+            }"
+          >
+            <strong class="salva"> {{ similaritiesAlreadyChecked ? "Conferma" : "Salva" }}</strong>
+          </button>
+        </div>
+        <div class="submit annulla">
+          <button
+            [disabled]="isLoading"
+            [ngClass]="{ disabled: isLoading }"
+            (click)="annullaModifiche()"
+          >
+            Annulla
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="fixed-header">
+      <!-- RM #47652: questo non va più mostrato
+        <div class="alert" *ngIf="foundSimilar && foundSimilar.length > 0">
+          Attenzione, rilevati contatti simili. Per proseguire utilizzare un contatto trovato o il pulsante Conferma.
+        </div> 
+        <div class="alert" *ngFor="let similar of foundSimilar">
+          È stato trovato il contatto <a (click)="onSimilarContactClick(similar)" class="alertDescription">{{similar.descrizione}}</a> con
+          <span *ngIf="similar.similarities.length === 1"> il seguente dato simile: </span>
+          <span *ngIf="similar.similarities.length > 1"> i seguenti dati simili: </span>
+          <span *ngFor="let s of similar.similarities; let i = index;">
+            <span *ngIf="i>0">, </span><strong>{{s.value}}</strong></span>
+        </div> 
+      -->
+      <div class="header-contatto">
+        <div class="first-row">
+          <div class="descrizione-container">
+            <label class="label-descrizione"
+              >Descrizione del {{ contatto?.categoria === categoriaContattoEnum.GRUPPO ? "gruppo" : "contatto" }}</label
+            >
+            <input
+              pInputText
+              type="text"
+              formControlName="descrizione"
+            />
+          </div>
+          <!--[ngClass]="contactForm.invalid ? 'disabled' : ''"
+              
+              <button type="submit" [ngClass]="contactForm.invalid ? 'disabled' : ''" [disabled]="contactForm.invalid">Salva</button> -->
+          <div class="tipologia-contatto-container">
+            <Label>Contatto di tipo 'azienda'</Label>
+            <p-checkbox
+              label="Azienda"
+              [binary]="true"
+              (onChange)="toggleContactType($event)"
+              formControlName="tipoContatto"
+            >
+            </p-checkbox>
+          </div>
+        </div>
+        <div class="second-row">
+          <div class="left-content">
+            <!-- <div class="alert" *ngIf="contactForm.get('descrizione').hasError('required')">
+              Descrizione del contatto
+            </div> -->
+            <div
+              class="alert"
+              *ngIf="contactForm.get('descrizione').hasError('minlength')"
+            >
+              Minimum 3 caratteri
+            </div>
+          </div>
+          <div class="right-content">
+            <div>
+              {{
+                !editMode
+                  ? "In creazione"
+                  : contatto.version
+                  ? "Ultima modifica: " +
+                    (removeZoneFromTime(contatto.version?.toString()) | date : "EE d MMM y, H:mm" | titlecase)
+                  : ""
+              }}
+            </div>
+            <div *ngIf="editMode">
+              Fonte:
+              {{
+                provenienzaContattoEnum[contatto?.provenienza]
+                  ? provenienzaContattoEnum[contatto?.provenienza]
+                  : contatto?.provenienza
+              }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dati per la categoria Esterno -->
+    <div class="dati-contatto">
+      <span style="margin-right: 5em"></span>
+
+      <p-checkbox
+        label="Rendi Contatto"
+        [binary]="true"
+        formControlName="protocontatto"
+        *ngIf="contatto.protocontatto === true"
+      >
+      </p-checkbox>
+
+      <!-- Bisogna aggiungere riservato -->
+      <div formGroupName="datiContatto">
+        <!-- SOLO PER PERSONE -->
+        <div *ngIf="!contactForm.get('tipoContatto').value && dc.get('nome')">
+          <div class="general-field">
+            <label>Titolo</label>
+            <input
+              pInputText
+              type="text"
+              formControlName="titolo"
+            />
+          </div>
+          <div class="general-field">
+            <label>Nome</label>
+            <input
+              pInputText
+              type="text"
+              formControlName="nome"
+              required
+            />
+          </div>
+          <div class="general-field">
+            <label>Cognome</label>
+            <input
+              pInputText
+              type="text"
+              formControlName="cognome"
+              required
+            />
+          </div>
+          <div class="general-field">
+            <label>Codice Fiscale</label>
+            <input
+              pInputText
+              type="text"
+              formControlName="codiceFiscale"
+              maxlength="16"
+            />
+          </div>
+        </div>
+        <!-- SOLO PER AZIENDA -->
+        <div
+          class="general-field"
+          *ngIf="contactForm.get('tipoContatto').value && dc.get('ragioneSociale')"
+        >
+          <label>Tipo Contatto</label>
+          <p-select
+            class="tipologia-dropdown"
+            formControlName="tipoAzienda"
+            [options]="tipologieAzienda"
+            [showClear]="false"
+            optionLabel="name"
+            [(ngModel)]="this.tipologiaSelezionata"
+            (onChange)="onTipologiaAziendaChange($event)"
+            dataKey="value"
+          >
+          </p-select>
+        </div>
+        <div
+          class="general-field"
+          *ngIf="contactForm.get('tipoContatto').value && dc.get('ragioneSociale')"
+        >
+          <label>Ragione Sociale</label>
+          <input
+            pInputText
+            type="text"
+            formControlName="ragioneSociale"
+          />
+        </div>
+        <!-- TUTTI -->
+        <div class="general-field">
+          <label>Partita Iva</label>
+          <input
+            pInputText
+            type="text"
+            formControlName="partitaIva"
+            maxlength="11"
+          />
+        </div>
+
+        <!-- Qui sono cambiate le regole di form control: per la versione precedente vedere prima di RM #47815 -->
+        <div
+          class="alert"
+          *ngIf="!contactForm.get('tipoContatto').value && dc.get('titolo')?.errors"
+        >
+          Per salvare il contatto con <strong>TITOLO</strong> è necessario inserire nome o cognome.
+        </div>
+        <div
+          class="alert"
+          *ngIf="!contactForm.get('tipoContatto').value && dc.get('nome').errors?.minlength"
+        >
+          Il <strong>NOME</strong> deve avere almeno 1 caratteri
+        </div>
+        <div
+          class="alert"
+          *ngIf="!contactForm.get('tipoContatto').value && dc.get('cognome').errors?.minlength"
+        >
+          Il <strong>COGNOME</strong> deve avere almeno 1 caratteri
+        </div>
+        <div
+          class="alert"
+          *ngIf="!contactForm.get('tipoContatto').value && dc.get('codiceFiscale').errors?.pattern"
+        >
+          Il <strong>CODICE FISCALE</strong> è composto da 16 caratteri alfanumerici
+        </div>
+        <!-- <div class="alert" *ngIf="!contactForm.get('tipoContatto').value && dc.get('codiceFiscale').errors?.required">
+          Il <strong>CODICE FISCALE</strong> del contatto è obbligatorio
+        </div> -->
+        <div
+          class="alert"
+          *ngIf="contactForm.get('tipoContatto').value && dc.get('ragioneSociale').errors?.minlength"
+        >
+          La <strong>RAGIONE SOCIALE</strong> deve contenere almeno 6 caratteri
+        </div>
+        <div
+          class="alert"
+          *ngIf="dc.get('partitaIva').errors?.pattern"
+        >
+          La <strong>partita IVA</strong>, in Italia, si compone di <strong>11</strong> cifre
+        </div>
+        <!-- <div class="alert" *ngIf="dc.get('partitaIva').errors?.required">
+          La <strong>partita IVA</strong> del contatto è obbligatoria
+        </div> -->
+        <div
+          class="alert"
+          *ngIf="dc.status === 'INVALID'"
+        >
+          È necessario inserire i dati del contatto
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="alert"
+      *ngIf="m.length == 0 && ind.length == 0 && tel.length == 0"
+    >
+      È neccessario almeno uno dei 3 campi sottostanti
+    </div>
+
+    <!-- Email -->
+    <div
+      formArrayName="mails"
+      class="contatto-detail-list"
+    >
+      <input
+        type="checkbox"
+        id="email-button"
+        #emailbutton
+        (change)="(!emailbutton['checked']); deleteMezzoIfItIsEmptyOnAccordionColse('mail', emailbutton['checked'])"
+        class="check-bar-button"
+      />
+      <label
+        for="email-button"
+        class="contatto-detail-header"
+      >
+        <div class="header-left accordion-title-div">
+          <span
+            *ngIf="m.length > 0 && m.status === 'VALID'"
+            class="material-icons icon"
+            pTooltip="Email"
+            tooltipPosition="top"
+            >alternate_email</span
+          >
+          <span
+            *ngIf="m.status === 'INVALID'"
+            class="material-icons-outlined icon"
+            pTooltip="C'è almeno un indirizzo Email invalido"
+            style="color: red"
+            tooltipPosition="top"
+            >report_problem</span
+          >
+          <span class="contatto-detail-list-title">eMail</span>
+          <!-- <div class="contatto-detail-list-addButton-caret"> -->
+          <button
+            class="material-icons-outlined add-item-icon"
+            pTooltip="Aggiungi email"
+            (click)="pushDefaultMailFormGroup(); emailbutton['checked'] = false"
+            [disabled]="m.invalid"
+            type="button"
+          >
+            add_box
+          </button>
+        </div>
+        <em
+          class="material-icons icon"
+          [ngClass]="emailbutton.checked ? 'keyboard_arrow_right' : 'keyboard_arrow_down'"
+        ></em>
+        <!-- </div> -->
+      </label>
+
+      <!-- <hr> -->
+      <div [ngClass]="emailbutton.checked || m.length < 1 ? 'close-detail' : null">
+        <!-- filterListWithDettagliNonEliminati(m.controls, tipoDettaglioEnum.EMAIL) -->
+        <div
+          *ngFor="let mailCtrl of m.controls; let i = index"
+          class="list-item"
+        >
+          <li
+            class="contatto-detail-item"
+            *ngIf="mailCtrl.value.idDettaglioContatto == null || mailCtrl.value.idDettaglioContatto.eliminato != true"
+          >
+            <div
+              [formGroupName]="i"
+              class="item-wrapper"
+            >
+              <div class="general-field long-field">
+                <label [attr.for]="'email' + i">eMail</label>
+                <input
+                  [id]="'email' + i"
+                  pInputText
+                  class="input-height-std"
+                  type="text"
+                  (input)="inputValidator($event, i)"
+                  formControlName="email"
+                />
+              </div>
+              <div class="small-item-box">
+                <div class="general-field">
+                  <label>Principale</label>
+                  <input
+                    [id]="'checkbox_mail_' + i"
+                    type="checkbox"
+                    class="check-star"
+                    formControlName="principale"
+                    (click)="onCheckOnlyOne('mails', i)"
+                  />
+                  <label
+                    [attr.for]="'checkbox_mail_' + i"
+                    class="label-star"
+                    tooltipPosition="left"
+                    [pTooltip]="m.controls[i].get('principale').value ? 'La mail è già selezionata come principale' : ''"
+                  ></label>
+                </div>
+                <div class="general-field">
+                  <label>Pec</label>
+                  <p-checkbox
+                    formControlName="pec"
+                    [binary]="true"
+                  ></p-checkbox>
+                </div>
+              </div>
+              <div class="general-field">
+                <em
+                  class="material-icons-outlined delete-icon"
+                  (click)="cancelFromList(i, 'mail')"
+                  pTooltip="{{
+                    this.checkAtLeastOneMezzoExists(i, 'mail') ? 'Elimina Email' : 'Non è possibile eliminare l\'unico recapito'
+                  }}"
+                  >delete_outline</em
+                >
+              </div>
+            </div>
+          </li>
+          <div
+            class="alert"
+            *ngIf="m.controls[i].get('email').errors?.pattern || m.status === 'INVALID'"
+          >
+            L' <strong>eMAIL</strong> inserita non è corretta
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INDIRIZZO -->
+    <div
+      formArrayName="indirizzi"
+      class="contatto-detail-list"
+    >
+      <input
+        type="checkbox"
+        id="indirizzo-button"
+        #indirizzobutton
+        (change)="(!indirizzobutton['checked']); this.deleteMezzoIfItIsEmptyOnAccordionColse('ind', indirizzobutton['checked'])"
+        class="check-bar-button"
+      />
+      <label
+        for="indirizzo-button"
+        class="contatto-detail-header"
+      >
+        <div class="header-left accordion-title-div">
+          <span
+            *ngIf="ind.length > 0 && ind.status === 'VALID'"
+            class="material-icons-outlined icon"
+            pTooltip="Indirizzo Fisico"
+            tooltipPosition="top"
+            >mail</span
+          >
+          <span
+            *ngIf="ind.status === 'INVALID'"
+            class="material-icons-outlined icon"
+            pTooltip="C'è almeno un Indirizzo invalido"
+            style="color: red"
+            tooltipPosition="top"
+            >report_problem</span
+          >
+          <span class="contatto-detail-list-title">Indirizzo</span>
+          <!-- <div class="contatto-detail-list-addButton-caret"> -->
+          <button
+            class="material-icons-outlined add-item-icon"
+            pTooltip="Aggiungi indirizzo"
+            (click)="pushDefaultIndFormGroup(); indirizzobutton['checked'] = false"
+            [disabled]="ind.invalid"
+            type="button"
+          >
+            add_box
+          </button>
+        </div>
+        <em
+          class="material-icons icon"
+          [ngClass]="indirizzobutton.checked ? 'keyboard_arrow_right' : 'keyboard_arrow_down'"
+        ></em>
+        <!-- </div> -->
+      </label>
+
+      <!-- <hr> -->
+      <div [ngClass]="indirizzobutton.checked || ind.length < 1 ? 'close-detail' : null">
+        <!-- filterListWithDettagliNonEliminati(ind.controls, tipoDettaglioEnum.INDIRIZZO_FISICO) -->
+        <div
+          *ngFor="let indirizzoCtrl of ind.controls; let i = index"
+          class="list-item"
+        >
+          <li
+            class="contatto-detail-item"
+            *ngIf="indirizzoCtrl.value.idDettaglioContatto == null || indirizzoCtrl.value.idDettaglioContatto.eliminato != true"
+          >
+            <div
+              [formGroupName]="i"
+              class="item-wrapper no-wrap"
+            >
+              <div class="indirizzo-dettaglio">
+                <div class="general-field">
+                  <label>Via</label>
+                  <input
+                    type="text"
+                    pInputText
+                    formControlName="via"
+                  />
+                </div>
+                <div class="general-field">
+                  <label>Civico</label>
+                  <input
+                    type="text"
+                    pInputText
+                    formControlName="civico"
+                  />
+                </div>
+                <div class="general-field">
+                  <label>Cap</label>
+                  <input
+                    type="text"
+                    pInputText
+                    formControlName="cap"
+                    minlength="5"
+                    maxlength="10"
+                  />
+                </div>
+                <div class="general-field">
+                  <label>Comune</label>
+                  <input
+                    type="text"
+                    pInputText
+                    formControlName="comune"
+                  />
+                </div>
+                <div class="general-field">
+                  <label>Provincia</label>
+                  <input
+                    type="text"
+                    pInputText
+                    formControlName="provincia"
+                  />
+                </div>
+                <div class="general-field">
+                  <label>Nazione</label>
+                  <input
+                    type="text"
+                    pInputText
+                    formControlName="nazione"
+                  />
+                </div>
+              </div>
+              <div class="small-item-box">
+                <div class="general-field">
+                  <label>Principale</label>
+                  <input
+                    [id]="'checkbox_indirizzo_' + i"
+                    type="checkbox"
+                    class="check-star"
+                    formControlName="principale"
+                    (click)="onCheckOnlyOne('indirizzi', i)"
+                  />
+                  <label
+                    [attr.for]="'checkbox_indirizzo_' + i"
+                    class="label-star"
+                    tooltipPosition="left"
+                    [pTooltip]="ind.controls[i].get('principale').value ? 'L\'indirizzo è già selezionato come principale' : ''"
+                  ></label>
+                </div>
+              </div>
+              <div class="general-field">
+                <em
+                  class="material-icons-outlined delete-icon"
+                  (click)="cancelFromList(i, 'indirizzo')"
+                  pTooltip="{{
+                    this.checkAtLeastOneMezzoExists(i, 'indirizzo')
+                      ? 'Elimina indirizzo'
+                      : 'Non è possibile eliminare l\'unico recapito'
+                  }}"
+                  >delete_outline</em
+                >
+              </div>
+            </div>
+          </li>
+          <div
+            class="alert"
+            *ngIf="ind.controls[i].get('via').errors?.required"
+          >
+            Il nome della <strong>VIA</strong> è obbligatorio
+          </div>
+          <div
+            class="alert"
+            *ngIf="ind.controls[i].get('civico').errors?.required"
+          >
+            Il numero <strong>CIVICO</strong> è obbligatorio
+          </div>
+          <div
+            class="alert"
+            *ngIf="ind.controls[i].get('civico').errors?.pattern"
+          >
+            Il numero <strong>CIVICO</strong> inserito non è corretto
+          </div>
+          <!-- <div class="alert" *ngIf="ind.controls[i].get('cap').errors?.required">
+            Il Codice di Avviamento Postale (<strong>CAP</strong>) è obbligatorio
+          </div>
+          <div class="alert" *ngIf="ind.controls[i].get('cap').errors?.pattern">
+            Il Codice di Avviamento Postale (<strong>CAP</strong>) è composto da <strong>soli caratteri alfanumerici</strong>
+          </div>
+          <div class="alert" *ngIf="ind.controls[i].get('cap').errors?.maxLength">
+            Il Codice di Avviamento Postale (<strong>CAP</strong>) ha lunghezza massima di <strong>10</strong> caratteri
+          </div>
+          <div class="alert" *ngIf="ind.controls[i].get('cap').errors?.maxlength">
+            Il Codice di Avviamento Postale (<strong>CAP</strong>) ha lunghezza massima di <strong>10</strong> caratteri
+          </div>
+          <div class="alert" *ngIf="ind.controls[i].get('cap').errors?.minLength">
+            Il Codice di Avviamento Postale (<strong>CAP</strong>) ha lunghezza minima di <strong>5</strong> caratteri
+          </div>
+          <div class="alert" *ngIf="ind.controls[i].get('cap').errors?.minlength">
+            Il Codice di Avviamento Postale (<strong>CAP</strong>) ha lunghezza minima di <strong>5</strong> caratteri
+          </div> -->
+          <div
+            class="alert"
+            *ngIf="ind.controls[i].get('comune').errors?.required"
+          >
+            Il nome del <strong>COMUNE</strong> è obbligatorio
+          </div>
+          <div
+            class="alert"
+            *ngIf="ind.controls[i].get('provincia').errors?.required"
+          >
+            Il nome della <strong>PROVINCIA</strong> è obbligatorio
+          </div>
+          <div
+            class="alert"
+            *ngIf="ind.controls[i].get('nazione').errors?.required"
+          >
+            Il nome della <strong>NAZIONE</strong> è obbligatorio
+          </div>
+        </div>
+        <div
+          class="alert"
+          *ngIf="ind.status === 'INVALID'"
+        >
+          È necessario inserire tutti i dati dell'<strong>INDIRIZZO</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- TELEFONO -->
+    <div class="contatto-detail-list">
+      <input
+        type="checkbox"
+        id="telefono-button"
+        #telefonobutton
+        (change)="(!telefonobutton['checked']); deleteMezzoIfItIsEmptyOnAccordionColse('tel', telefonobutton['checked'])"
+        class="check-bar-button"
+      />
+      <label
+        for="telefono-button"
+        class="contatto-detail-header"
+      >
+        <div class="header-left accordion-title-div">
+          <span
+            *ngIf="tel.length > 0 && tel.status === 'VALID'"
+            class="material-icons-outlined icon"
+            pTooltip="Telefono/Fax"
+            tooltipPosition="top"
+            >local_phone</span
+          >
+          <span
+            *ngIf="tel.status === 'INVALID'"
+            class="material-icons-outlined icon"
+            pTooltip="C'è almeno un Numero di telefono invalido"
+            style="color: red"
+            tooltipPosition="top"
+            >report_problem</span
+          >
+          <span class="contatto-detail-list-title">Telefono</span>
+          <button
+            class="material-icons-outlined add-item-icon"
+            pTooltip="Aggiungi telefono"
+            (click)="pushDefaultTelFormGroup(); telefonobutton['checked'] = false"
+            [disabled]="tel.invalid"
+            type="button"
+          >
+            add_box
+          </button>
+        </div>
+        <em
+          class="material-icons icon"
+          [ngClass]="telefonobutton.checked ? 'keyboard_arrow_right' : 'keyboard_arrow_down'"
+        ></em>
+        <!-- </div> -->
+      </label>
+
+      <div [ngClass]="telefonobutton.checked || tel.length < 1 ? 'close-detail' : null">
+        <!-- filterListWithDettagliNonEliminati(tel.controls, tipoDettaglioEnum.TELEFONO) -->
+        <div
+          *ngFor="let telefonoCrl of tel.controls; let i = index"
+          class="list-item"
+          formArrayName="telefoni"
+        >
+          <li
+            class="contatto-detail-item"
+            *ngIf="telefonoCrl.value.idDettaglioContatto == null || telefonoCrl.value.idDettaglioContatto.eliminato != true"
+          >
+            <div
+              [formGroupName]="i"
+              class="item-wrapper"
+            >
+              <div class="general-field long-field">
+                <label [attr.for]="'numero' + i">Numero</label>
+                <input
+                  [id]="'numero' + i"
+                  pInputText
+                  class="input-height-std"
+                  type="text"
+                  formControlName="numero"
+                />
+              </div>
+              <div class="small-item-box">
+                <div class="general-field">
+                  <label>Principale</label>
+                  <input
+                    [id]="'checkbox_telefono_' + i"
+                    class="check-star"
+                    type="checkbox"
+                    formControlName="principale"
+                    (click)="onCheckOnlyOne('telefoni', i)"
+                  />
+                  <label
+                    [attr.for]="'checkbox_telefono_' + i"
+                    class="label-star"
+                    tooltipPosition="left"
+                    [pTooltip]="tel.controls[i].get('principale').value ? 'Il telefono è già selezionato come principale' : ''"
+                  ></label>
+                </div>
+                <div class="general-field">
+                  <label>Fax</label>
+                  <p-checkbox
+                    formControlName="fax"
+                    [binary]="true"
+                  ></p-checkbox>
+                </div>
+              </div>
+              <div class="general-field">
+                <em
+                  class="material-icons-outlined delete-icon"
+                  (click)="cancelFromList(i, 'telefono')"
+                  pTooltip="{{
+                    this.checkAtLeastOneMezzoExists(i, 'telefono')
+                      ? 'Elimina telefono'
+                      : 'Non è possibile eliminare l\'unico recapito'
+                  }}"
+                  >delete_outline</em
+                >
+              </div>
+            </div>
+          </li>
+          <div
+            class="alert"
+            *ngIf="tel.controls[i].get('numero').errors?.required"
+          >
+            Il <strong>NUMERO</strong> di telefono è obbligatorio
+          </div>
+          <div
+            class="alert"
+            *ngIf="tel.controls[i].get('numero').errors?.pattern"
+          >
+            Il <strong>NUMERO</strong> di telefono inserito non è corretto
+          </div>
+        </div>
+        <!-- <div class="alert" *ngIf="tel.status === 'INVALID'">
+          Devi inserire dati corretti del <strong>TELEFONO</strong>
+        </div> -->
+      </div>
+    </div>
+
+    <!-- Gruppi di appartenenza -->
+    <!-- <div *ngIf="contatto.categoria === categoriaContattoEnum.ESTERNO" class="contatto-detail-list">
+        <div class="contatto-detail-header">
+          <h3>Gruppi</h3>
+        </div>
+        <hr>
+        <li *ngFor="let gruppo of contatto.gruppiDelContattoList; index as i"  class="contatto-detail-item">
+          <div>{{gruppo.descrizione}}</div>
+          <div class="contatto-detail-item-icons"> 
+              <i class="material-icons-outlined">group</i>
+          </div>
+        </li>
+    </div>
+  -->
+
+    <!-- Permessi -->
+    <div class="contatto-detail-list">
+      <input
+        type="checkbox"
+        id="permessi-button"
+        #permessiButton
+        [checked]="!contatto?.riservato"
+        (change)="(!permessiButton['checked'])"
+        class="check-bar-button"
+        [disabled]="!checkboxriservato.checked"
+      />
+      <label
+        for="permessi-button"
+        class="contatto-detail-header"
+      >
+        <div class="header-left">
+          <span
+            *ngIf="checkboxriservato.checked"
+            class="material-icons-outlined icon"
+            [pTooltip]="'Riservato'"
+            tooltipPosition="top"
+            >visibility_off</span
+          >
+          <span class="contatto-detail-list-title">Permessi</span>
+          <p-checkbox
+            label="Riservato"
+            [binary]="true"
+            formControlName="riservato"
+            #checkboxriservato
+            (onChange)="checkboxriservato.checked ? (permessiButton.checked = false) : (permessiButton.checked = true)"
+          >
+          </p-checkbox>
+        </div>
+        <em
+          class="material-icons icon"
+          [ngClass]="permessiButton.checked ? 'keyboard_arrow_right' : 'keyboard_arrow_down'"
+        ></em>
+      </label>
+      <div class="list-container">
+        <!-- <p-tabView>
+          <p-tabPanel header="Permessi attivi"> -->
+        <div>
+          <!-- questo è l'autocomplete: ma le righe inserito vengono messe sotto -->
+          <p-autoComplete
+            appendTo="body"
+            [(ngModel)]="contactChosen"
+            [ngModelOptions]="{ standalone: true }"
+            [suggestions]="elementsFound"
+            (completeMethod)="searchEntitaByNome($event)"
+            optionLabel="descrizioneCustom"
+            size="large"
+            type="search"
+            placeholder="Cerca l'utente o la struttura a cui dare il permesso"
+            [minLength]="3"
+            (onSelect)="onSelectContattoScelto($event.value)"
+            [forceSelection]="true"
+          >
+          </p-autoComplete>
+        </div>
+
+        <!-- Queste sono le righe dei permessi già presenti al caricamento del contatto -->
+        <div
+          *ngFor="let permesso of contatto['permessiContatto']; let i = index"
+          class="list-item"
+        >
+          <li class="contatto-detail-item">
+            <div class="item-wrapper">
+              <em
+                class="material-icons-outlined contact-category-icon icon"
+                style="margin-right: 0.313rem"
+              >
+                {{ permesso.soggetto.table === "persone" ? "face" : "account_balance" }}
+              </em>
+              <div class="general-field long-field">
+                {{ permesso.soggetto.descrizione }}
+              </div>
+              <div
+                class="small-item-box"
+                *ngIf="permesso.soggetto.table === 'strutture'"
+              >
+                <div
+                  class="general-field"
+                  [pTooltip]="
+                    permesso.categorie[0].permessi[0].propaga_soggetto
+                      ? 'Togliendo la propagazione gli utenti coinvolti saranno: ' +
+                        getNumeroUtentiPermesso(permesso.soggetto['additionalData'], 'utentiStruttura')
+                      : 'Propagando il permesso gli utenti coinvolti saranno: ' +
+                        getNumeroUtentiPermesso(permesso.soggetto['additionalData'], 'utentiRamificazione')
+                  "
+                >
+                  <span
+                    *ngIf="permesso.soggetto.table === 'strutture'"
+                    class="numero-utenti"
+                  >
+                    ({{
+                      getNumeroUtentiPermesso(
+                        permesso.soggetto["additionalData"],
+                        permesso.categorie[0].permessi[0].propaga_soggetto ? "utentiRamificazione" : "utentiStruttura"
+                      )
+                    }}
+                    utenti)</span
+                  >
+                  <label class="label-propaga">Propaga</label>
+                  <p-checkbox
+                    [(ngModel)]="permesso.categorie[0].permessi[0].propaga_soggetto"
+                    [ngModelOptions]="{ standalone: true }"
+                    [binary]="true"
+                  ></p-checkbox>
+                </div>
+              </div>
+              <div class="general-field">
+                <em
+                  class="material-icons-outlined delete-icon"
+                  (click)="togliDaPermessiPresenti(permesso, i)"
+                  pTooltip="Togli"
+                  >delete_outline</em
+                >
+              </div>
+            </div>
+          </li>
+        </div>
+
+        <!-- Qui vengono messe le righe aggiunte con l'autocomplete -->
+        <h4
+          style="border-top: thick black"
+          *ngIf="contattiSelezionatiACuiDarePermesso && contattiSelezionatiACuiDarePermesso.length > 0"
+        >
+          Da aggiungere
+        </h4>
+        <div
+          *ngFor="let addendum of contattiSelezionatiACuiDarePermesso; let i = index"
+          class="list-item"
+        >
+          <li class="contatto-detail-item">
+            <div class="item-wrapper">
+              <em
+                class="material-icons-outlined contact-category-icon icon"
+                style="margin-right: 0.313rem"
+              >
+                {{ addendum.categoria === categoriaContattoEnum.PERSONA ? "face" : "account_balance" }}
+              </em>
+              <div class="general-field long-field">
+                {{ addendum.descrizioneCustom }}
+              </div>
+              <div
+                class="small-item-box"
+                *ngIf="addendum.categoria === categoriaContattoEnum.STRUTTURA"
+              >
+                <div
+                  class="general-field"
+                  [pTooltip]="
+                    addendum.propagaSoggetto
+                      ? 'Togliendo la propagazione gli utenti coinvolti saranno: ' +
+                        getNumeroUtentiPermesso(addendum['additionalData'], 'utentiStruttura')
+                      : 'Propagando il permesso gli utenti coinvolti saranno: ' +
+                        getNumeroUtentiPermesso(addendum['additionalData'], 'utentiRamificazione')
+                  "
+                >
+                  <span *ngIf="addendum.categoria === categoriaContattoEnum.STRUTTURA">
+                    ({{
+                      getNumeroUtentiPermesso(
+                        addendum["additionalData"],
+                        addendum.propagaSoggetto ? "utentiRamificazione" : "utentiStruttura"
+                      )
+                    }}
+                    utenti)</span
+                  >
+                  <label>Propaga</label>
+                  <p-checkbox
+                    [(ngModel)]="addendum.propagaSoggetto"
+                    [ngModelOptions]="{ standalone: true }"
+                    [binary]="true"
+                  ></p-checkbox>
+                </div>
+              </div>
+              <div class="general-field">
+                <em
+                  class="material-icons-outlined delete-icon"
+                  (click)="togliDaPermessiDaAggiungere(addendum)"
+                  pTooltip="Togli"
+                  >delete_outline</em
+                >
+              </div>
+            </div>
+          </li>
+        </div>
+        <!-- </p-tabPanel>
+          
+          <p-tabPanel header="Cronologia">
+            <p>(ancora da fare...)</p>
+          </p-tabPanel>
+        </p-tabView> -->
+      </div>
+    </div>
+  </div>
+</form>
+<!-- <p-toast [style]="{marginTop: ''}"></p-toast> -->

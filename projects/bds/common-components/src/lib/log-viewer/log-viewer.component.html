@@ -1,0 +1,13 @@
+<ul class="list">
+  @for (logrow of logRows; track logrow) {
+    <li
+      class="row"
+      >
+      <div class="left-side">{{ logrow["dataora_operazione"] | date: "EE d MMM y, H:mm" | titlecase }}</div>
+      <div
+        class="right-side"
+        [innerHTML]="logrow['descrizione_operazione']"
+      ></div>
+    </li>
+  }
+</ul>

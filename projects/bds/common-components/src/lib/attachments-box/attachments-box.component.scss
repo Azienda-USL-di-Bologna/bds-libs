@@ -1,0 +1,144 @@
+::ng-deep {
+  .custom-tooltip-info-firmatari .p-tooltip-text {
+    width: 20rem !important;
+  }
+
+  .tooltip-sottoHaPrincipale {
+    text-align: center;
+  }
+
+  .attachment-massive-functions-bar {
+    .disable {
+      color: lightgray !important;
+
+      .p-button {
+        color: lightgray !important;
+      }
+    }
+
+    .p-button:disabled {
+      border-color: lightgray !important;
+      color: lightgray !important;
+    }
+  }
+
+  .p-dark .attachment-massive-functions-bar {
+    .disable {
+      color: DarkSlateBlue !important;
+
+      .p-button {
+        color: DarkSlateBlue !important;
+      }
+    }
+
+    .p-button:disabled {
+      border-color: DarkSlateBlue !important;
+      color: DarkSlateBlue !important;
+    }
+  }
+}
+
+:host ::ng-deep {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+
+
+  .p-treetable-scrollable-body {
+    flex: 1 1 0;
+
+    .delete-column i,
+    .menu-column i {
+      visibility: hidden;
+    }
+
+    tr:hover {
+
+      .delete-column i,
+      .menu-column i {
+        visibility: visible;
+      }
+    }
+  }
+
+  p-treeTable {
+    overflow: hidden;
+
+    td,
+    th {
+      white-space: pre;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      padding: 0 !important;
+      border-right: 0 !important;
+      border-left: 0 !important;
+    }
+
+    .info-stato-firma-column {
+      width: 4rem;
+      text-align: center !important;
+    }
+
+    .info-firmatari-column {
+      width: 3.5rem;
+      text-align: center !important;
+    }
+
+    .info-visibility-column {
+      width: 5rem;
+      text-align: center !important;
+    }
+
+    .small-column {
+      width: 2rem;
+      text-align: center !important;
+    }
+  }
+
+  .draggable-row {
+    cursor: move;
+  }
+
+  .drag-handle {
+    cursor: move;
+  }
+
+  .dragging-row {
+    opacity: 0.5;
+    background: #c8ebfb; // Un colore per evidenziare la riga trascinata
+  }
+
+  .drag-over-row {
+    border-top: 5px solid #1c92d0 !important; // Un indicatore di dove avverrà il drop
+  }
+
+
+  /* feedback riga trascinata */
+  tr.dragging-row {
+    opacity: 0.6;
+  }
+
+  /* linea guida sopra */
+  tr.drag-over-top>td {
+    box-shadow: inset 0 2px 0 0 var(--p-primary-color, #3B82F6);
+  }
+
+  /* linea guida sotto */
+  tr.drag-over-bottom>td {
+    box-shadow: inset 0 -2px 0 0 var(--p-primary-color, #3B82F6);
+  }
+
+  tr.last-selected {
+    font-weight: bold;
+  }
+
+  tr td.td-icon {
+    vertical-align: bottom;
+  }
+
+  tr:not(.p-treetable-row-selected):hover {
+    background: var(--p-treetable-row-hover-background);
+    color: var(--p-treetable-row-hover-color);
+  }
+}

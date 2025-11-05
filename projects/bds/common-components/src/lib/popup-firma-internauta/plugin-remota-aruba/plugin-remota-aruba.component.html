@@ -1,0 +1,50 @@
+<h3
+  class="text-text-lg"
+  style="font-weight: bold"
+>
+  Inserisci i dati per la firma
+</h3>
+<div
+  class="flex flex-col gap-3 pt-10"
+  style="padding: 10px"
+>
+  <p-floatlabel variant="on">
+    <input
+      pInputText
+      id="tramite"
+      [(ngModel)]="firmaSelezionata.tramite"
+      autocomplete="off"
+      class="max-w-80"
+    />
+    <label for="tramite">TRAMITE</label>
+  </p-floatlabel>
+  <p-floatlabel variant="on">
+    <input
+      pInputText
+      id="Username"
+      [(ngModel)]="firmaSelezionata.additionalData.username"
+      autocomplete="off"
+      class="max-w-80"
+    />
+    <label for="Username">Username</label>
+  </p-floatlabel>
+
+  <p-iftalabel variant="on">
+    <div id="otpcontainer">
+      <p-inputotp
+        id="otp"
+        [(ngModel)]="otp"
+        autocomplete="off"
+        (onBlur)="inviaOtp()"
+        [length]="6"
+        [integerOnly]="true"
+        [autofocus]="true"
+        class="max-w-80"
+        [ngClass]="{ 'otp-green': otp?.length === 6, 'otp-red': otp?.length !== 6 }"
+      >
+      </p-inputotp>
+    </div>
+    <label for="otpcontainer">OTP</label>
+  </p-iftalabel>
+  <h6 class="text-text-lg">*Come password verrà usata la password salvata nelle impostazioni</h6>
+</div>

@@ -1,0 +1,666 @@
+<section class="container-amministrazione-messaggi flex-father">
+  <!-- <h2 class="header">Amministrazione Messaggi</h2> -->
+  <div class="content flex-father flex-child">
+    <div class="left-side flex-father">
+      <p-panel
+        id="panelAttivi"
+        header="Attivi"
+        tooltip="Messaggi attivi"
+      >
+        <p-table stripedRows
+          id="tableAttivi"
+          [columns]="cols"
+          [rows]="rowsNumber"
+          [totalRecords]="totalRecords"
+          [value]="amministrazioneMessaggiAttivi"
+          [paginator]="false"
+          [loading]="loading"
+          dataKey="id"
+          selectionMode="single"
+          [(selection)]="selectedMessaggioAttivo"
+          [scrollable]="true"
+          [virtualScroll]="true"
+          [virtualScrollDelay]="50"
+          scrollHeight="flex"
+          [lazy]="true"
+          [lazyLoadOnInit]="false"
+          (onLazyLoad)="lazyLoad($event, 'attivi')"
+          (onRowSelect)="onRowSelect($event, 'attivi')"
+          (onRowUnselect)="nuovoMessaggio()"
+        >
+          <ng-template
+            pTemplate="header"
+            let-columns
+          >
+            <tr>
+              <th>Testo</th>
+              <th style="width: 13em">Data pubblicazione</th>
+              <th style="width: 13em">Aziende</th>
+              <th style="width: 6.3em">Disattiva</th>
+            </tr>
+          </ng-template>
+          <ng-template
+            pTemplate="body"
+            let-rowData
+            let-ri="rowIndex"
+          >
+            <tr [pSelectableRow]="rowData">
+              <td>
+                {{ rowData.testo }}
+              </td>
+              <td style="text-align: center; width: 13em">
+                {{ rowData.dataPubblicazione | date : "dd/MM/yyyy HH:mm" }}
+              </td>
+              <td style="width: 13em">
+                {{ getNomeAziende(rowData.idAziende) }}
+              </td>
+              <td style="width: 6.3em; text-align: center">
+                <button
+                  [disabled]="!popupMessaggiService.isUtenteSuperDemiurgo"
+                  type="button"
+                  pButton
+                  icon="pi pi-ban"
+                  class="button-enabled"
+                  [pTooltip]="popupMessaggiService.isUtenteSuperDemiurgo ? 'Disattiva messaggio' : 'Pulsante disabilitato'"
+                  (click)="onKillMessage(rowData)"
+                ></button>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-panel>
+      <p-panel
+        id="panelStorico"
+        header="Storico"
+        tooltip="Storico dei messaggi mostrati"
+      >
+        <p-table stripedRows
+          id="tableStorico"
+          *ngIf="mostraTabella"
+          [columns]="cols"
+          [rows]="rowsNumberStorico"
+          [totalRecords]="totalRecordsStorico"
+          [value]="amministrazioneMessaggiStorico"
+          [paginator]="false"
+          [loading]="loadingStorico"
+          dataKey="id"
+          selectionMode="single"
+          [(selection)]="selectedMessaggioStorico"
+          [scrollable]="true"
+          [virtualScrollItemSize]="35"
+          [virtualScroll]="true"
+          [virtualScrollDelay]="150"
+          scrollHeight="flex"
+          [lazy]="true"
+          [lazyLoadOnInit]="false"
+          (onLazyLoad)="lazyLoad($event, 'storico')"
+          (onRowSelect)="onRowSelect($event, 'storico')"
+        ><!-- [virtualRowHeight]="35" -->
+          <ng-template
+            pTemplate="header"
+            let-columns
+          >
+            <tr>
+              <th>Testo</th>
+              <th style="width: 10.938rem">Data pubblicazione</th>
+              <th style="width: 10.313rem">Data scadenza</th>
+              <th>Aziende</th>
+            </tr>
+          </ng-template>
+          <ng-template
+            pTemplate="body"
+            let-rowData
+            let-ri="rowIndex"
+          >
+            <tr [pSelectableRow]="rowData">
+              <td>
+                {{ rowData.testo }}
+              </td>
+              <td style="text-align: center; width: 10.938rem">
+                {{ rowData.dataPubblicazione | date : "dd/MM/yyyy HH:mm" }}
+              </td>
+              <td style="text-align: center; width: 10.313rem">
+                {{ rowData.dataScadenza | date : "dd/MM/yyyy HH:mm" }}
+              </td>
+              <td>
+                {{ getNomeAziende(rowData.idAziende) }}
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-panel>
+    </div>
+    <p-panel
+      id="panelDettaglio"
+      tooltip="Dettaglio del messaggio selezionato"
+      class="right-side flex-father"
+    >
+      <ng-template #header>
+        <div class="ui-helper-clearfix">
+          <span class="ui-panel-title">{{ getHeaderDettaglio() }}</span>
+        </div>
+      </ng-template>
+      
+      <div #panelDettaglio class="panel-dettaglio flex-father flex-child">
+        <div class="first-box">
+          <div class="box-scelta-template">
+            <label
+              class="labels"
+              for="templates"
+              style="display: block; padding-bottom: 0.125rem"
+            >
+              Scegli da template:
+            </label>
+           <!--  {{selectedTemplate.}} -->
+            <p-select
+              id="templates"
+              dataKey="id"
+              [options]="templates"
+              [(ngModel)]="selectedTemplate"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Seleziona..."
+              [filter]="false"
+              [showClear]="true"
+              [style]="{ width: '20em', 'min-width': 'auto' }"
+              [disabled]="isAnyMessageSelected()"
+              (onShow)="loadTemplates()"
+              (onChange)="buildFromTemplate($event)"
+            >
+              <ng-template #selectedItem let-selectedOption>
+                <div>{{ selectedOption.label  }}</div>
+              </ng-template>
+            </p-select>
+            <button
+              pButton
+              type="button"
+              label="Nuovo"
+              pTooltip="Scrivi un nuovo messaggio"
+              icon="pi pi-plus"
+              class="ui-button-raised"
+              style="width: 6.4em; margin-right: 1.3em"
+              (click)="nuovoMessaggio()"
+            ></button>
+            <button
+              *ngIf="selectedTemplate"
+              pButton
+              type="button"
+              label="Elimina"
+              pTooltip="Elimina il template selezionato"
+              icon="pi pi-trash"
+              class="ui-button-raised"
+              style="width: 6.4em; margin-right: 1.3em"
+              (click)="confirmDeleteTemplate()"
+            ></button>
+          </div>
+          <!-- <div>
+            
+          </div> -->
+          <div
+            *ngIf="selectedMessaggioAttivo && notificationForm.enabled"
+            class="d-flex flex-1 justify-c-space-evenly"
+          >
+            <h4 style="color: red">* Modifica del messaggio attivo *</h4>
+          </div>
+        </div>
+        <form
+          [formGroup]="notificationForm"
+          class="d-flex flex-dir-column justify-c-space-between height-100"
+        >
+          <ul class="list-items">
+            <li>
+              <label
+                class="labels required"
+                for="titolo"
+                style="display: block; padding-bottom: 0.125rem"
+                >Titolo:</label
+              >
+              <textarea
+                id="titolo"
+                class="flex-1 titolo"
+                autofocus="true"
+                pInputTextarea
+                placeholder="Inserisci il titolo"
+                formControlName="titolo"
+              >
+              </textarea>
+            </li>
+            <li>
+              <label
+                class="labels required"
+                for="testo"
+                style="display: block; padding-bottom: 0.125rem"
+                >Testo:</label
+              >
+              <textarea
+                id="testo"
+                class="flex-1"
+                autofocus="true"
+                pInputTextarea
+                placeholder="Inserisci il testo del messaggio"
+                formControlName="testo"
+              >
+              </textarea>
+            </li>
+            <li class="d-flex justify-c-space-between three-dropdown">
+              <div class="flex-dot-three">
+                <label
+                  class="labels-drops required"
+                  for="templates"
+                  >Severità:</label
+                >
+                <p-select
+                  id="severita"
+                  [options]="severita"
+                  formControlName="severita"
+                  placeholder="Seleziona..."
+                  [filter]="false"
+                >
+                </p-select>
+              </div>
+              <div class="flex-dot-three">
+                <label
+                  class="labels-drops required"
+                  for="templates"
+                  >Tipologia:</label
+                >
+                <p-select
+                  id="tipologia"
+                  [options]="tipologie"
+                  formControlName="tipologia"
+                  placeholder="Seleziona..."
+                  [filter]="false"
+                >
+                </p-select>
+              </div>
+              <div class="flex-dot-three">
+                <label
+                  class="labels-drops required"
+                  for="templates"
+                  >Invasività:</label
+                >
+                <p-select
+                  id="invasivita"
+                  [options]="invasivita"
+                  formControlName="invasivita"
+                  placeholder="Seleziona..."
+                  [filter]="false"
+                >
+                </p-select>
+              </div>
+              <!-- <div class="flex-dot-three">
+                <label class="labels-drops" for="applications">Applicazioni:</label>
+                <p-multiSelect
+                  id="applications" [options]="applications" optionLabel="nome" formControlName="idApplicazioni"
+                  [panelStyle]="{width: '20em', minWidth:'auto'}"
+                  maxSelectedLabels="2" defaultLabel="Seleziona..." selectedItemsLabel="{0} applicazioni selezionate"
+                  (onPanelShow)="loadApplications()">
+                </p-multiSelect>
+              </div> -->
+            </li>
+            <li class="d-flex justify-c-space-between three-dropdown three-dropdown-aligner align-items-flex-end">
+              <div class="flex-dot-three">
+                <label class="labels-drops">Pubblica a partire da:</label>
+                <p-datepicker
+                  [panelStyleClass]="'calendar-panel'"
+                  formControlName="dataPubblicazione"
+                  [showIcon]="true"
+                  [showTime]="true"
+                  dateFormat="dd/mm/yy"
+                  [appendTo]="panelDettaglio"
+                  [hideOnDateTimeSelect]="true"
+                  [maxDate]="notificationForm.get('dataScadenza')?.value"
+                >
+                </p-datepicker>
+              </div>
+              <div class="flex-dot-three">
+                <label class="labels-drops">Scadenza:</label>
+                <p-datepicker
+                  [panelStyleClass]="'calendar-panel'"
+                  [showIcon]="true"
+                  [showTime]="true"
+                  dateFormat="dd/mm/yy"
+                  formControlName="dataScadenza"
+                  [hideOnDateTimeSelect]="true"
+                  [appendTo]="panelDettaglio"
+                  [minDate]="notificationForm.get('dataPubblicazione')?.value"
+                >
+                </p-datepicker>
+              </div>
+              <div class="flex-dot-three">
+                <label class="labels-drops">Intervallo in minuti: {{ notificationForm.get("intervallo")?.value }}</label>
+                <input
+                  type="text"
+                  pInputText
+                  pKeyFilter="int"
+                  formControlName="intervallo"
+                  maxlength="3"
+                  (input)="onSlideEnd($event.target['value'].trim())"
+                />
+                <p-slider
+                  formControlName="intervallo"
+                  [max]="100"
+                  (onSlideEnd)="onSlideEnd($event.value)"
+                >
+                </p-slider>
+              </div>
+            </li>
+            <li>
+              <label
+                class="labels-drops"
+                for="applications"
+                >Applicazioni:</label
+              >
+              <p-multiSelect
+                id="applications"
+                [options]="applications"
+                optionLabel="nome"
+                formControlName="idApplicazioni"
+                [panelStyle]="{ width: '20em', minWidth: 'auto' }"
+                [maxSelectedLabels]="2"
+                placeholder="Scegli le applicazioni..."
+                selectedItemsLabel="{0} applicazioni selezionate"
+                (onPanelShow)="loadApplications()"
+              >
+                <ng-template
+                  let-applicazioni
+                  pTemplate="selectedItems"
+                >
+                  <div
+                    *ngFor="let app of applicazioni"
+                    class="ui-multiselected-item-token p-shadow-2"
+                  >
+                    <!-- <img src="assets/showcase/images/demo/car/{{val}}.png";vertical-align:middle;margin-right:.5em" /> -->
+                    <span>{{ app.nome }}</span>
+                  </div>
+                  <!-- <div
+                    *ngIf="!applicazioni || !applicazioni.length"
+                    class="ui-multiselected-empty-token"
+                  >
+                    Scegli le applicazioni...
+                  </div> -->
+                </ng-template>
+              </p-multiSelect>
+            </li>
+            <div formGroupName="targets">
+              <li style="margin: 1em 0 1em 0">
+                <label
+                  for="checkbox-tutti"
+                  class="labels"
+                  >Manda a tutti:</label
+                >
+                <p-checkbox
+                  formControlName="perTutti"
+                  [binary]="true"
+                  (onChange)="onTargetsChange($event, 'perTutti')"
+                >
+                </p-checkbox>
+              </li>
+              <li>
+                <label class="labels">Aziende:</label>
+                <p-multiSelect
+                  [options]="aziende"
+                  optionLabel="nome"
+                  formControlName="idAziende"
+                  styleClass="aziende-styles"
+                  [panelStyle]="{ width: '12em', minWidth: 'auto' }"
+                  (onPanelShow)="loadAziende()"
+                  (onChange)="onTargetsChange($event.value, 'idAziende')"
+                >
+                  <ng-template
+                    let-aziende
+                    pTemplate="selectedItems"
+                  >
+                    <div
+                      *ngFor="let az of aziende"
+                      class="ui-multiselected-item-token p-shadow-2"
+                    >
+                      <!-- <img src="assets/showcase/images/demo/car/{{val}}.png" style="wid;vertical-align:middle;margin-right:.5em" /> -->
+                      <span>{{ az.nome }}</span>
+                    </div>
+                    <div
+                      *ngIf="!aziende || !aziende.length"
+                      class="ui-multiselected-empty-token"
+                    >
+                      Scegli le aziende...
+                    </div>
+                  </ng-template>
+                  <ng-template
+                    let-azienda
+                    pTemplate="item"
+                  >
+                    <div style="display: inline-block; vertical-align: middle">{{ azienda.nome }}</div>
+                  </ng-template>
+                </p-multiSelect>
+              </li>
+              <li>
+                <label class="labels">Strutture:</label>
+                <p-autoComplete
+                  #search
+                  [suggestions]="strutture"
+                  (completeMethod)="filterStrutture($event)"
+                  optionLabel="nomeCustom"
+                  formControlName="idStrutture"
+                  [style]="{ width: '100%', 'padding-bottom': '0.2em' }"
+                  [inputStyle]="{ width: '100%' }"
+                  placeholder="Cerca strutture..."
+                  [forceSelection]="true"
+                  ariaLabel="Cerca strutture"
+                  [autofocus]="true"
+                  [delay]="400"
+                  [multiple]="true"
+                  emptyMessage="Struttura non trovata"
+                  (onSelect)="onTargetsChange($event, 'idStrutture')"
+                  (onUnselect)="onTargetsChange($event, 'idStrutture')"
+                >
+                  <ng-template
+                    let-struttura
+                    pTemplate="item"
+                  >
+                    <!-- <div class="ui-helper-clearfix" style="border-bottom: solid #D5D5D5"> -->
+                    {{ struttura.nomeCustom }}
+                    <!-- </div> -->
+                  </ng-template>
+                </p-autoComplete>
+              </li>
+              <li>
+                <label class="labels">Utenti:</label>
+                <p-autoComplete
+                  #search
+                  [suggestions]="persone"
+                  (completeMethod)="filterPersone($event)"
+                  optionLabel="descrizioneCustom"
+                  formControlName="idPersone"
+                  [style]="{ width: '100%' }"
+                  [inputStyle]="{ width: '100%' }"
+                  placeholder="Cerca utenti..."
+                  [forceSelection]="true"
+                  ariaLabel="Cerca utenti"
+                  [delay]="400"
+                  [multiple]="true"
+                  emptyMessage="Utente non trovato"
+                  (onSelect)="onTargetsChange($event, 'idPersone')"
+                  (onUnselect)="onTargetsChange($event, 'idPersone')"
+                >
+                  <ng-template
+                    let-persona
+                    pTemplate="item"
+                  >
+                    <!-- <div class="ui-helper-clearfix" style="border-bottom: solid #D5D5D5"> -->
+                    {{ persona.descrizioneCustom }}
+                    <!-- </div> -->
+                  </ng-template>
+                </p-autoComplete>
+              </li>
+            </div>
+          </ul>
+          
+          <!-- <div class="footer d-flex flex-dot-1 padding-left-side">
+            <p-footer class="footer-class">
+              <button
+                pButton
+                type="button"
+                label="{{ notificationForm.disabled ? 'Modifica' : 'Annulla' }}"
+                pTooltip="{{
+                  notificationForm.disabled ? 'Modifica i dettagli del messaggio' : 'Annulla i cambiamenti effettuati'
+                }}"
+                tooltipPosition="top"
+                [icon]="notificationForm.disabled ? 'pi pi-pencil' : 'pi pi-times'"
+                class="ui-button-raised ui-button-secondary button-styles custom-secondary-button"
+                (click)="notificationForm.disabled ? modificaMessaggio() : annullaModifiche()"
+                *ngIf="this.selectedMessaggioAttivo"
+              ></button>
+              <button
+                pButton
+                type="button"
+                label="Salva modifiche"
+                pTooltip="Salva le modifiche fatte al template"
+                tooltipPosition="top"
+                icon="pi pi-save"
+                class="ui-button-raised ui-button-secondary button-styles custom-secondary-button"
+                *ngIf="selectedTemplate"
+                [disabled]="notificationForm.pristine"
+                (click)="confirmSaveTemplate()"
+              ></button>
+              <button
+                pButton
+                type="button"
+                label="Salva template"
+                pTooltip="Salva il modello come nuovo template"
+                tooltipPosition="top"
+                icon="pi pi-save"
+                class="ui-button-raised ui-button-secondary button-styles custom-secondary-button"
+                (click)="checkAndSave()"
+              ></button>
+              <button
+                pButton
+                type="button"
+                pTooltip="Attiva il messaggio da mostrare agli utenti"
+                tooltipPosition="top"
+                label="{{ !(selectedMessaggioAttivo && notificationForm.enabled) ? 'Attiva messaggio' : 'Salva modifiche' }}"
+                icon="pi pi-check"
+                class="ui-button-raised ui-button-secondary button-styles custom-secondary-button"
+                (click)="checkAndSend()"
+                [disabled]="notificationForm.invalid || notificationForm.disabled"
+              ></button>
+            </p-footer>
+          </div> -->
+        </form>
+        <p style="color: red; font-size: 0.7em">(*) Campi obbligatori</p>
+      </div>
+
+      <ng-template #footer>
+        <button
+              pButton
+              type="button"
+              label="{{ notificationForm.disabled ? 'Modifica' : 'Annulla' }}"
+              pTooltip="{{
+                notificationForm.disabled ? 'Modifica i dettagli del messaggio' : 'Annulla i cambiamenti effettuati'
+              }}"
+              tooltipPosition="top"
+              [icon]="notificationForm.disabled ? 'pi pi-pencil' : 'pi pi-times'"
+              class="ui-button-raised ui-button-secondary button-styles custom-secondary-button"
+              (click)="notificationForm.disabled ? modificaMessaggio() : annullaModifiche()"
+              *ngIf="this.selectedMessaggioAttivo"
+            ></button>
+            <button
+              pButton
+              type="button"
+              label="Salva modifiche"
+              pTooltip="Salva le modifiche fatte al template"
+              tooltipPosition="top"
+              icon="pi pi-save"
+              class="ui-button-raised ui-button-secondary button-styles custom-secondary-button"
+              *ngIf="selectedTemplate"
+              [disabled]="notificationForm.pristine"
+              (click)="confirmSaveTemplate()"
+            ></button>
+            <button
+              pButton
+              type="button"
+              label="Salva template"
+              pTooltip="Salva il modello come nuovo template"
+              tooltipPosition="top"
+              icon="pi pi-save"
+              class="ui-button-raised ui-button-secondary button-styles custom-secondary-button"
+              (click)="checkAndSave()"
+            ></button>
+            <button
+              pButton
+              type="button"
+              pTooltip="Attiva il messaggio da mostrare agli utenti"
+              tooltipPosition="top"
+              label="{{ !(selectedMessaggioAttivo && notificationForm.enabled) ? 'Attiva messaggio' : 'Salva modifiche' }}"
+              icon="pi pi-check"
+              class="ui-button-raised ui-button-secondary button-styles custom-secondary-button"
+              (click)="checkAndSend()"
+              [disabled]="notificationForm.invalid || notificationForm.disabled"
+            ></button>
+      </ng-template>
+    </p-panel>
+  </div>
+</section>
+
+<p-dialog
+  header="Conferma"
+  [(visible)]="displayGiveNameAndConfirm"
+  [modal]="true"
+  [style]="{ width: '20vw !important' }"
+  appendTo="body"
+>
+  <i class="fas fa-exclamation-triangle warn-class"></i>
+  <p class="d-inline-block">Dai un nome al template:</p>
+  <input
+    type="text"
+    pInputText
+    style="width: 100%"
+    [(ngModel)]="nomeTemplate"
+  />
+  <p-footer class="d-flex justify-c-space-evenly">
+    <button
+      type="button"
+      class="confirm-buttons ui-button-raised ui-button-secondary custom-secondary-button"
+      pButton
+      icon="pi pi-check"
+      (click)="onSaveTemplate()"
+      label="Salva"
+      [disabled]="!nomeTemplate || nomeTemplate === ''"
+    ></button>
+    <button
+      type="button"
+      class="confirm-buttons ui-button-raised ui-button-secondary custom-secondary-button"
+      pButton
+      icon="pi pi-times"
+      (click)="displayGiveNameAndConfirm = false"
+      label="Annulla"
+    ></button>
+  </p-footer>
+</p-dialog>
+
+<p-confirmDialog
+  #cd
+  acceptLabel="Sì"
+  rejectLabel="No"
+  appendTo="body"
+  [style]="{ width: '20vw' }"
+>
+  <ng-template #footer let-onAccept="onAccept" let-onReject="onReject">
+    <button
+      type="button"
+      pButton
+      icon="pi pi-check"
+      label="Sì"
+      (click)="cd.onAccept()"
+      class="confirm-buttons ui-button-raised ui-button-secondary custom-secondary-button"
+    ></button>
+    <button
+      type="button"
+      pButton
+      icon="pi pi-times"
+      label="No"
+      (click)="cd.onReject()"
+      class="confirm-buttons ui-button-raised ui-button-secondary custom-secondary-button"
+    ></button>
+  </ng-template>
+</p-confirmDialog>
+<p-toast position="top-right"></p-toast>

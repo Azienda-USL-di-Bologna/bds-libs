@@ -1,0 +1,67 @@
+:host {
+  //z-index: 2;
+}
+.header-left-style {
+  display: flex;
+  justify-content: left;
+  color: white;
+  font-weight: bold;
+  font-size: 1.25rem;
+  text-align: center;
+  line-height: 2.563rem;
+  padding: 0 0 0 1.875rem;
+  margin-bottom: 0;
+}
+.height64 {
+  height: 2.625rem;
+}
+.center-vertically {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.custom-header {
+  width: 100%;
+  background-color: #993366;
+}
+.px-0 {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.title-header {
+  padding-left: 1.25rem;
+}
+
+.logo {
+  height: 2.25rem;
+}
+
+.icons-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 0.938rem 0 0;
+  margin-bottom: 0;
+}
+
+.icons-wrapper > * {
+  cursor: pointer;
+}
+
+.width100x100 {
+  width: 100%;
+}
+
+.user-button,
+.user-button:hover {
+  background: none !important;
+  color: #ffffff !important;
+  border: none;
+  height: 1.5rem;
+  width: 1.5rem !important;
+}
+
+:host ::ng-deep .user-button > span:first-child {
+  font-size: 1.5rem !important;
+}

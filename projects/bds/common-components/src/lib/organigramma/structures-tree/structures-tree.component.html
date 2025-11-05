@@ -1,0 +1,68 @@
+@if (searchVisible) {
+  <div
+    class="ui-fluid d-flex flex-dir-col"
+    >
+    <div class="filters">
+      <!-- <label class="labels-w">Cerca struttura:</label> -->
+      <lib-structures-autocomplete
+        [showPool]="_showPool"
+        [filterByRoles]="_rolesToFilter"
+        [filterPerAbilitazioni]="filterPerAbilitazioni"
+        [enabled]="searchEnabled"
+        [strutturaIniziale]="_strutturaSelezionata"
+        [azienda]="azienda"
+        [dataRiferimento]="_dataRiferimento"
+        [dataOrganigrammaMode]="dataOrganigrammaMode()"
+        (strutturaSelezionataEmit)="strutturaSelezionataDaComboReceived($event)"
+        >
+      </lib-structures-autocomplete>
+    </div>
+    <div class="filters">
+      <!-- <label class="labels-w">Cerca utente:</label> -->
+      <lib-users-autocomplete
+        [showPool]="_showPool"
+        [enabled]="searchEnabled"
+        [azienda]="azienda"
+        [dataRiferimento]="_dataRiferimento"
+        [dataOrganigrammaMode]="dataOrganigrammaMode()"
+        [utenteIniziale]="_utenteStrutturaSelezionato"
+        (utenteStrutturaSelezionatoEmit)="utenteStrutturaSelezionatoDaComboReceived($event)"
+        >
+      </lib-users-autocomplete>
+    </div>
+  </div>
+}
+<div class="tree-container">
+  <p-tree
+    #mytree
+    [value]="nodes"
+    [loading]="loading"
+    [selectionMode]="_selectionType"
+    [propagateSelectionUp]="false"
+    [propagateSelectionDown]="_propagateSelectionDown"
+    [(selection)]="selectedNode"
+    (onNodeExpand)="handleEvent('onNodeExpand', $event)"
+    (onNodeSelect)="handleEvent('onNodeSelect', $event)"
+    (onNodeUnselect)="handleEvent('onNodeUnselect', $event)"
+    [styleClass]="'tree-strutture'"
+    >
+    <ng-template
+      let-node
+      pTemplate="default"
+      >
+      <!-- <span pTooltip="{{node.tooltip}}">{{node.label}}</span> -->
+      <span
+        #containerperappendto
+        class="containerperappendto"
+        >
+        <span
+          tooltipPosition="top"
+          pTooltip="{{ node.tooltip }}"
+          appendTo="body"
+          >
+          {{ node.label }}
+        </span>
+      </span>
+    </ng-template>
+  </p-tree>
+</div>

@@ -1,0 +1,29 @@
+<div>
+  <div (keydown.enter)="setArchivioSelected()">
+    <p-autoComplete
+      appendTo="body"
+      [(ngModel)]="_archivio"
+      [suggestions]="filteredArchivi"
+      (completeMethod)="filterArchivio($event.query)"
+      optionLabel="label"
+      [dropdown]="true"
+      [pTooltip]="_tooltip"
+      [autoZIndex]="true"
+      [placeholder]="placeholder"
+      [showEmptyMessage]="true"
+      size="large"
+      (onSelect)="setArchivioSelected()"
+      emptyMessage="Nessuno archivio trovato"
+      [disabled]="!_enabled"
+    >
+      <ng-template
+        let-archivi
+        pTemplate="item"
+      >
+        <div class="p-d-flex p-ai-center">
+          {{ archivi.label }}
+        </div>
+      </ng-template>
+    </p-autoComplete>
+  </div>
+</div>

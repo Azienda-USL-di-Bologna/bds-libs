@@ -1,0 +1,22 @@
+<section class="main-section">
+  <p-fieldset legend="Seleziona utenti o struttura">
+    <div class="left-side">
+      <div class="row">
+        <label class="label">Nome</label>
+        <div class="description">{{ strutturaSelezionata?.nome }} {{ nomeStrutturaLabel }}</div>
+      </div>
+      <div class="row users-container">
+        <!-- <label class="label">Utenti</label> -->
+        <lib-users-table
+          [strutturaSelezionata]="strutturaSelezionata"
+          [utenteSelezionato]="utenteStrutturaSelezionato"
+          [utentiSelezionabili]="true"
+          (totalElementsEmit)="totaleUtentiReceived($event)"
+          [dataOrganigrammaMode]="dataOrganigrammaMode"
+        >
+        </lib-users-table>
+      </div>
+    </div>
+    <div class="right-side"></div>
+  </p-fieldset>
+</section>

@@ -1,0 +1,250 @@
+<main
+  class="content-section-estemporanei"
+  #sectionEstemporanei
+  >
+  <section class="card">
+    <h4>Inserisci destinatari estemporanei</h4>
+    <form #formDestEstemporaneo="ngForm">
+      <div class="box-descrizione">
+        <label for="newDescription">Descrizione</label>
+        <input
+          title="descrizione"
+          label="descrizione"
+          style="width: 100%"
+          pInputText
+          type="text"
+          name="description"
+          ngModel
+          id="newDescription"
+          placeholder="Descrizione del contatto"
+          />
+        </div>
+        <div class="box-mezzo-and-recapito">
+          <div class="box-mezzo">
+            <label for="newType">Mezzo</label>
+            <p-select
+              ariaFilterLabel="Mezzo recapito"
+              appendTo="body"
+              [options]="mezzo"
+              name="type"
+              ngModel
+              id="newType"
+              #mezzoControl
+              (onChange)="svuotaRecapito()"
+              >
+            </p-select>
+          </div>
+          <div
+            class="box-recapito"
+            [ngClass]="address.invalid && (address.dirty || address.touched) ? 'bg-error' : null"
+            >
+            <label for="newAddress">Recapito</label>
+            <input
+              pInputText
+              type="text"
+              #address="ngModel"
+              title="newAddress"
+              name="address"
+              style="width: 100%"
+              id="newAddress"
+              [(ngModel)]="indirizzo"
+            [placeholder]="
+              mezzoControl.value === 'Email' || mezzoControl.value === 'Pec'
+                ? 'Inserire email'
+                : mezzoControl.value === 'Fax' || mezzoControl.value === 'Tel'
+                ? 'Inserire fax/tel'
+                : 'Inserire indirizzo'
+            "
+              [required]="true"
+            [pattern]="
+              mezzoControl.value === 'Email' || mezzoControl.value === 'Pec'
+                ? reEmail
+                : mezzoControl.value === 'Fax' || mezzoControl.value === 'Tel'
+                ? reTelefono
+                : null
+            "
+              />
+            </div>
+          </div>
+          <div class="box-bottoni-scelta-and-protocontatto">
+            <div class="box-protocontatto">
+              <p-checkbox
+                [binary]="true"
+                name="insert"
+                ngModel
+                id="toInsert"
+                tooltipPosition="top"
+                pTooltip="Crea protocontatto"
+                tooltipZIndex="2000"
+                >
+              </p-checkbox>
+              <label for="toInsert">Crea protocontatto</label>
+            </div>
+            @if (
+              (callerApp === callerAppEnum.PICO && selectionModeActive === selectionModesEnum.DESTINATARI) ||
+              callerApp === callerAppEnum.PEC
+              ) {
+              <div
+                >
+                <!-- Bottoni A e CC per i destinatari Pico e Pec -->
+                <p-button
+                  type="submit"
+                  tooltipZIndex="2000"
+                  [pTooltip]="formDestEstemporaneo.invalid ? 'Compila il recapito in accordo col mezzo' : 'Inserisci in Principali (A)'"
+                  [disabled]="formDestEstemporaneo.invalid"
+                  (onClick)="onSubmit('A', formDestEstemporaneo)"
+                  label="A"
+                  >
+                </p-button>
+                <p-button
+                  type="submit"
+                  tooltipZIndex="2000"
+                  [pTooltip]="formDestEstemporaneo.invalid ? 'Compila il recapito in accordo col mezzo' : 'Inserisci in Coinvolti (CC)'"
+                  [disabled]="!formDestEstemporaneo.valid"
+                  (onClick)="onSubmit('CC', formDestEstemporaneo)"
+                  label="CC"
+                  >
+                </p-button>
+              </div>
+            }
+            <!-- Bottone scegli per il mittente -->
+            @if (selectionModeActive === selectionModesEnum.MITTENTE) {
+              <div>
+                <p-button
+                  type="submit"
+                  [disabled]="formDestEstemporaneo.invalid"
+                  (onClick)="onSubmit(selectionModesEnum.MITTENTE, formDestEstemporaneo)"
+                  label="Scegli"
+                  >
+                </p-button>
+              </div>
+            }
+            <!-- Bottone scegli per i destinatari Dete e Deli -->
+            @if (callerApp === callerAppEnum.DETE || callerApp === callerAppEnum.DELI) {
+              <div>
+                <p-button
+                  type="submit"
+                  [disabled]="formDestEstemporaneo.invalid"
+                  (onClick)="onSubmit('A', formDestEstemporaneo)"
+                  label="Scegli"
+                  >
+                </p-button>
+              </div>
+            }
+          </div>
+        </form>
+        <p-table
+          stripedRows
+          [value]="customContactService.allSelectedContact"
+          class="estemporanei-table"
+          appendTo="body"
+          >
+          <ng-template pTemplate="header">
+            <tr class="table-row">
+              <!-- <th class="width7em">Seleziona</th> -->
+              <th>Nome</th>
+              <th class="column-mezzo">Mezzo</th>
+              <th>Indirizzo</th>
+              <th class="width9em">Crea protocontatto</th>
+            </tr>
+          </ng-template>
+          <ng-template
+            pTemplate="body"
+            let-rowData
+            let-ri="rowIndex"
+            >
+            @if (!!!rowData.contact.id) {
+              <tr>
+                <!-- <td class="text-align-center width7em"> -->
+                <!-- <button *ngIf="!editing" pButton type="button" pInitEditableRow icon="pi pi-pencil" (click)="onRowEditInit(rowData)"></button>
+                <button *ngIf="editing" pButton type="button" pCancelEditableRow icon="pi pi-times" (click)="onRowEditCancel(rowData, ri)"></button> -->
+              <!-- </td> -->
+              <!-- Colonna descrizione -->
+              <td
+                class="word-break-all"
+                pEditableColumn
+                >
+                <p-cellEditor>
+                  <ng-template pTemplate="input">
+                    <input
+                      pInputText
+                      type="text"
+                      [(ngModel)]="rowData.contact.descrizione"
+                      [ngModelOptions]="{ standalone: true }"
+                      />
+                    </ng-template>
+                    <ng-template
+                      style="white-space: nowrap"
+                      pTemplate="output"
+                      >
+                      {{ rowData.contact.descrizione }}
+                    </ng-template>
+                  </p-cellEditor>
+                </td>
+                <!-- Colonna mezzo -->
+                <td
+                  class="width7em overflow-visible"
+                  pEditableColumn
+                  >
+                  <p-cellEditor>
+                    <ng-template pTemplate="input">
+                      <p-select
+                        appendTo="body"
+                        [options]="mezzo"
+                        [(ngModel)]="rowData.address.mezzo"
+                        [style]="{ width: '100%' }"
+                        [ngModelOptions]="{ standalone: true }"
+                        >
+                      </p-select>
+                    </ng-template>
+                    <ng-template
+                      style="white-space: nowrap"
+                      pTemplate="output"
+                      >
+                      {{ rowData.address.mezzo }}
+                    </ng-template>
+                  </p-cellEditor>
+                </td>
+                <!-- Colonna recapito -->
+                <td
+                  class="word-break-all"
+                  pEditableColumn
+                  [ngClass]="{ 'error-styles': !validaCella(rowData, 'recapito') }"
+                  >
+                  <p-cellEditor>
+                    <ng-template pTemplate="input">
+                      <input
+                        pInputText
+                        type="text"
+                        [(ngModel)]="rowData.address.descrizione"
+                        [ngModelOptions]="{ standalone: true }"
+                        />
+                      </ng-template>
+                      <ng-template
+                        style="white-space: nowrap"
+                        pTemplate="output"
+                        >
+                        {{ rowData.address.descrizione }}
+                      </ng-template>
+                    </p-cellEditor>
+                  </td>
+                  <!-- Colonna protocontatto -->
+                  <td class="text-align-center width9em">
+                    <p-checkbox
+                      [binary]="true"
+                      title="crea protocontatto"
+                      id="add"
+                      pTooltip="crea protocontatto"
+                      tooltipZIndex="2000"
+                      [(ngModel)]="rowData.addToRubrica"
+                      [ngModelOptions]="{ standalone: true }"
+                      [disabled]="!rowData.estemporaneo || rowData.status === 'INSERTED'"
+                      >
+                    </p-checkbox>
+                  </td>
+                </tr>
+              }
+            </ng-template>
+          </p-table>
+        </section>
+      </main>

@@ -1,0 +1,103 @@
+:host {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+// UO Neonatologia e UTIN (SC)
+::ng-deep .node-unificata {
+  >.p-tree-node-content:not(.p-tree-node-selected) {
+    >.p-tree-node-icon {
+      color: #939 !important;
+    }
+
+    >.p-tree-node-label {
+      color: #939 !important;
+    }
+  }
+
+  >.p-tree-node-content.p-tree-node-selected {
+    >.p-tree-node-icon {
+      color: #d385b1 !important;
+    }
+
+    >.p-tree-node-label {
+      color: #d385b1 !important;
+    }
+  }
+}
+
+::ng-deep .node-ufficio {
+  >.p-tree-node-content {
+    >.p-tree-node-icon {
+      color: #a96f04 !important;
+    }
+
+    >.p-tree-node-label {
+      color: #a96f04 !important;
+    }
+  }
+}
+
+::ng-deep .containerperappendto {
+  display: inline-block;
+  position: relative;
+
+  .p-tooltip {
+    max-width: fit-content !important;
+    width: 100%;
+  }
+}
+
+.d-flex {
+  display: flex;
+}
+
+.flex-dir-col {
+  flex-direction: column;
+}
+
+.tree-container {
+  padding: 0.313rem 0.313rem 0 0;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+::ng-deep .p-tooltip {
+  max-width: none !important;
+}
+
+.height-100,
+::ng-deep p-tree>div,
+::ng-deep p-tree>div>div {
+  height: 100%;
+}
+
+.filters {
+  display: flex;
+  align-items: center;
+  padding: 0.125rem 0;
+}
+
+.labels-w {
+  width: 7.375rem;
+}
+
+::ng-deep .tree-strutture {
+  overflow: auto;
+
+  .p-tree-container {
+    height: 100%;
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  ::ng-deep .tree-strutture.p-component {
+    font-size: 0.813rem;
+  }
+}
+
+::ng-deep p-treenode .ui-treenode-leaf .ui-treenode-icon {
+  margin-left: 1.25rem !important;
+}

@@ -1,0 +1,109 @@
+:host {
+  height: 100%;
+}
+
+.container-contacts-merging {
+  height: 100%;
+  /* -moz-height: calc(100% - ;  
+    -webkit-height: calc(100% - ;
+    height: calc(100% -  */
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+
+  .destinatari-box {
+    display: block;
+    width: 25rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .containertwo {
+    height: 100%;
+    flex-wrap: nowrap;
+  }
+}
+
+.left {
+  background-color: #cbe8ba;
+  border: black;
+  border-width: thin;
+}
+
+.center {
+  background-color: #fefac0;
+  border: black;
+  border-width: thin;
+}
+
+.right {}
+
+.merging-element {
+  display: inline-block;
+}
+
+.slider span {
+  position: absolute;
+  top: 50%;
+  margin-top: -0.6rem;
+  margin: -0.6rem 0 0 0.13rem;
+  height: 1.3rem;
+  width: 0.438rem;
+  display: block;
+  border-left: 0.06rem solid #ccc;
+  border-right: 0.06rem solid #ccc;
+}
+
+.contact-wrapper {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  ::ng-deep .content-container input {
+    border-bottom: 0.06rem solid #223446;
+    border-top: 0.06rem solid transparent;
+    border-left: 0.06rem solid transparent;
+    border-right: 0.06rem solid transparent;
+    border-radius: 0;
+    transition: border 0.3s ease-out;
+
+    &:hover {
+      border: 0.06rem solid #223446;
+    }
+  }
+
+  h5 {
+    padding: 0;
+    text-align: center;
+  }
+
+  lib-contact-detail-disabled {
+    flex: 1 1 0;
+  }
+
+  lib-contact-detail-merging {
+    flex: 1 1 0;
+  }
+}
+
+::ng-deep .rubrica-progressbar {
+  .ui-progressbar {
+    height: 0.19rem;
+    margin-bottom: 0.13rem;
+    border-radius: 0;
+
+    .ui-progressbar-value {
+      background: #936;
+    }
+  }
+}
+
+::ng-deep .progressbar-disable {
+  .ui-progressbar-value::after {
+    content: none;
+  }
+
+  .ui-progressbar-value::before {
+    content: none;
+  }
+}

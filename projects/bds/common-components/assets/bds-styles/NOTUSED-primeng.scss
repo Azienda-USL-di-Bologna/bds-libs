@@ -1,0 +1,934 @@
+// BUTTON =====================================================================
+.p-button:not(.p-dialog-header-icon) {
+  display: -moz-box !important;
+  border: 1px solid #203244 !important;
+  background: #2e4a65 !important;
+  border-color: #2e4a65 !important;
+  background: #406284 !important;
+  //color: #f4f4f4 !important;
+
+  &:hover {
+    border-color: #333333 !important;
+    background: #203244 !important;
+    color: #ffffff !important;
+    font-weight: normal !important;
+  }
+
+  &.p-button-text {
+    color: white;
+  }
+}
+
+.p-tabview-nav-btn {
+  border: 1px solid #203244 !important;
+  background: #406284 !important;
+  color: #f4f4f4;
+
+  &:hover {
+    border-color: #333333 !important;
+    background: #203244 !important;
+    color: #ffffff !important;
+    font-weight: normal !important;
+  }
+}
+
+.p-button:enabled:focus {
+  box-shadow: none !important;
+}
+
+body .p-button:enabled:hover:not(.p-dialog-header-icon) {
+  background-color: #c8c8c8;
+  color: #333333;
+  border-color: #c8c8c8;
+}
+
+// RADIOBUTTON
+body p-radiobutton {
+  .p-radiobutton {
+    .p-highlight {
+      border-color: #2e4a65 !important;
+      background: #406284 !important;
+      color: #f4f4f4;
+    }
+  }
+}
+
+// INPUTSWITCH
+p-inputswitch {
+  .p-inputswitch {
+    .p-inputswitch-slider {}
+  }
+
+  .p-inputswitch-checked {
+    .p-inputswitch-slider {
+      background: #406284 !important;
+      color: #f4f4f4;
+    }
+  }
+}
+
+// INPLACE
+p-inplace {
+  button {
+    background: #406284 !important;
+    border-color: #2e4a65;
+    background-color: #406284 !important;
+    color: #f4f4f4;
+  }
+}
+
+// TABLERADIOBUTTON
+p-tableradiobutton {
+  .p-radiobutton {
+    .p-highlight {
+      border-color: #2e4a65 !important;
+      background: #406284 !important;
+      color: #f4f4f4;
+    }
+  }
+}
+
+// AUTOCOMPLETE =====================================================================
+body p-autocomplete {
+  width: 100%;
+
+  .p-autocomplete {
+    width: 100%;
+
+    .p-autocomplete-input {
+      width: 100%;
+    }
+
+    .p-autocomplete-dropdown {
+      // E' il bottone che tira giù il menu a tendina
+      background-color: #406284;
+      color: #f4f4f4;
+
+      &::hover {
+        box-shadow: grey;
+
+        &:enabled {
+          background-color: #406284;
+          border: 0.063rem solid #406284;
+          color: #f4f4f4;
+
+          &:active {
+            background-color: rgba(32, 49, 66, 0.7);
+          }
+        }
+      }
+    }
+
+    .p-autocomplete-multiple-container {
+      // Questa è la versione dell'autocomplete con i chips
+      width: 100%;
+
+      .p-autocomplete-token {
+        // Elemento inserito
+        background-color: #406284 !important;
+        color: #f4f4f4 !important;
+
+        .p-autocomplete-token-label {}
+
+        .p-autocomplete-token-icon {}
+      }
+
+      .p-autocomplete-input-token {
+        // Nuovo elemento
+      }
+    }
+  }
+}
+
+body .p-autocomplete-panel {
+  .p-autocomplete-items {
+    .p-autocomplete-item {
+      background-color: #406284 !important;
+      color: #f4f4f4 !important;
+
+      &:hover {
+        border: 0.063rem solid #2e4a65 !important;
+        color: #333333 !important;
+        background-color: #eaeaea !important;
+      }
+    }
+
+    .p-highlight {
+      border: 0.063rem solid #2e4a65 !important;
+      color: #333333 !important;
+      background-color: #eaeaea !important;
+    }
+  }
+}
+
+// MULTISELECT
+body p-multiselect {
+  .p-multiselect {
+    width: 100%;
+
+    .p-multiselect-label-container {
+      .p-multiselect-label {
+        .ui-multiselected-item-token {
+          background-color: #406284;
+          color: #f4f4f4;
+        }
+      }
+    }
+  }
+}
+
+// Lo metto qui fuori perché a volte il componente parte direttamente così.
+.p-multiselect-panel {
+  .p-multiselect-items-wrapper {
+    .p-multiselect-items {
+      p-multiselectitem {
+        .p-multiselect-item {
+          background-color: #406284 !important;
+          color: #f4f4f4 !important;
+
+          &:hover {
+            color: #333333 !important;
+            background-color: #eaeaea !important;
+          }
+
+          &.p-highlight {
+            /* background-color: #fcf9bf;
+            color: #333333; */
+            color: #333333 !important;
+            background-color: #eaeaea !important;
+          }
+        }
+      }
+    }
+  }
+}
+
+// CHECKBOX =====================================================================
+body .p-checkbox .p-checkbox-box.p-highlight {
+  border-color: #2e4a65 !important;
+  background-color: #406284 !important;
+  color: #f4f4f4;
+}
+
+// CHIPS =====================================================================
+p-chips {
+  .p-chips {
+    width: 100%;
+
+    .p-chips-multiple-container {
+      width: 100%;
+
+      .p-chips-token {
+        background-color: #406284 !important;
+        color: #f4f4f4 !important;
+
+        .p-chips-token-icon {}
+      }
+
+      .p-chips-input-token {}
+    }
+  }
+}
+
+// ACCORDION & DROPDOWN =====================================================================
+body .p-accordion .p-accordion-header:not(.p-disabled).p-state-active a,
+body .p-accordion .p-accordion-header:not(.p-disabled).p-state-active:hover a,
+body .p-select-panel .p-select-items .p-select-item.p-highlight,
+body .p-select-panel .p-select-items .p-select-item-group.p-highlight,
+body .p-accordion .p-accordion-header:not(.p-disabled).p-highlight .p-accordion-header-link {
+  background-color: #545454;
+  border: 0.063rem solid #545454;
+  color: #ffffff;
+
+  &:hover {
+    background-color: #545454;
+    border: 0.063rem solid #545454;
+    color: #ffffff;
+  }
+}
+
+// ACCORDION
+body p-accordion {
+  overflow: hidden;
+
+  // flex: 1 1 0;
+  .p-accordion {
+    // height: 100%; da problemi su scrivania
+    display: flex;
+    flex-direction: column;
+
+    p-accordiontab {
+      overflow: hidden;
+
+      .p-accordion-tab {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+
+        .p-toggleable-content {
+          overflow-y: auto;
+
+          //min-height: 0;  //?????
+          .p-accordion-content {
+            //height: 100%;
+          }
+        }
+      }
+    }
+  }
+}
+
+// DROPDOWN
+body p-select {
+  .p-select {
+    width: 100%;
+  }
+}
+
+body .p-select-panel {
+  z-index: 3203 !important;
+
+  .p-select-items-wrapper {
+    .p-select-items {
+      p-selectitem {
+        .p-select-item {
+          background-color: #406284 !important;
+          color: #f4f4f4 !important;
+
+          &:hover {
+            color: #333333 !important;
+            background-color: #eaeaea !important;
+          }
+        }
+
+        .p-highlight {
+          color: #333333 !important;
+          background-color: #eaeaea !important;
+        }
+      }
+    }
+  }
+}
+
+// MENU & CONTEXT MENU =====================================================================
+// body {
+//   p-menu {
+//     .p-menu {
+//       background-color: #406284 !important;
+//       color: #f4f4f4;
+
+//       .p-menuitem-link {
+//         .p-menuitem-text {
+//           color: #f4f4f4;
+//         }
+//       }
+//     }
+//   }
+
+//   p-slidemenu {
+//     .p-slidemenu {
+//       background-color: #406284 !important;
+//       color: #f4f4f4;
+
+//       .p-menuitem {
+//         .p-menuitem-link {
+//           padding: 0.375rem 0.75rem;
+//           color: #f4f4f4 !important;
+
+//           .p-menuitem-icon {
+//             color: #f4f4f4 !important;
+//           }
+
+//           .p-menuitem-text {
+//             color: #f4f4f4 !important;
+//           }
+
+//           &:hover {
+//             color: #333333 !important;
+//             font-weight: bold;
+
+//             .p-menuitem-text,
+//             .p-menuitem-icon {
+//               color: #333333 !important;
+//               font-weight: bold;
+//             }
+//           }
+//         }
+//       }
+//     }
+//   }
+
+//   .p-menuitem {
+//     .p-menuitem-link {
+//       padding: 0.375rem 0.75rem;
+//     }
+//   }
+
+//   .p-contextmenu .p-menuitem.p-menuitem-active>.p-menuitem-link .p-menuitem-text {
+//     //font-weight: bold;
+//   }
+
+//   .p-menu:hover {
+//     color: #333333 !important;
+//   }
+
+//   .p-menu {
+//     background-color: #406284 !important;
+//     color: #f4f4f4;
+
+//     .p-menuitem {
+//       color: #333333 !important;
+//     }
+
+//     .p-menuitem {
+//       .p-menuitem-link:hover {
+//         color: #333333 !important;
+//         //font-weight: bold;
+//       }
+
+//       .p-menuitem-link {
+//         color: #f4f4f4;
+
+//         .p-menuitem-text {
+//           color: inherit;
+//         }
+
+//         .p-menuitem-text:hover {
+//           color: #333333 !important;
+//           //font-weight: bold;
+//         }
+//       }
+//     }
+//   }
+
+//   //.p-contextmenu .p-menuitem-link .p-menuitem-icon,
+//   .p-menu .p-menuitem-link .p-menuitem-icon {
+//     color: #f4f4f4;
+//     //font-size: 1.7em;
+//     font-size: 1rem;
+//   }
+// }
+
+// // TIEREDMENU E CONTEXTMENU
+// body .p-tieredmenu,
+// body .p-contextmenu {
+//   background-color: #406284 !important;
+//   color: #f4f4f4 !important;
+
+
+// }
+
+// p-tieredmenusub,
+// p-contextmenusub {
+
+//   ul,
+//   .p-submenu-list {
+//     .p-menuitem {
+//       background-color: #406284 !important;
+//       color: #f4f4f4 !important;
+
+//       .p-menuitem-link {
+//         padding: 0.375rem 0.75rem;
+//         color: #f4f4f4 !important;
+
+//         .p-menuitem-icon,
+//         .p-submenu-icon {
+//           color: #f4f4f4 !important;
+//         }
+
+//         .p-menuitem-text {
+//           color: #f4f4f4 !important;
+//         }
+
+//         &:hover {
+//           color: #333333 !important;
+//           //font-weight: bold;
+
+//           .p-menuitem-text,
+//           .p-menuitem-icon {
+//             color: #333333 !important;
+//             //font-weight: bold;
+//           }
+//         }
+//       }
+
+//       /* &:hover {
+//         color: #333333 !important;
+//         background-color: #eaeaea !important;
+
+//         >.p-menuitem-text,
+//         .p-menuitem-icon,
+//         .p-submenu-icon {
+//           color: #333333 !important;
+//           font-weight: bold;
+//         }
+//       } */
+
+//       /* &.p-menuitem-active {
+//         color: #333333 !important;
+//         background-color: #eaeaea !important;
+
+//         >.p-menuitem-link {
+
+//           .p-menuitem-text,
+//           .p-menuitem-icon,
+//           .p-submenu-icon {
+//             color: #333333 !important;
+//             font-weight: bold;
+//           }
+//         }
+//       } */
+//     }
+//   }
+// }
+
+.p-contextmenu .p-menuitem:not(.p-highlight):not(.p-disabled).p-focus>.p-menuitem-content {
+  color: #333333;
+  background: #406284;
+
+
+}
+
+/* ,
+.p-menuitem.p-focus */
+
+.p-menuitem {
+  background-color: #406284 !important;
+
+  &>.p-menuitem-content {
+    color: #f4f4f4 !important;
+
+    &>.p-menuitem-link {
+      padding: 0.375rem 0.75rem;
+      color: #f4f4f4 !important;
+
+      &>.p-menuitem-text,
+      &>.p-menuitem-icon,
+      &>.p-submenu-icon {
+        color: #f4f4f4 !important;
+      }
+    }
+  }
+
+  .p-disabled {
+    opacity: 1;
+    background-color: #919eac !important;
+    color: #f4f4f4 !important;
+  }
+}
+
+.p-menuitem-active {
+  color: #333333 !important;
+  background-color: #eaeaea !important;
+}
+
+.p-menuitem-active>.p-menuitem-content,
+.p-menuitem>.p-menuitem-content:hover {
+  color: #333333 !important;
+  background-color: #eaeaea !important;
+
+  &>.p-menuitem-link {
+    color: #333333 !important;
+    background-color: #eaeaea !important;
+
+    &>.p-menuitem-text,
+    &>.p-menuitem-icon,
+    &>.p-submenu-icon {
+      color: #333333 !important;
+      background-color: #eaeaea !important;
+    }
+  }
+}
+
+/* .p-contextmenu .p-menuitem.p-highlight.p-focus>.p-menuitem-content {
+  background: #406284;
+} */
+
+
+
+/* .p-contextmenu .p-menuitem:not(.p-highlight):not(.p-disabled).p-focus>.p-menuitem-content .p-menuitem-link .p-menuitem-text {
+  color: #333333;
+}
+
+.p-contextmenu .p-menuitem:not(.p-highlight):not(.p-disabled).p-focus>.p-menuitem-content .p-menuitem-link .p-menuitem-icon,
+.p-contextmenu .p-menuitem:not(.p-highlight):not(.p-disabled).p-focus>.p-menuitem-content .p-menuitem-link .p-submenu-icon {
+  color: #333333;
+}
+ */
+
+// FOOTER
+body p-footer {
+  display: flex;
+  justify-content: space-around;
+}
+
+// TREE
+body p-tree {
+  .p-tree {
+    .p-tree-wrapper {
+      .p-tree-container {
+
+        // E' lo "ul"
+        p-treenode {
+          .p-treenode {
+            // E' il "li"
+            padding: 0;
+
+            .p-treenode-content {
+              padding: 0;
+
+              //white-space: nowrap;
+              .p-tree-toggler {
+                color: #406284;
+                width: 1rem;
+                height: 2rem;
+                overflow: visible;
+
+                &:hover {
+                  color: #936;
+                }
+              }
+
+              .p-treenode-icon {}
+
+              .p-treenode-label {
+                span {
+                  span {
+                    white-space: nowrap;
+                  }
+                }
+              }
+            }
+
+            .p-highlight {
+              background-color: #eaeaea;
+              color: #333333;
+              font-weight: bold;
+
+              .p-tree-toggler {
+                color: #406284;
+              }
+
+              .p-treenode-icon {
+                color: #848484;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// FIELDSET
+body p-fieldset {
+  .p-fieldset {
+    height: 100%;
+
+    .p-fieldset-legend {
+      font-weight: normal;
+      border: none;
+      background-color: transparent;
+    }
+
+    .p-toggleable-content {
+      height: 100%;
+
+      .p-fieldset-content {
+        height: 100%;
+      }
+    }
+  }
+}
+
+// TABLE
+body p-table {
+  .p-datatable {
+    .p-datatable-wrapper {
+      table {
+        .p-datatable-thead {
+          tr {
+            th {
+
+              // &.p-highlight {
+              //   background-color: #545454 !important;
+              //   color: #ffffff;
+              // }
+              &.p-highlight {
+                background-color: #406284 !important;
+
+                &:hover {
+                  background: #203244 !important;
+                }
+              }
+            }
+
+            &:nth-child(2) {
+              th {
+                padding: 0;
+                border-color: transparent;
+              }
+            }
+          }
+        }
+
+        .p-datatable-tbody {
+          &>.p-highlight {
+            background-color: #fcf9bf;
+            color: #333333;
+          }
+
+          &>tr:focus {
+            outline: 0.15rem solid transparent;
+            outline-offset: 0.15rem;
+          }
+        }
+      }
+    }
+  }
+}
+
+// PAGINATOR
+body p-paginator {
+  .p-paginator {
+    .p-paginator-pages {
+      .p-paginator-page {
+        &:hover {
+          background-color: #545454 !important;
+          border: 0.063rem solid #545454 !important;
+          color: #ffffff;
+        }
+      }
+
+      .p-highlight {
+        background-color: #545454 !important;
+        border: 0.063rem solid #545454 !important;
+        color: #ffffff;
+      }
+    }
+  }
+}
+
+// CALENDAR
+p-calendar {
+  .p-calendar {
+    width: 100%;
+
+    .p-datepicker-trigger {
+      background-color: #406284;
+      color: #f4f4f4;
+    }
+  }
+}
+
+.p-datepicker table td>span.p-highlight {
+  background: #406284;
+  color: #f4f4f4;
+}
+
+// PANEL
+p-panel {
+  .p-panel {
+    .p-panel-header {}
+
+    .p-toggleable-content {
+      // overflow: scroll;
+      height: 100%;
+
+      .p-panel-content {
+        //height: fit-content;
+      }
+    }
+  }
+}
+
+// TABMENU
+p-tabmenu {
+  .p-tabmenu {
+    .p-tabmenu-nav {
+      overflow-y: hidden;
+      overflow-x: auto;
+
+      .p-tabmenuitem {
+        .p-menuitem-link {}
+
+        &.p-highlight {
+          .p-menuitem-link {
+            border-color: #2e4a65;
+            background-color: #406284;
+            color: #f4f4f4;
+          }
+        }
+      }
+    }
+  }
+}
+
+// TABVIEW
+p-tabview {
+  flex: 1 1 0;
+
+  .p-tabview {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    .p-tabview-nav {
+      .p-highlight {
+        .p-tabview-nav-link {
+          border-color: #2e4a65;
+          background-color: #406284;
+          color: #f4f4f4;
+        }
+      }
+    }
+
+    .p-tabview-panels {
+      flex: 1 1 0;
+      overflow: hidden;
+
+      /* min-height: 0; */
+      .p-tabview-panel {
+        height: 100%;
+      }
+    }
+  }
+}
+
+/* height: 100%;
+      display: flex;
+      flex: 1;
+      position: relative;
+      flex-direction: row; */
+
+// DIALOG & DYNAMICDIALOG
+.p-dialog {
+  .p-dialog-header {
+    background-color: #993366;
+    color: white;
+    padding: 0.438rem 1rem;
+
+    .p-dialog-header-icons {
+      .p-dialog-header-icon {
+        color: whitesmoke;
+
+        &:hover {
+          color: white;
+        }
+
+        .p-dialog-header-close-icon {}
+      }
+    }
+  }
+
+  .p-dialog-content {}
+}
+
+//
+/* p-dynamicdialog {
+  .p-dialog-mask {
+    .p-dialog {
+      .p-dialog-header {
+        .p-dialog-header-icons {
+
+        }
+      }
+      .p-dialog-content {
+
+      }
+    }
+  }
+} */
+
+// PROGRESSBAR
+p-progressbar {
+  .p-progressbar {
+    height: 0.188rem;
+    margin-bottom: 0.125rem;
+    border-radius: 0;
+
+    .p-progressbar-value {
+      background: #936;
+    }
+  }
+}
+
+.progressbar-disable {
+
+  // Classe non di primeng.
+  .p-progressbar-value::after {
+    content: none !important;
+  }
+
+  .p-progressbar-value::before {
+    content: none !important;
+  }
+}
+
+// TOOLBAR
+p-toolbar {
+  .p-toolbar {
+    //padding: 0 1rem;
+  }
+}
+
+// SPLITTER
+p-splitter {
+  .p-splitter {
+    .p-splitter-gutter {
+      background: #9933664d;
+
+      .p-splitter-gutter-handle {
+        background: #936;
+      }
+    }
+
+    .p-splitter-gutter-resizing {
+      background: #99336691;
+    }
+  }
+}
+
+// OVERLAYPANEL
+.p-overlaypanel {
+  .p-overlaypanel-close {
+    background: #203244;
+
+    &:hover {
+      background: #993366;
+    }
+  }
+}
+
+// TREETABLE
+body p-treetable {
+  .p-treetable {
+    .p-treetable-tbody {
+      &>tr {
+        &.p-highlight {
+          background-color: #406284;
+          color: #f4f4f4;
+
+          .bds-icon-btn {
+            color: white;
+
+            &:hover {
+              color: #ffc4e1;
+            }
+          }
+        }
+
+        &>td {
+          .p-treetable-toggler {
+            &:enabled {
+              &:hover {
+                color: #ffc4e1;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

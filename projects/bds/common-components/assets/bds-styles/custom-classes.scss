@@ -1,0 +1,88 @@
+.babel-color {
+  color: #936;
+}
+
+// Per le icone bottone
+.bds-icon-btn {
+  cursor: pointer;
+  color: #203142;
+
+  &:hover {
+    color: #936;
+  }
+}
+
+.p-dark .bds-icon-btn {
+  color: #6677ee;
+}
+
+.danger-menuitem {
+  &.p-tieredmenu-item:not(.p-disabled) {
+
+    &>.p-tieredmenu-item-content:hover .p-tieredmenu-item-icon,
+    .p-tieredmenu-item-icon,
+    .p-tieredmenu-item-label {
+      color: red;
+    }
+  }
+}
+
+.p-treetable-row-selected,
+.p-datatable-row-selected,
+.p-listbox-option-selected,
+.p-tree-node-selected {
+  .bds-icon-btn {
+    cursor: pointer;
+    color: white;
+
+    &:hover {
+      color: #d385b1;
+    }
+  }
+}
+
+.highlight-search-text {
+  color: gold;
+}
+
+// Per scritte che devono essere lette solo dagli screenreader ma non visualizzate.
+.sr-only {
+  position: absolute;
+  width: 0.063rem;
+  height: 0.063rem;
+  padding: 0;
+  margin: -0.063rem;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.flex-father {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.flex-child {
+  flex: 1 1 0;
+}
+
+/* ipotizzo di mettere qui roba come
+
+body .custom-primary-button {
+    background-color: #2e4a65 !important;
+}
+body .custom-primary-button:hover {
+    border-color: #2e4a65 !important;
+    background-color: #406284 !important;
+    color: #ffffff;
+}
+body .custom-border, 
+body .custom-secondary-button {
+    white-space: nowrap;
+    color: #333333;
+    background-color: #f4f4f4;
+}
+
+ */

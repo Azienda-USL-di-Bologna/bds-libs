@@ -1,0 +1,13 @@
+{
+  "name": "@bds/common-tools",
+  "version": "20.0.0",
+  "scripts": {
+    "gdm": "copyfiles --flat src/lib/intimus/primus.js ../../../../../dist/bds/common-tools/esm2015/lib/intimus"
+  },
+  "peerDependencies": {
+    "@angular/common": "^20.1.6",
+    "@angular/core": "^20.1.6",
+    "@bds/next-sdr": "^20.0.0",
+    "bowser": "^2.11.0"
+  }
+}

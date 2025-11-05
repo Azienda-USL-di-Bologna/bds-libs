@@ -1,0 +1,62 @@
+<div class="azienda-filter flex justify-between">
+  <lib-aziende-autocomplete
+    class="class-lib-aziende-autocomplete"
+    [azienda]="_azienda"
+    (aziendaChange)="selectionEmit($event, 'Azienda')"
+    [filterByRole]="true"
+    [moduliRuoli]="_moduliRuoli"
+  >
+  </lib-aziende-autocomplete>
+  @if (showCalendar) {
+    <div class="flex align-i-center gap-3">
+      <label>Visualizza:</label>
+      <p-selectButton
+        [options]="selectButtonItemsDataOrganigrammaMode"
+        [(ngModel)]="selectedButtonItemDataOrganigrammaMode"
+        optionLabel="label"
+        (onOptionClick)="onSelectButtonItemDataOrganigrammaModeSelection($event)"
+        [allowEmpty]="false"
+      >
+      </p-selectButton>
+      @if (!visualizzazioneOrganigrammaAttuale()) {
+        <div class="calendar">
+          <p-datepicker
+            [showIcon]="true"
+            yearRange="1990:2050"
+            [showButtonBar]="true"
+            dateFormat="dd/mm/yy"
+            [hideOnDateTimeSelect]="true"
+            (onSelect)="selectionEmit($event, 'DataRiferimento')"
+            [(ngModel)]="dataRiferimento"
+            [defaultDate]="dataRiferimento"
+            [disabled]="false"
+            placeholder="Seleziona la data"
+            pTooltip="Data di riferimento"
+            appendTo="body"
+            [showTime]="true"
+            [maxDate]="maxDate"
+          >
+          </p-datepicker>
+        </div>
+      }
+    </div>
+  }
+</div>
+@if (aziendaSelezionata) {
+  <div class="tree-main-container">
+    <lib-structures-tree
+      [filterByRoles]="_rolesToFilter"
+      [filterPerAbilitazioni]="filterPerAbilitazioni"
+      [showPool]="_showPool"
+      [azienda]="aziendaSelezionata"
+      [dataRiferimento]="dataRiferimento"
+      [dataOrganigrammaMode]="this.selectedButtonItemDataOrganigrammaMode.id"
+      (strutturaSelezionataEmit)="selectionEmit($event, 'Struttura')"
+      (utenteStrutturaSelezionatoEmit)="selectionEmit($event, 'UtenteStruttura')"
+    >
+    </lib-structures-tree>
+  </div>
+} 
+@if (!aziendaSelezionata) {
+  <h3 class="no-struttura">Seleziona un'azienda</h3>
+}

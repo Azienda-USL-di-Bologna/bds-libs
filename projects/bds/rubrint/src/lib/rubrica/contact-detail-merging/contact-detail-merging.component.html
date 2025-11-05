@@ -1,0 +1,574 @@
+@if (contatto) {
+  <article>
+    <div class="header-contatto">
+      <div class="first-row">
+        <!-- <h4 class="description">{{contatto.descrizione}}</h4> -->
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="contatto.descrizione"
+          />
+          <div class="pec-space merge">
+            <button
+              pTooltip="Chiudi senza salvare"
+              type="button"
+              (click)="handleMerge('close')"
+              >
+              Annulla
+            </button>
+          </div>
+          <div class="pec-space merge">
+            <button
+              pTooltip="Opzioni di salvataggio"
+              type="button"
+              (click)="handleMerge('save')"
+              >
+              Salva
+            </button>
+          </div>
+          <!-- <div class="right-content">
+          <div class="box-sized">
+            <div class="saving-buttons-place">
+            </div>
+          </div>
+        </div> -->
+      </div>
+      <div
+        class="second-row"
+        [ngClass]="{ 'flex-end': contatto.categoria !== categoriaContattoEnum.GRUPPO }"
+        >
+        @if (contatto.categoria === categoriaContattoEnum.GRUPPO) {
+          <div
+            class="left-content"
+            >
+            Contiene: {{ contatto.contattiDelGruppoList ? contatto.contattiDelGruppoList.length : 0 }} contatti
+          </div>
+        }
+        <!-- <div class="right-content">
+        <div *ngIf="contatto.version">Ultima modifica: {{removeZoneFromTime(contatto.version?.toString()) | date: 'EE d MMM y, H:mm' | titlecase}}</div>
+        <div>Fonte: {{contatto?.provenienza | titlecase}}</div>
+      </div> -->
+    </div>
+  </div>
+  <div class="content-container">
+    <!-- Dati per la categoria Gruppo -->
+    @if (contatto.categoria === categoriaContattoEnum.GRUPPO) {
+      <div
+        class="dati-gruppo"
+        >
+        <div class="elenco">
+          @for (contattoDelGruppo of contatto?.contattiDelGruppoList; track contattoDelGruppo; let i = $index) {
+            <div>
+              <em class="material-icons-outlined contact-category-icon icon">
+                {{
+                contattoDelGruppo.idContatto?.categoria === categoriaContattoEnum.ESTERNO
+                ? "perm_identity"
+                : contattoDelGruppo.idContatto?.categoria === categoriaContattoEnum.PERSONA
+                ? "face"
+                : "account_balance"
+                }}
+              </em>
+              <div class="contact-description">
+                {{ contattoDelGruppo.idContatto?.descrizione }} (<i>{{ contattoDelGruppo.idDettaglioContatto?.descrizione }}</i
+                >)
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+    <!-- Dati per la categoria Esterno -->
+    @if (contatto.categoria === categoriaContattoEnum.ESTERNO) {
+      <div
+        class="dati-contatto"
+        >
+        @if (
+          contatto.tipo !== tipoContattoEnum.AZIENDA &&
+          contatto.tipo !== tipoContattoEnum.PUBBLICA_AMMINISTRAZIONE_ITALIANA &&
+          contatto.tipo !== tipoContattoEnum.PUBBLICA_AMMINISTRAZIONE_ESTERA &&
+          contatto.tipo !== tipoContattoEnum.TERZO_SETTORE
+          ) {
+          <div
+            >
+            <div class="general-field">
+              <label>Nome</label>
+              <div
+            [ngClass]="{
+              highlight: contatto['cognomeAndNomeHighlited'],
+              'alter-detail-orig': !switchedNome,
+              'alter-detail-alternative': switchedNome
+            }"
+                >
+                {{ contatto.nome }} (<em
+                pTooltip="Cambia"
+                class="material-icons icon md-15 button-merge"
+                (click)="switchValue('nome')"
+                >sync_alt</em
+                >{{ nomeAlternativo }})
+              </div>
+            </div>
+            <div class="general-field">
+              <label>Cognome</label>
+              <div
+            [ngClass]="{
+              highlight: contatto['cognomeAndNomeHighlited'],
+              'alter-detail-orig': !switchedCognome,
+              'alter-detail-alternative': switchedCognome
+            }"
+                >
+                {{ contatto.cognome }} (<em
+                pTooltip="Cambia"
+                class="material-icons icon md-15 button-merge"
+                (click)="switchValue('cognome')"
+                >sync_alt</em
+                >{{ cognomeAlternativo }})
+              </div>
+            </div>
+            <div class="general-field">
+              <label>Codice Fiscale</label>
+              <div
+            [ngClass]="{
+              highlight: contatto['codiceFiscaleHighlited'],
+              'alter-detail-orig': (contatto.codiceFiscale || cfAlternativo) && !switchedCf,
+              'alter-detail-alternative': (contatto.codiceFiscale || cfAlternativo) && switchedCf
+            }"
+                >
+                {{ contatto.codiceFiscale }}
+                @if (cfAlternativo) {
+                  <div>
+                    (<em
+                    pTooltip="Cambia"
+                    class="material-icons icon md-15 button-merge"
+                    (click)="switchValue('cf')"
+                    >sync_alt</em
+                    >{{ cfAlternativo }})
+                  </div>
+                }
+              </div>
+            </div>
+            <div class="general-field">
+              <label>Partita Iva</label>
+              <div
+            [ngClass]="{
+              highlight: contatto['partitaIvaHighlited'],
+              'alter-detail-orig': (contatto.partitaIva || pivaAlternativo) && !switchedPiva,
+              'alter-detail-alternative': (contatto.partitaIva || pivaAlternativo) && switchedPiva
+            }"
+                >
+                {{ contatto.partitaIva }}
+                @if (pivaAlternativo) {
+                  <div>
+                    (<em
+                    pTooltip="Cambia"
+                    class="material-icons icon md-15 button-merge"
+                    (click)="switchValue('piva')"
+                    >sync_alt</em
+                    >{{ pivaAlternativo }})
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+    <!-- Email -->
+    @if (contatto.categoria === categoriaContattoEnum.ESTERNO) {
+      <div
+        class="contatto-detail-list"
+        >
+        <!-- <input type="checkbox" id="email-button" #emailbutton/> -->
+        <label class="contatto-detail-header">
+          <span>eMail</span>
+        </label>
+        <ul class="list-container">
+          @for (mail of contatto.emailList; track mail) {
+            <li
+              class="contatto-detail-item"
+              [ngClass]="{ highlight: !mail['original'] }"
+              >
+              <div
+                class="left-content"
+                [ngClass]="{ 'contatto-detail-item-deleted': mail['deleted'] }"
+                >
+                {{ mail.email }}
+              </div>
+              <div class="right-content">
+                <div class="box-sized">
+                  <div class="pec-space">
+                    @if (mail.pec) {
+                      <span
+                        class="pec-symbol"
+                        ><span>PEC</span><em class="material-icons-outlined">mail</em></span
+                        >
+                    }
+                  </div>
+                  <div class="principale-space">
+                    @if (mail.principale && !mail['deleted']) {
+                      <em
+                        pTooltip="Principale"
+                        class="material-icons icon"
+                        >star</em
+                        >
+                      }
+                    </div>
+                    <div class="delete-space">
+                      @if (!mail['deleted']) {
+                        <em
+                          pTooltip="Rimuovi"
+                          class="material-icons icon"
+                          (click)="handleDelete(mail)"
+                          >delete</em
+                          >
+                        }
+                        @if (mail['deleted']) {
+                          <em
+                            pTooltip="Ripristina"
+                            class="material-icons icon"
+                            (click)="handleDelete(mail)"
+                            >undo</em
+                            >
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+          <!-- Indirizzo fisico -->
+          @if (contatto.categoria === categoriaContattoEnum.ESTERNO) {
+            <div
+              class="contatto-detail-list"
+              >
+              <input
+                type="checkbox"
+                id="indirizzo-button"
+                #indirizzobutton
+                />
+                <label
+                  for="indirizzo-button"
+                  class="contatto-detail-header"
+                  >
+                  <span>Indirizzo</span>
+                </label>
+                <ul class="list-container">
+                  @for (indirizzo of contatto.indirizziList; track indirizzo) {
+                    <li
+                      class="contatto-detail-item"
+                      [ngClass]="{ highlight: !indirizzo['original'] }"
+                      >
+                      <div
+                        class="left-content"
+                        [ngClass]="{ 'contatto-detail-item-deleted': indirizzo['deleted'] }"
+                        >
+                        <div class="first-row">
+                          <span>{{ indirizzo.via }}</span
+                            ><span>{{ indirizzo.civico }},</span><span>{{ indirizzo.cap }}</span>
+                          </div>
+                          <div class="second-row">
+                            <span>{{ indirizzo.comune }}</span
+                              ><span>({{ indirizzo.provincia }})</span>
+                            </div>
+                            <div class="third-row">
+                              <span>{{ indirizzo.nazione }}</span>
+                            </div>
+                          </div>
+                          <div class="right-content">
+                            <div class="selection-box">
+                              <contact-selection
+                                caller="contactDetailMerging"
+                                [contatto]="contatto"
+                                [address]="indirizzo.idDettaglioContatto"
+                                [addressType]="'indirizzo'"
+                              ></contact-selection>
+                            </div>
+                            <div class="box-sized">
+                              <div class="principale-space">
+                                @if (indirizzo.principale) {
+                                  <em
+                                    pTooltip="Principale"
+                                    class="material-icons icon"
+                                    >star</em
+                                    >
+                                }
+                              </div>
+                              <div class="delete-space">
+                                @if (!indirizzo['deleted']) {
+                                  <em
+                                    pTooltip="Rimuovi"
+                                    class="material-icons icon"
+                                    (click)="handleDelete(indirizzo)"
+                                    >delete</em
+                                    >
+                                  }
+                                  @if (indirizzo['deleted']) {
+                                    <em
+                                      pTooltip="Ripristina"
+                                      class="material-icons icon"
+                                      (click)="handleDelete(indirizzo)"
+                                      >undo</em
+                                      >
+                                    }
+                                  </div>
+                                </div>
+                              </div>
+                            </li>
+                          }
+                        </ul>
+                      </div>
+                    }
+                    <!-- Telefono -->
+                    @if (contatto.categoria === categoriaContattoEnum.ESTERNO) {
+                      <div
+                        class="contatto-detail-list"
+                        >
+                        <input
+                          type="checkbox"
+                          id="telefono-button"
+                          #telefonobutton
+                          />
+                          <label
+                            for="telefono-button"
+                            class="contatto-detail-header"
+                            >
+                            <span>Telefono</span>
+                          </label>
+                          <ul class="list-container">
+                            @for (telefono of contatto.telefonoList; track telefono) {
+                              <li
+                                class="contatto-detail-item"
+                                [ngClass]="{ highlight: !telefono['original'] }"
+                                >
+                                <div
+                                  class="left-content"
+                                  [ngClass]="{ 'contatto-detail-item-deleted': telefono['deleted'] }"
+                                  >
+                                  {{ telefono.numero }}
+                                </div>
+                                <div class="right-content">
+                                  <div class="selection-box">
+                                    <contact-selection
+                                      caller="contactDetailMerging"
+                                      [contatto]="contatto"
+                                      [address]="telefono.idDettaglioContatto"
+                                      [addressType]="'telefono'"
+                                    ></contact-selection>
+                                  </div>
+                                  <div class="box-sized">
+                                    @if (telefono.fax) {
+                                      <em
+                                        pTooltip="Fax"
+                                        class="material-icons-outlined icon"
+                                        >print</em
+                                        >
+                                    }
+                                    <div class="principale-space">
+                                      @if (telefono.principale) {
+                                        <em
+                                          pTooltip="Principale"
+                                          class="material-icons icon"
+                                          >star</em
+                                          >
+                                        }
+                                      </div>
+                                      <div class="delete-space">
+                                        @if (!telefono['deleted']) {
+                                          <em
+                                            pTooltip="Rimuovi"
+                                            class="material-icons icon"
+                                            (click)="handleDelete(telefono)"
+                                            >delete</em
+                                            >
+                                          }
+                                          @if (telefono['deleted']) {
+                                            <em
+                                              pTooltip="Ripristina"
+                                              class="material-icons icon"
+                                              (click)="handleDelete(telefono)"
+                                              >undo</em
+                                              >
+                                            }
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </li>
+                                  }
+                                </ul>
+                              </div>
+                            }
+                            <!-- Gruppi di appartenenza -->
+                            <!-- commentato momentaneamente, perché non ne abbiamo bisogno -->
+                            <!--
+                            <div *ngIf="contatto.categoria === categoriaContattoEnum.ESTERNO" class="contatto-detail-list">
+                              <input type="checkbox" id="gruppi-button" #gruppibutton/>
+                              <label for="gruppi-button" class="contatto-detail-header">
+                                <span>Gruppi Di Appartenenza</span>
+                              </label>
+                              <ul class="list-container">
+                                <li *ngFor="let gdc of contatto.gruppiDelContattoList"  class="contatto-detail-item" [ngClass]="{'highlight': !gdc.original}">
+                                  <div class="left-content" [ngClass]="{'contatto-detail-item-deleted': gdc.deleted}">{{gdc.idGruppo.descrizione}} (<i>{{gdc.idDettaglioContatto.descrizione}}</i>)</div>
+                                  <div class="right-content">
+                                    <div class="box-sized">
+                                      <i class="material-icons-outlined icon button-gruppo" pTooltip="Vai al gruppo">group</i>
+                                    </div>
+                                    <div class="delete-space">
+                                      <i *ngIf="!gdc.deleted" pTooltip="Rimuovi" class="material-icons icon"(click)="handleDelete(gdc)">delete</i>
+                                      <i *ngIf="gdc.deleted" pTooltip="Ripristina" class="material-icons icon" (click)="handleDelete(gdc)">undo</i>
+                                    </div>
+                                  </div>
+                                </li>
+                              </ul>
+                            </div>
+                            -->
+                            <!-- PERMESSI -->
+                            <div class="contatto-detail-list">
+                              <!-- <input checked=true type="checkbox" id="permessi-button" #permessiButton (change)="!permessiButton['checked']" class="check-bar-button"/> -->
+                              <label
+                                for="permessi-button"
+                                class="contatto-detail-header"
+                                >
+                                <div class="header-left">
+                                  <span
+                                    class="contatto-detail-list-title"
+                                    style="margin-right: 0.313rem"
+                                    >Permessi</span
+                                    >
+                                    <!-- <div class="contatto-detail-list-addPermessi-caret"> -->
+                                    <p-checkbox
+                                      label="Riservato"
+                                      [binary]="true"
+                                      [(ngModel)]="contatto.riservato"
+                                      inputId="binary"
+                                      >
+                                    </p-checkbox>
+                                  </div>
+                                </label>
+                                @if (contatto.riservato) {
+                                  <div
+                                    class="list-container"
+                                    >
+                                    <div>
+                                      <!-- questo è l'autocomplete: ma le righe inserito vengono messe sotto -->
+                                      <p-autoComplete
+                                        appendTo="body"
+                                        [(ngModel)]="chosenEntity"
+                                        [ngModelOptions]="{ standalone: true }"
+                                        [suggestions]="elementsFound"
+                                        (completeMethod)="searchEntitaByNome($event)"
+                                        optionLabel="descrizioneCustom"
+                                        size="large"
+                                        type="search"
+                                        placeholder="Cerca l'utente o la struttura da aggiungere"
+                                        [minLength]="3"
+                                        (onSelect)="onSelectContattoScelto($event)"
+                                        [forceSelection]="true"
+                                        >
+                                      </p-autoComplete>
+                                    </div>
+                                    <!-- Qui vengono messe le righe aggiunte con l'autocomplete -->
+                                    <!-- <h4 style="border-top: thick black;" *ngIf="entitiesPermettenda && entitiesPermettenda.length > 0">Da aggiungere</h4> -->
+                                    @for (addendum of entitiesPermettenda; track addendum; let i = $index) {
+                                      <div
+                                        class="list-item"
+                                        >
+                                        <li class="contatto-detail-item">
+                                          <div
+                                            class="item-wrapper"
+                                            style="align-items: center"
+                                            >
+                                            <em
+                                              class="material-icons-outlined contact-category-icon icon"
+                                              style="margin-right: 0.313rem"
+                                              >
+                                              {{ addendum.categoria === categoriaContattoEnum.PERSONA ? "face" : "account_balance" }}
+                                            </em>
+                                            <div class="general-field long-field">
+                                              {{ addendum.descrizioneCustom }}
+                                            </div>
+                                            @if (addendum.categoria === categoriaContattoEnum.STRUTTURA) {
+                                              <div>
+                                                <span style="margin-right: 0.313rem; white-space: nowrap">
+                                                  ({{
+                                                  getNumeroUtentiPermesso(
+                                                  addendum.additionalData,
+                                                  addendum.propagaSoggetto ? "utentiRamificazione" : "utentiStruttura"
+                                                  )
+                                                  }}
+                                                  utenti)</span
+                                                  >
+                                                </div>
+                                              }
+                                              @if (addendum.categoria === categoriaContattoEnum.STRUTTURA) {
+                                                <div>
+                                                  <p-checkbox
+                                                    [(ngModel)]="addendum.propagaSoggetto"
+                                                    [ngModelOptions]="{ standalone: true }"
+                                                    [binary]="true"
+                  [pTooltip]="
+                    addendum.propagaSoggetto
+                      ? 'Togliendo la propagazione gli utenti coinvolti saranno: ' +
+                        getNumeroUtentiPermesso(addendum.additionalData, 'utentiStruttura')
+                      : 'Propagando il permesso gli utenti coinvolti saranno: ' +
+                        getNumeroUtentiPermesso(addendum.additionalData, 'utentiRamificazione')
+                  "
+                                                    >
+                                                  </p-checkbox>
+                                                </div>
+                                              }
+                                              <div class="general-field">
+                                                <em
+                                                  class="material-icons-outlined delete-icon"
+                                                  (click)="togliDaPermessiDaAggiungere(addendum)"
+                                                  pTooltip="Togli"
+                                                  >delete_outline</em
+                                                  >
+                                                </div>
+                                              </div>
+                                            </li>
+                                          </div>
+                                        }
+                                      </div>
+                                    }
+                                  </div>
+                                </div>
+                              </article>
+                            }
+                            @if (displaySaveOption) {
+                              <p-dialog
+                                position="center"
+                                [visible]="contattoOriginale && contattoSimile && displaySaveOption"
+                                (visibleChange)="contattoOriginale && contattoSimile && (displaySaveOption = $event)"
+                                header="Opzioni di salvataggio"
+                                >
+                                <!-- il contatto originale è IPA: spengo solo il contatto simile -->
+                                @if (contattoOriginale.provenienza === 'IPA' && contattoSimile.provenienza !== 'IPA') {
+                                  <p>
+                                    Se salvi il contatto simile verrà eliminato e ne verrà creato uno nuovo: procedere?
+                                  </p>
+                                }
+                                <!-- il contatto simile è IPA: spengo solo il contatto originale -->
+                                @if (contattoOriginale.provenienza !== 'IPA' && contattoSimile.provenienza === 'IPA') {
+                                  <p>
+                                    Se salvi il contatto originale verrà eliminato e ne verrà creato uno nuovo: procedere?
+                                  </p>
+                                }
+                                <!-- nessun contatto IPA: spengo tutto -->
+                                @if (contattoOriginale.provenienza !== 'IPA' && contattoSimile.provenienza !== 'IPA') {
+                                  <p>
+                                    Se salvi verranno eliminati gli attuali contatti e ne verrà creato uno nuovo: procedere?
+                                  </p>
+                                }
+                                <!-- entrambi IPA: ... strano, ma non spengo nulla -->
+                                @if (contattoOriginale.provenienza === 'IPA' && contattoSimile.provenienza === 'IPA') {
+                                  <p>
+                                    Verrà creato uno nuovo: procedere?
+                                  </p>
+                                }
+                                <ng-template #footer>
+                                  <button (click)="saveMergeOption()">Ok</button>
+                                  <button (click)="annullaPreSalvataggio()">Annulla</button>
+                                </ng-template>
+                              </p-dialog>
+                            }

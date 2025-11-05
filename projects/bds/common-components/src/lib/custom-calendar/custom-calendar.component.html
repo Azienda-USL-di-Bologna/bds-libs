@@ -1,0 +1,60 @@
+<span class="single-calendar-box" [class]="inputStyleClass">
+  <!-- <label for="calendarStartDate">Dal</label> -->
+  <p-datepicker
+    #calendarStartDate
+    panelStyleClass="custom-calendar-panel"
+    [inputStyleClass]="startDateCalendarInWork ? 'focused' : ''"
+    inputId="calendarStartDate"
+    [(ngModel)]="startDateSelected"
+    [minDate]="minDate"
+    [maxDate]="maxDate"
+    dataType="date"
+    dateFormat="dd/mm/yy"
+    [showIcon]="false"
+    [showButtonBar]="false"
+    [readonlyInput]="false"
+    [hideOnDateTimeSelect]="true"
+    selectionMode="single"
+    appendTo="body"
+    (onSelect)="select(calendarStartDate)"
+    (onClickOutside)="clickOutside($event, calendarStartDate)"
+    (onShow)="show(calendarStartDate); startDateCalendarInWork = true"
+    (onBlur)="blur(calendarStartDate)" 
+    (onClose)="close($event, calendarStartDate); startDateCalendarInWork = false"
+    (onInput)="input(calendarStartDate)"
+    (onFocus)="focus(calendarStartDate)"
+    [numberOfMonths]="2"
+    placeholder="Data dal"
+    >
+  </p-datepicker>
+</span>
+<span class="single-calendar-box">
+  <!-- <label for="calendarEndDate">Al</label> -->
+  <p-datepicker
+    #calendarEndDate
+    panelStyleClass="custom-calendar-panel"
+    [inputStyleClass]="endDateCalendarInWork ? 'focused' : ''"
+    inputId="calendarEndDate"
+    [(ngModel)]="endDateSelected"
+    [minDate]="minDate"
+    [maxDate]="maxDate"
+    dataType="date"
+    dateFormat="dd/mm/yy"
+    [showIcon]="false"
+    [showButtonBar]="false"
+    selectionMode="single"
+    appendTo="body"
+    [showClear]="true"
+    (onClear)="clear()"
+    [numberOfMonths]="2"
+    (onSelect)="select(calendarEndDate)"
+    (onClickOutside)="clickOutside($event, calendarEndDate)"
+    (onShow)="show(calendarEndDate); endDateCalendarInWork = true"
+    (onBlur)="blur(calendarEndDate)" 
+    (onClose)="close($event, calendarEndDate); endDateCalendarInWork = false"
+    (onInput)="input(calendarEndDate)"
+    (onFocus)="focus(calendarEndDate)"
+    placeholder="Data al"
+  >
+  </p-datepicker>
+</span>

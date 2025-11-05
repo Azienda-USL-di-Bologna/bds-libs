@@ -1,0 +1,170 @@
+<p-toast key="fonteaggiuntatoast"/>
+
+@if (attivaFonteAggiunta() && possoModificareFonteAggiunta()) {
+  <p-toolbar class="mb-6">
+    <ng-template #start>
+      <p-button label="Aggiungi utente" icon="pi pi-plus" class="mr-2" (onClick)="apriPopupAggiungiUtente()" />
+    </ng-template>
+
+    <ng-template #end>
+      @if (tipRibaltaVisible()) {
+        <p-message [life]="10000" size="small" severity="info" class="pr-3">Al termine delle modifiche, si consiglia di allineare i dati</p-message>
+      }
+      <p-button label="Allinea le modifiche in locale" icon="pi pi-upload" [severity]="severityRibaltoneButton()" (onClick)="ribaltaLocale()" />
+    </ng-template>
+  </p-toolbar>
+}
+<p-table stripedRows
+  #dt
+  [value]="utentiStruttura"
+  [columns]="cols"
+  [lazy]="true"
+  [lazyLoadOnInit]="false"
+  (onLazyLoad)="handleEvent('onLazyLoad', $event)"
+  [paginator]="false"
+  [rows]="rows"
+  [totalRecords]="totalRecords"
+  [loading]="loadingUsers"
+  dataKey="id"
+  [selectionMode]="utentiSelezionabili() ? 'multiple' : 'single'"
+  [metaKeySelection]="true"
+  [(selection)]="selectedRows"
+  scrollHeight="flex"
+  responsiveLayout="scroll"
+  [scrollable]="true"
+  [stripedRows]="true"
+  >
+  <ng-template #caption>
+    <label>Utenti</label>
+  </ng-template>
+  <ng-template
+    pTemplate="header"
+    let-columns
+    >
+    <tr>
+      @if (utentiSelezionabili()) {
+        <th
+          style="width: 3em"
+          >
+          <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+        </th>
+      }
+      @for (col of columns; track col) {
+        <th
+          [pSortableColumn]="col.field"
+          >
+          {{ col.header }}
+          <p-sortIcon [field]="col.field"></p-sortIcon>
+        </th>
+      }
+      @if (attivaFonteAggiunta() && possoModificareFonteAggiunta()) {
+        <th></th>
+      }
+    </tr>
+    <tr>
+      @if (utentiSelezionabili()) {
+        <th></th>
+      }
+      @for (col of columns; track col) {
+        <th
+          >
+          @switch (col.field) {
+            @default {
+              <input
+                pInputText
+                attr.aria-label="Colonnna {{ col.header }}, Cella filtro"
+                type="text"
+                (input)="dt.filter($event.target['value'].trim(), col.field, col.filterMatchMode)"
+                [value]="dt.filters[col.field] ? dt.filters[col.field]['value'] : ''"
+                style="width: 100%"
+                #filterInputText
+                />
+            }
+          }
+        </th>
+      }
+      @if (attivaFonteAggiunta() && possoModificareFonteAggiunta()) {
+        <th></th>
+      }
+    </tr>
+  </ng-template>
+  <ng-template
+    pTemplate="body"
+    let-rowData
+    let-utenteStruttura
+    let-rowIndex="rowIndex"
+    >
+    <tr
+      class="row-class"
+      [pSelectableRow]="rowData"
+      [pSelectableRowIndex]="rowIndex"
+      >
+      @if (utentiSelezionabili()) {
+        <td
+          class="column-check"
+          >
+          <p-tableCheckbox [value]="rowData"></p-tableCheckbox>
+        </td>
+      }
+      <td class="column-class">
+        @if (utenteStruttura.responsabile) {
+          <i
+            type="button"
+            class="fas fa-user"
+            title="Responsabile"
+            >
+          </i>
+        }
+        {{ utenteStruttura.idUtente.idPersona.cognome }}
+      </td>
+      <td class="column-class">{{ utenteStruttura.idUtente.idPersona.nome }}</td>
+      <td class="column-class">{{ utenteStruttura.idUtente.idPersona.codiceFiscale }}</td>
+      <td class="column-class">{{ utenteStruttura.idAfferenzaStruttura.descrizione }}</td>
+      @if (attivaFonteAggiunta() && possoModificareFonteAggiunta()) {
+        <td class="column-class w-4">
+          @if (utenteStruttura.idFonteAggiuntaAppartenente) {
+            <i
+              type="button"
+              class="fas fa-trash"
+              title="Rimuovi utente"
+              (click)="rimuoviAppartenente(utenteStruttura)"
+              >
+            </i>
+          }
+        </td>
+      }
+    </tr>
+  </ng-template>
+</p-table>
+
+<p-dialog [(visible)]="visibleAggiuntaUnentePopup" [style]="{ width: '650px' }" header="Aggiungi utente" [modal]="true">
+  <ng-template #content>
+    <div class="flex flex-col gap-6">
+      
+      <div>
+        <label for="inventoryStatus" class="block font-bold mb-3">Utente da aggiungere</label>
+        <lib-users-autocomplete
+          (utenteStrutturaSelezionatoEmit)="utenteStrutturaSelezionatoDaComboReceived($event)"
+          [dataOrganigrammaMode]="dataOrganigrammaMode()"
+          >
+        </lib-users-autocomplete>
+      </div>
+
+      <div>
+        <span class="block font-bold mb-4"></span>
+        <div class="grid grid-cols-12 gap-4">
+          <div class="flex items-center gap-2 col-span-6">
+            <p-checkbox inputId="Responsabile" name="Responsabile" [binary]="true" [(ngModel)]="newUtenteStruttura.responsabile" />
+            <label for="Responsabile">Responsabile</label>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </ng-template>
+
+  <ng-template #footer>
+    <p-button label="Annulla" icon="pi pi-times" text (click)="visibleAggiuntaUnentePopup = false" />
+    <p-button label="Salva" icon="pi pi-check" (click)="salvaNuovoAppartenente()" />
+  </ng-template>
+</p-dialog>

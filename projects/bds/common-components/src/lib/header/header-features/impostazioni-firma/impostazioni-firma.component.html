@@ -1,0 +1,410 @@
+<p-table stripedRows
+  #dt
+  [columns]="cols"
+  [value]="firme"
+  [(selection)]="firmaSelezionata"
+  (onRowSelect)="onRowSelect($event)"
+  (onRowExpand)="onRowExpand($event?.data)"
+  [expandedRowKeys]="expandedRows"
+  dataKey="id"
+  rowExpandMode="single"
+  editMode="row"
+  >
+  <ng-template #caption>
+    <div style="text-align: right">
+      <button
+        type="button"
+        pButton
+        icon="fa fa-plus"
+        (click)="addFirma()"
+        label="Aggiungi firma"
+      ></button>
+    </div>
+  </ng-template>
+  <ng-template #header let-columns>
+    <tr>
+      <th style="width: 3em; max-width: 3em"></th>
+      <th style="width: 3em; max-width: 3em"></th>
+      @for (col of columns; track col) {
+        <th>
+          {{ col.header }}
+        </th>
+      }
+      <th style="width: 3em; max-width: 3em"></th>
+    </tr>
+  </ng-template>
+  <ng-template #body
+    let-rowData
+    let-editing="editing"
+    let-expanded="expanded"
+    let-ri="rowIndex"
+    >
+    <tr
+      [pEditableRow]="rowData"
+      [pSelectableRow]="rowData"
+      >
+      <td style="width: 3em; max-width: 3em">
+        @if (rowData.tipo === 'REMOTA') {
+          <a
+            href="#"
+            [pRowToggler]="rowData"
+            >
+            <i [ngClass]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"></i>
+          </a>
+        }
+      </td>
+      <td style="width: 3em; max-width: 3em">
+        <p-tableRadioButton
+          [disabled]="rowData.predefinita == true"
+          [value]="rowData"
+        ></p-tableRadioButton>
+      </td>
+      <td>
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <!-- <p-select
+            placeholder="Seleziona il tipo di firma"
+            [disabled]="rowData.tipo != null"
+            [options]="tipi"
+            [(ngModel)]="rowData.tipo"
+            [showClear]="false"
+            [style]="{'width':'100%'}">
+          </p-select> -->
+          <p-autoComplete
+            #autocompletetipofirma
+            placeholder="Seleziona il tipo di firma"
+            [disabled]="rowData.tipo != null"
+            (onSelect)="onTipiSelect($event, rowData)"
+            [suggestions]="filteredTipi"
+            (completeMethod)="filterTipi($event)"
+            [forceSelection]="true"
+            optionLabel="label"
+            [required]="false"
+            [dropdown]="true"
+            appendTo="body"
+            >
+          </p-autoComplete>
+        </ng-template>
+        <ng-template pTemplate="output">
+          {{ mapAllEnum[rowData.tipo] }}
+        </ng-template>
+      </p-cellEditor>
+    </td>
+    <td>
+      <p-cellEditor>
+        <ng-template pTemplate="input">
+          <p-autoComplete
+            #autocompletetramitefirma
+            [suggestions]="filteredModalita"
+            (completeMethod)="filterModalita($event, rowData)"
+            (onSelect)="onModalitaSelect($event, rowData)"
+            [forceSelection]="true"
+            type="text"
+            optionLabel="label"
+            [required]="false"
+            [dropdown]="true"
+            [placeholder]="rowData.tipo ? 'Seleziona ' + (rowData.tipo === 'CNS' ? 'la modalità' : 'il provider') : null"
+            [disabled]="rowData.tramite != null || rowData.tipo == null"
+            appendTo="body"
+            >
+          </p-autoComplete>
+          <!-- <p-select
+              [placeholder]="rowData.tipo ? 
+                'Seleziona ' + (rowData.tipo === 'CNS' ? 'la modalità' : 'il provider') : null"
+          [disabled]="rowData.tramite != null || rowData.tipo == null"
+          [options]="getModalita(rowData)"
+          [(ngModel)]="rowData.tramite"
+          [showClear]="false"
+          [style]="{'width':'100%'}"
+          (onChange)="saveFirmaPersona(rowData)">
+        </p-select> -->
+      </ng-template>
+      <ng-template pTemplate="output">
+        {{ mapAllEnum[rowData.tramite] }}
+      </ng-template>
+    </p-cellEditor>
+  </td>
+  <td
+    aria-label="Colonna elimina notifica"
+    style="width: 3em; max-width: 3em"
+    >
+    @if (!rowData.predefinita) {
+      <span
+        role="button"
+        tabindex="0"
+        class="pi pi-trash bds-icon-btn"
+        pTooltip="Elimina firma"
+        aria-label="icona elimina"
+        (click)="deleteFirmaPersona($event, rowData)"
+        >
+      </span>
+    }
+  </td>
+</tr>
+</ng-template>
+<ng-template #expandedrow let-rowData>
+  <tr>
+    <td [attr.colspan]="cols.length + 3">
+      @if (rowData.tipo === 'REMOTA') {
+        <div
+          class="container-remota-detail"
+          >
+          @if (rowData.additionalData) {
+            <div
+              class="aruba-container"
+              >
+              <div class="form-container">
+                @if (rowData.tramite === 'ARUBA') {
+                  <span
+                    class="info-remota-container"
+                    >
+                    <label for="dominio">Dominio</label>
+                    <!-- <p-select
+                    id="dominio"
+                    [options]="dominiFirma"
+                    optionLabel="nome"
+                    optionValue="codice"
+                    [(ngModel)]="rowData.additionalData.dominio"
+                    placeholder="Seleziona il dominio"
+                    [showClear]="false"
+                    (onChange)="updateFirma(rowData, 'additionalData')">
+                  </p-select> -->
+                  <p-autoComplete
+                    #autocompletedominiofirma
+                    [ngModel]="rowData.dominioTransient"
+                    [suggestions]="filteredDomini"
+                    class="campi-da-compilare"
+                    placeholder="Seleziona dominio"
+                    (completeMethod)="filterDomini($event)"
+                    (onSelect)="
+                      rowData.dominioTransient = autocompletedominiofirma.value;
+                      rowData.additionalData.dominio = autocompletedominiofirma.value.codice
+                    "
+                    optionLabel="nome"
+                    [forceSelection]="true"
+                    [required]="false"
+                    [dropdown]="true"
+                    appendTo="body"
+                    >
+                    <!-- updateFirma(rowData, 'additionalData'); -->
+                  </p-autoComplete>
+                </span>
+              }
+              @if (rowData.tramite === 'INFOCERT' || rowData.tramite === 'MEDAS') {
+                <span
+                  class="info-remota-container"
+                  >
+                  <label for="configurazione">Configurazione</label>
+                  <p-autoComplete
+                    #autocompletehostid
+                    [(ngModel)]="rowData.additionalData.configurazione"
+                    [suggestions]="filteredConfigurazioni"
+                    class="campi-da-compilare"
+                    placeholder="Seleziona configurazione"
+                    (completeMethod)="searchConfigurazioni(rowData.tramite)"
+                    (onSelect)="onConfigurazioneSelect($event, rowData)"
+                    [forceSelection]="true"
+                    [required]="false"
+                    [dropdown]="true"
+                    appendTo="body"
+                    >
+                  </p-autoComplete>
+                </span>
+              }
+              @if (rowData.tramite === 'NAMIRIAL') {
+                <span
+                  class="info-remota-container"
+                  >
+                  <label for="configurazione">Configurazione</label>
+                  <p-autoComplete
+                    #autocompletehostid
+                    [(ngModel)]="rowData.additionalData.configurazione"
+                    [suggestions]="filteredConfigurazioni"
+                    class="campi-da-compilare"
+                    placeholder="Seleziona configurazione"
+                    (completeMethod)="searchConfigurazioni(rowData.tramite)"
+                    (onSelect)="onConfigurazioneSelect($event, rowData)"
+                    [forceSelection]="true"
+                    [required]="false"
+                    [dropdown]="true"
+                    appendTo="body"
+                    >
+                  </p-autoComplete>
+                </span>
+              }
+              <span class="info-remota-container">
+                @if (rowData.tramite === 'ARUBA') {
+                  <label
+                    for="dispositivo"
+                    >Dispositivo</label
+                    >
+                  }
+                  @if (rowData.tramite !== 'ARUBA') {
+                    <label
+                      for="modalità"
+                      >Modalità</label
+                      >
+                    }
+                    <!-- <p-select
+                    id="dispositivo"
+                    [options]="aruba.mode"
+                    [(ngModel)]="rowData.additionalData.autenticazione"
+                    placeholder="Seleziona dispositivo"
+                    [showClear]="false"
+                    (onChange)="updateFirma(rowData, 'additionalData')">
+                  </p-select> -->
+                  <p-autoComplete
+                    #autocompleteautenticazionefirma
+                    [placeholder]="rowData.tramite === 'ARUBA' ? 'Seleziona dispositivo' : 'Seleziona modalità'"
+                    class="campi-da-compilare"
+                    [(ngModel)]="rowData.dispositivoTransient"
+                    [suggestions]="filteredDispositivi"
+                    (completeMethod)="filterDispositivo($event, rowData)"
+                    (onSelect)="onSelectDispositivo($event, rowData)"
+                    optionLabel="label"
+                    [forceSelection]="true"
+                    [required]="false"
+                    [dropdown]="true"
+                    appendTo="body"
+                    >
+                    <!-- updateFirma(rowData, 'additionalData'); -->
+                  </p-autoComplete>
+                </span>
+                <span class="info-remota-container">
+                  @if (rowData.tramite !== 'INFOCERT' && rowData.tramite !== 'MEDAS') {
+                    <label
+                      for="username-input"
+                      >Username</label
+                      >
+                    }
+                    @if (rowData.tramite === 'INFOCERT') {
+                      <label
+                        for="alias"
+                        >Alias</label
+                        >
+                      }
+                      @if (rowData.tramite === 'MEDAS') {
+                        <label
+                          for="alias"
+                          >Codice Fiscale</label
+                          >
+                        }
+                        <input #usernameInput
+                          id="username-input"
+                          type="text"
+                          class="campi-da-compilare"
+                          autocomplete="false"
+                          size="30"
+                          pInputText
+                          [placeholder]="rowData.tramite !== 'INFOCERT' ? 'Inserire l\'username' : 'Inserire l\'alias'"
+                          [(ngModel)]="rowData.additionalData.username"
+                          (blur)="timeOutAndUpdateFirma(rowData, 'additionalData')"
+                          />
+                        </span>
+                        @if (rowData.tramite === 'MEDAS') {
+                          <span class="info-remota-container">
+                            <label for="cerificato">Cerificato</label>
+                            <p-autoComplete
+                              #autocompletecertificato
+                              [(ngModel)]="userSignSelected[rowData.id]"
+                              [suggestions]="userSigns"
+                              optionLabel="description"
+                              class="campi-da-compilare"
+                              placeholder="Seleziona il certificato"
+                              (completeMethod)="getUserSigns(rowData, $event)"
+                              (onSelect)="onSelectUserSign(rowData)"
+                              [forceSelection]="true"
+                              [required]="false"
+                              [dropdown]="true"
+                              appendTo="body"
+                              >
+                            </p-autoComplete>
+                          </span>
+                        }
+                        <!-- (keyup)="timeOutAndUpdateFirma(rowData, 'additionalData')" -->
+                        <div class="password-container">
+                          @if (showPasswordField) {
+                            <span
+                              class="info-remota-container"
+                              >
+                              @if (rowData.tramite !== 'INFOCERT') {
+                                <label
+                                  for="password-input"
+                                  >Password</label
+                                  >
+                              }
+                              @if (rowData.tramite === 'INFOCERT') {
+                                <label
+                                  for="PIN"
+                                  >PIN</label
+                                  >
+                                }
+                                <!-- <input
+                                id="password-input"
+                                class="campi-da-compilare"
+                                pPassword
+                                autocomplete="new-password"
+                                size="30"
+                                type="password"
+                                [(ngModel)]="password"> -->
+                                <p-inplace
+                                  styleClass="input-password"
+                                  place
+                                  [style]="{ width: '31.25rem', display: 'flex' }"
+                                  [active]="!isSavedCredential"
+                                  [closable]="isSavedCredential"
+                                  >
+                                  <ng-template pTemplate="display"> Click per modificare la password </ng-template>
+                                  <ng-template pTemplate="content">
+                                    <input
+                                      autocomplete="new-password"
+                                      type="password"
+                                      [(ngModel)]="rowData.password"
+                                      [placeholder]="!rowData.password ? 'Inserire la password e premere Salva' : ''"
+                                      pInputText
+                                      />
+                                    </ng-template>
+                                  </p-inplace>
+                                </span>
+                              }
+                              @if ((rowData.tramite !== 'MEDAS') && (rowData.password || !isSavedCredential)) {
+                                <span
+                                  class="save-form"
+                                  >
+                                  <p-button
+                                    class="button"
+                                    (onClick)="updateFirma(rowData)"
+                                    >Salva</p-button
+                                    >
+                                  </span>
+                                }
+                                @if (isSavedCredential) {
+                                  <span
+                                    class="save-form"
+                                    >
+                                    <p-button
+                                      class="button"
+                                      (onClick)="removePassword(rowData)"
+                                      >Rimuovi Password</p-button
+                                      >
+                                    </span>
+                                  }
+                                </div>
+                                @if (rowData.tramite === 'MEDAS') {
+                                  <span class="save-form">
+                                    <p-button class="button" (click)="this.updateFirma(rowData);">Salva</p-button>
+                                  </span>
+                                }
+                              </div>
+                            </div>
+                          }
+                        </div>
+                      }
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+              <p-toast
+                position="top-right"
+                key="firma"
+              ></p-toast>

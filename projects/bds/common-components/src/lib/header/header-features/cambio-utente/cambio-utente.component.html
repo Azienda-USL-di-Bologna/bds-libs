@@ -1,0 +1,47 @@
+<div
+  class="p-grid cambio"
+  (keydown.tab)="onKeyTabPressed($event)"
+  (keydown.enter)="onUtenteSelectionConfirmed()"
+  >
+  <div class="p-col">
+    <p-autocomplete
+      #autoComplete
+      inputId="autocomplete-cambia-utente"
+      [(ngModel)]="utenteSelezionato"
+      (onClear)="onClear()"
+      optionLabel="idPersona.descrizione"
+      [suggestions]="personeSuggestions"
+      (onSelect)="onUtenteSelected($any($event))"
+      (completeMethod)="search($event.query)"
+      [autoZIndex]="true"
+      appendTo="body"
+      [style]="{ width: '100%' }"
+      [inputStyle]="{ width: '91%' }"
+      placeholder="Cerca o scegli con la freccia ..."
+      [dropdown]="true"
+      [autofocus]="true"
+      >
+      <ng-template #item let-persona>
+        <div>{{ persona.idPersona.descrizione }} @if (!persona.attivo) {
+          <span> - Disattivo </span>
+        }</div>
+      </ng-template>
+    </p-autocomplete>
+    <div class="p-grid button-wrapper">
+      <button
+        pButton
+        icon="pi pi-check"
+        class="button-styles"
+        label="Conferma"
+        (click)="onUtenteSelectionConfirmed()"
+      ></button>
+      <button
+        pButton
+        icon="pi pi-times"
+        class="button-styles button-margin-left"
+        label="Annulla"
+        (click)="onClose()"
+      ></button>
+    </div>
+  </div>
+</div>

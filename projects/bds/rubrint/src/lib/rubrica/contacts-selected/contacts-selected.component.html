@@ -1,0 +1,50 @@
+<h3>@if(rubricaVisualizer.gruppiDi){Gruppi di }Destinatari selezionati</h3>
+@if (rubricaVisualizer.containerContactsSelectedAeCC) {
+<div
+  #container
+  class="container-contacts-selected"
+>
+  <div
+    #upbox
+    class="box-table principali"
+  >
+    <contacts-selected-table [type]="SelectedContactTypeEnum.A"></contacts-selected-table>
+  </div>
+  <div
+    #slider
+    class="slider"
+  >
+    <span></span>
+  </div>
+  <div
+    #downbox
+    class="box-table coinvolti"
+  >
+    <contacts-selected-table [type]="SelectedContactTypeEnum.CC"></contacts-selected-table>
+  </div>
+</div>
+} @if (rubricaVisualizer.containerContactsSelectedA) {
+<div
+  #container
+  class="container-contacts-selected"
+>
+  <div
+    #upbox
+    class="box-table-full-height principali"
+  >
+    <contacts-selected-table [type]="SelectedContactTypeEnum.A"></contacts-selected-table>
+  </div>
+</div>
+} @if (rubricaVisualizer.gruppiDi) {
+<div
+  #container
+  class="container-contacts-selected"
+>
+  <div
+    #upbox
+    class="box-table-full-height principali"
+  >
+    <contacts-selected-table [type]="SelectedContactTypeEnum.CC"></contacts-selected-table>
+  </div>
+</div>
+}

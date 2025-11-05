@@ -1,0 +1,457 @@
+<p-toast
+  [style]="{ marginTop: '5rem' }"
+  key="contactImportCsvToast"
+></p-toast>
+<p-toast
+  [style]="{ marginTop: '5rem' }"
+  key="ImportCsvToast"
+></p-toast>
+
+<div class="primo-figlio top-header-buttons">
+  <div class="bottons-bar">
+    <p-fileUpload
+      #importaCSV
+      class="p-element format-generic-inline-bar"
+      mode="basic"
+      name="demo[]"
+      accept=".csv"
+      [customUpload]="true"
+      [maxFileSize]="100000000"
+      invalidFileSizeMessageSummary="{0}: Dimensione del file non valida! "
+      invalidFileSizeMessageDetail="La dimensione massima di upload è di 100 Megabyte "
+      invalidFileTypeMessageSummary="{0}: Tipo di file non valido! "
+      invalidFileTypeMessageDetail="tipi di file consentiti: .csv "
+      (onBeforeUpload)="onBeforeUpload($event); handleChange($event, 'asdasdasdasd')"
+      (onUpload)="onUpload($event); handleChange($event, 'asdasdasdasd')"
+      (onError)="onError($event); handleChange($event, 'asdasdasdasd')"
+      (uploadHandler)="uploadHandler($event); handleChange($event, 'asdasdasdasd')"
+      [auto]="true"
+      chooseLabel="Nuovo file CSV"
+      title="Nuovo file CSV"
+      >
+    </p-fileUpload>
+
+    @if (app !== 'procton') {
+      <p-button
+        class="format-generic-inline-bar custom-white-button"
+        [disabled]="this.allToImportContacts.length <= 0 || this.cellaByRowInErrore.length > 0"
+        title="Salva in Rubrica"
+        icon="pi pi-check"
+        label="Salva in Rubrica"
+        (onClick)="salvaDest('rubrica'); showSpinner = true"
+        >
+      </p-button>
+    }
+    @if (app !== 'procton') {
+      <p-button
+        class="format-generic-inline-bar custom-white-button"
+        [disabled]="this.allToImportContacts.length <= 0 || this.cellaByRowInErrore.length > 0"
+        title="Salva come Gruppo"
+        icon="pi pi-check"
+        label="Salva come Gruppo"
+        (onClick)="gruppoDisplay = true"
+        >
+      </p-button>
+    }
+    @if (app === 'procton') {
+      <p-button
+        class="format-generic-inline-bar custom-white-button"
+        [disabled]="this.allToImportContacts.length <= 0"
+        title="Aggiungi principali"
+        icon="pi pi-check"
+        label="Aggiungi principali"
+        (onClick)="gruppoDisplay = true; tipoDestinatari = 'principali'"
+        >
+        <!-- (onClick)="salvaDest('principali')"> -->
+      </p-button>
+    }
+    @if (app === 'procton') {
+      <p-button
+        class="format-generic-inline-bar custom-white-button"
+        [disabled]="this.allToImportContacts.length <= 0"
+        title="Aggiungi coinvolti"
+        icon="pi pi-check"
+        label="Aggiungi coinvolti"
+        (onClick)="gruppoDisplay = true; tipoDestinatari = 'coinvolti'"
+        >
+        <!-- (onClick)="salvaDest('coinvolti')"> -->
+      </p-button>
+    }
+    <p-button
+      class="format-generic-inline-bar custom-white-button"
+      title="Scarica modello"
+      icon="pi pi-download"
+      label="Scarica Modello"
+      (onClick)="downloadCsvModel()"
+      >
+    </p-button>
+    &nbsp;
+    @if (app !== 'procton') {
+      <p-checkbox
+        [(ngModel)]="salvaProtocontatti"
+        [binary]="true"
+        inputId="salvaProtocontatti"
+      ></p-checkbox>
+    }
+    <label for="salvaProtocontatti" class="ml-2">Salva come Protocontatti</label>
+  </div>
+  @if (displayProgressBar) {
+    <p-progressbar
+      mode="indeterminate"
+      class="rubrica-progressbar"
+    ></p-progressbar>
+  }
+  <!-- <button
+pButton type="button" icon="pi pi-check" label="Reset" (onClick)="onFileReset($event)"></button> -->
+@if (callerApp !== 'pec') {
+  <div>
+    <button
+      pButton
+      type="button"
+      class="button custom-secondary-button"
+      [routerLink]="'/rubrica'"
+      title="Indietro"
+      icon="pi pi-angle-left"
+      label="Indietro"
+    ></button>
+  </div>
+}
+</div>
+<p-table stripedRows
+  #dtCSV
+  [value]="allToImportContacts"
+  [scrollable]="true"
+  scrollHeight="flex"
+  scrollDirection="both"
+  appendTo="body"
+  [columns]="cols"
+  [paginator]="true"
+  [rows]="15"
+  >
+  <ng-template
+    pTemplate="header"
+    let-columns
+    >
+    <tr>
+      @for (col of columns; track col) {
+        <th
+          title="{{ col.tooltip }}"
+          [ngClass]="col.styleClass"
+          >
+          {{ col.header }}
+        </th>
+      }
+    </tr>
+    @if (boolAllToImportContacts === true) {
+      <tr>
+        @for (col of columns; track col) {
+          <th
+            class="overflow-visible filter"
+            [ngClass]="col.styleClass"
+            >
+            @switch (col.field) {
+              @case ('titolo') {
+                <input
+                  pInputText
+                  type="text"
+                  (input)="dtCSV.filter($event.target['value'], col.field, 'contains')"
+                  />
+              }
+              @case ('cognome') {
+                <input
+                  pInputText
+                  type="text"
+                  (input)="dtCSV.filter($event.target['value'], col.field, 'contains')"
+                  />
+              }
+              @case ('nome') {
+                <input
+                  pInputText
+                  type="text"
+                  (input)="dtCSV.filter($event.target['value'], col.field, 'contains')"
+                  />
+              }
+              @case ('pa') {
+                <p-select
+                  appendTo="body"
+                  [options]="pa"
+                  [style]="{ width: '100%' }"
+                  (onChange)="dtCSV.filter($event.value, col.field, 'equals')"
+                ></p-select>
+              }
+              @case ('cf') {
+                <input
+                  pInputText
+                  type="text"
+                  (input)="dtCSV.filter($event.target['value'], col.field, 'contains')"
+                  />
+              }
+              @case ('piva') {
+                <input
+                  pInputText
+                  type="text"
+                  (input)="dtCSV.filter($event.target['value'], col.field, 'contains')"
+                  />
+              }
+              @case ('tipiRecapiti') {
+                <p-select
+                  appendTo="body"
+                  [options]="tipiRecapiti"
+                  [style]="{ width: '100%' }"
+                  (onChange)="dtCSV.filter($event.value, col.field, 'equals')"
+                  >
+                </p-select>
+              }
+              @case ('recapito') {
+                <input
+                  pInputText
+                  type="text"
+                  (input)="dtCSV.filter($event.target['value'], col.field, 'contains')"
+                  />
+              }
+            }
+          </th>
+        }
+      </tr>
+    }
+  </ng-template>
+  <ng-template
+    pTemplate="body"
+    let-rowData
+    let-editing="editing"
+    let-rowIndex="rowIndex"
+    >
+    <tr>
+      <td
+        class="table-column-titolo"
+        pEditableColumn
+        [ngClass]="{ 'error-styles': !validaCella(rowData, 'titolo', rowIndex) }"
+        >
+        <p-cellEditor>
+          <ng-template pTemplate="input">
+            <input
+              pInputText
+              type="text"
+              [(ngModel)]="rowData.titolo"
+              [ngModelOptions]="{ standalone: true }"
+              />
+            </ng-template>
+            <ng-template
+              style="white-space: nowrap"
+              pTemplate="output"
+              >
+              {{ rowData.titolo }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+        <td
+          class="table-column-cognome"
+          pEditableColumn
+          [ngClass]="{ 'error-styles': !validaCella(rowData, 'cognome', rowIndex) }"
+          >
+          <p-cellEditor>
+            <ng-template pTemplate="input">
+              <input
+                pInputText
+                type="text"
+                [(ngModel)]="rowData.cognome"
+                [ngModelOptions]="{ standalone: true }"
+                />
+              </ng-template>
+              <ng-template
+                style="white-space: nowrap"
+                pTemplate="output"
+                >
+                {{ rowData.cognome }}
+              </ng-template>
+            </p-cellEditor>
+          </td>
+          <td
+            class="table-column-nome"
+            pEditableColumn
+            [ngClass]="{ 'error-styles': !validaCella(rowData, 'nome', rowIndex) }"
+            >
+            <p-cellEditor>
+              <ng-template pTemplate="input">
+                <input
+                  pInputText
+                  type="text"
+                  [(ngModel)]="rowData.nome"
+                  [ngModelOptions]="{ standalone: true }"
+                  />
+                </ng-template>
+                <ng-template
+                  style="white-space: nowrap"
+                  pTemplate="output"
+                  >
+                  {{ rowData.nome }}
+                </ng-template>
+              </p-cellEditor>
+            </td>
+            <td
+              class="overflow-visible table-column-pa"
+              pEditableColumn
+              [ngClass]="{ 'error-styles': !validaCella(rowData, 'personaAzienda', rowIndex) }"
+              >
+              <p-cellEditor>
+                <ng-template pTemplate="input">
+                  <p-select
+                    appendTo="body"
+                    [options]="pa"
+                    [(ngModel)]="rowData.pa"
+                    [style]="{ width: '100%' }"
+                    [ngModelOptions]="{ standalone: true }"
+                  ></p-select>
+                </ng-template>
+                <ng-template
+                  style="white-space: nowrap"
+                  pTemplate="output"
+                  >
+                  {{ rowData.pa }}
+                </ng-template>
+              </p-cellEditor>
+            </td>
+            <td
+              class="table-column-cf"
+              pEditableColumn
+              [ngClass]="{ 'error-styles': !validaCella(rowData, 'codiceFiscale', rowIndex) }"
+              >
+              <p-cellEditor>
+                <ng-template pTemplate="input">
+                  <input
+                    pInputText
+                    type="text"
+                    [(ngModel)]="rowData.cf"
+                    [ngModelOptions]="{ standalone: true }"
+                    />
+                  </ng-template>
+                  <ng-template
+                    style="white-space: nowrap"
+                    pTemplate="output"
+                    >
+                    {{ rowData.cf }}
+                  </ng-template>
+                </p-cellEditor>
+              </td>
+              <td
+                class="table-column-piva"
+                pEditableColumn
+                [ngClass]="{ 'error-styles': !validaCella(rowData, 'partitaIva', rowIndex) }"
+                >
+                <p-cellEditor>
+                  <ng-template pTemplate="input">
+                    <input
+                      pInputText
+                      type="text"
+                      [(ngModel)]="rowData.piva"
+                      [ngModelOptions]="{ standalone: true }"
+                      />
+                    </ng-template>
+                    <ng-template
+                      style="white-space: nowrap"
+                      pTemplate="output"
+                      >
+                      {{ rowData.piva }}
+                    </ng-template>
+                  </p-cellEditor>
+                </td>
+                <td
+                  class="overflow-visible table-column-tipiRecapiti"
+                  pEditableColumn
+                  [ngClass]="{ 'error-styles': !validaCella(rowData, 'tipoRecapito', rowIndex) }"
+                  >
+                  <p-cellEditor>
+                    <ng-template pTemplate="input">
+                      <p-select
+                        appendTo="body"
+                        [options]="tipiRecapitiTAB"
+                        [(ngModel)]="rowData.tipoRecapito"
+                        [style]="{ width: '100%' }"
+                        [ngModelOptions]="{ standalone: true }"
+                      ></p-select>
+                    </ng-template>
+                    <ng-template
+                      style="white-space: nowrap"
+                      pTemplate="output"
+                      >
+                      {{ rowData.tipoRecapito }}
+                    </ng-template>
+                  </p-cellEditor>
+                </td>
+                <td
+                  class="table-column-recapito"
+                  pEditableColumn
+                  [ngClass]="{ 'error-styles': !validaCella(rowData, 'recapito', rowIndex) }"
+                  >
+                  <p-cellEditor>
+                    <ng-template pTemplate="input">
+                      <input
+                        pInputText
+                        type="text"
+                        [(ngModel)]="rowData.recapito"
+                        [ngModelOptions]="{ standalone: true }"
+                        />
+                      </ng-template>
+                      <ng-template
+                        style="white-space: nowrap"
+                        pTemplate="output"
+                        >
+                        {{ rowData.recapito }}
+                      </ng-template>
+                    </p-cellEditor>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+            <p-dialog
+              [(visible)]="gruppoDisplay"
+              [modal]="true"
+              appendTo="body"
+              header="Inserisci il nome del gruppo"
+              >
+              <input
+                type="text"
+                pInputText
+                [(ngModel)]="gruppoName"
+                />
+                <ng-template #footer>
+                  <p-button
+                    class="format-generic-inline-bar custom-primary-button"
+                    title="Salva"
+                    label="Salva"
+                    [disabled]="showSpinner"
+                    (onClick)="salvaGruppo(app, tipoDestinatari); showSpinner = true"
+                  ></p-button>
+                  <p-button
+                    class="format-generic-inline-bar custom-primary-button"
+                    title="Annulla"
+                    label="Annulla"
+                    [disabled]="showSpinner"
+                    (onClick)="cancelDialog()"
+                  ></p-button>
+                </ng-template>
+              </p-dialog>
+              <p-dialog
+                [(visible)]="showSpinner"
+                [closable]="false"
+                [modal]="true"
+                appendTo="body"
+                header="Salvataggio dei contatti"
+                >
+                <div class="dialog-center">
+                  @if (showSpinner) {
+                    <div
+                      class="lds-ellipsis"
+                      >
+                      <div></div>
+                      <div></div>
+                      <div></div>
+                    </div>
+                  }
+                </div>
+                @if (showSpinner) {
+                  <div>
+                    <p>Salvataggio dei contatti in corso. L'operazione potrebbe richiedere alcuni minuti. Attendere prego ...</p>
+                  </div>
+                }
+              </p-dialog>

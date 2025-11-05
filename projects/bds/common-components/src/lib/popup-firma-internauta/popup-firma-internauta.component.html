@@ -1,0 +1,182 @@
+@if (mostraProgress) {
+<p-progressbar
+  mode="indeterminate"
+  [style]="{ height: '6px' }"
+/>
+<br />
+} @if (!inplaceAttivato && !mostraProgress ) { @if (attachmentConfigs.length > 0) {
+<p-table
+  [value]="attachmentConfigs"
+  styleClass="p-datatable-sm"
+>
+  <!-- <ng-template #header>
+        <tr>
+          <th>Descrizione</th>
+          <th>Tipo Firma</th>
+        </tr>
+      </ng-template> -->
+  <ng-template
+    #body
+    let-row
+  >
+    <tr>
+      <td>{{ row.attachment.nome }}</td>
+      <td>
+        <p-select
+          [options]="[
+            { label: 'PDF', value: 'PDF' },
+            { label: 'P7M', value: 'P7M' }
+          ]"
+          [(ngModel)]="row.signatureType"
+          [disabled]="row.disabled"
+          optionLabel="label"
+          optionValue="value"
+          appendTo="body"
+        >
+        </p-select>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+<p-divider />
+}
+
+<h3
+  class="text-xl"
+  style="font-weight: bold"
+>
+  Stai per firmare con: {{ firmaSelezionata?.descrizione }}
+</h3>
+@if (!inplaceAttivato ) { @if (firmaSelezionata?.tramite === 'NAMIRIAL' ) {
+<plugin-remota-namirial [firmaSelezionata]="firmaSelezionata"></plugin-remota-namirial>
+} @if (firmaSelezionata?.tramite === 'ARUBA') {
+<plugin-remota-aruba
+  [firmaSelezionata]="firmaSelezionata"
+  (otpMomentaneo)="riceviOtpRemotaAruba($event)"
+></plugin-remota-aruba>
+} @if (firmaSelezionata?.tramite === 'INFOCERT') {
+<plugin-remota-infocert></plugin-remota-infocert>
+}
+<p-divider />
+} }
+
+<div
+  class="flex w-full justify-end"
+  [ngClass]="{ 'flex-col': inplaceAttivato }"
+>
+  <div class="w-full">
+    <p-inplace
+      #inp
+      (onActivate)="inplaceAttivato = true"
+      (onDeactivate)="inplaceAttivato = false"
+    >
+      <ng-template #closeicon></ng-template>
+
+      <ng-template #display>
+        <span>Scegli un'altra modalità di firma</span>
+      </ng-template>
+      <ng-template #content>
+        <span class="flex flex-row justify-between items-center">
+          <h3 class="text-xl">Seleziona la modalità di firma</h3>
+        </span>
+        <div class="flex flex-row justify-between items-center">
+          <div class="flex flex-col gap-4">
+            @for (firma of firme; track $index) {
+            <div class="field-checkbox">
+              <p-radiobutton
+                [inputId]="firma.id + firma.tipo"
+                [value]="firma"
+                name="firma"
+                [(ngModel)]="firmaSelezionata"
+              />
+              <label
+                [for]="firma.id + firma.tipo"
+                class="ml-2"
+              >
+                {{ firma?.descrizione }}
+              </label>
+            </div>
+            }
+          </div>
+
+          @if (firmaSelezionata != firmaPredefinita) {
+          <div class="field-checkbox w-40">
+            <p-checkbox
+              [binary]="true"
+              (onChange)="changePredefinita()"
+            />
+            <label
+              for="ny"
+              class="ml-2"
+              >Imposta come nuova firma predefinita</label
+            >
+          </div>
+          }
+        </div>
+        @if(!mostraProgress){
+        <div class="flex justify-end">
+          <p-button
+            label="Apri impostazioni di firma"
+            (click)="showImpostazioniFirmaPopup = true"
+          ></p-button>
+        </div>
+        }
+        <p-divider />
+      </ng-template>
+    </p-inplace>
+  </div>
+  @if(!mostraProgress){
+  <div class="flex justify-end">
+    @if (!inplaceAttivato ) {
+    <p-button
+      label="Annulla"
+      [text]="true"
+      severity="secondary"
+      (click)="chiudiDialogFirma.emit()"
+    />
+    <p-button
+      label="Firma"
+      [outlined]="true"
+      severity="secondary"
+      (click)="mostraProgress = true; setTestMode()"
+    />
+    } @else {
+    <p-button
+      label="Indietro"
+      [text]="true"
+      severity="secondary"
+      (click)="inp.deactivate()"
+    />
+    <p-button
+      label="Conferma"
+      [outlined]="true"
+      severity="secondary"
+      (click)="inp.deactivate()"
+    />
+    }
+  </div>
+  }
+</div>
+
+<p-toast
+  position="top-right"
+  key="firma"
+></p-toast>
+
+@if (showImpostazioniFirmaPopup && !mostraProgress){
+<p-dialog
+  appendTo="body"
+  header="Impostazioni firma"
+  [(visible)]="showImpostazioniFirmaPopup"
+  [focusOnShow]="true"
+  [modal]="true"
+  [maximizable]="false"
+  [baseZIndex]="100000"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '50rem', height: '54.375rem', maxHeight: '90vh' }"
+  styleClass="firma-dialog-container"
+>
+  <impostazioni-firma (impostazioniFirmaOnClose)="showImpostazioniFirmaPopup = false"></impostazioni-firma>
+</p-dialog>
+}

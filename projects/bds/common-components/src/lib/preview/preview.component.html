@@ -1,0 +1,229 @@
+<div class="flex flex-col w-full flex-nowrap">
+
+  <!-- PRIMA RIGA: Oggetto e bottone chiusura -->
+  <div class="flex flex-row w-full justify-between flex-nowrap">
+    <!-- Oggetto -->
+    <h4 class="text-lg font-bold max-h-24 overflow-y-scroll w-full p-1" [ngClass]="{'babel-color cursor-pointer hover:underline': isDocApribile(doc)}" 
+      [pTooltip]="isDocApribile(doc) ? 'Apri documento' : null"
+      (click)="isDocApribile(doc) ? apriDocumento() : null"
+      tooltipPosition="bottom">
+      @if (isDocApribile(doc)) {
+        <i
+          
+          class="pi pi-external-link"
+        ></i>
+      }
+      @if (doc.visibilita == 'LIMITATA') {
+        <i
+          pTooltip="Visibilità limitata"
+          class="pi pi-eye"
+        ></i>
+      }
+      @if (doc.visibilita == 'RISERVATO') {
+        <i
+          pTooltip="Riservato"
+          class="pi pi-eye-slash"
+        ></i>
+      }
+      {{ doc.oggetto }}
+    </h4>
+    <!-- Bottone chiusura -->
+    @if (configPreview.showClosePanel) {
+      <p-button
+        icon="pi pi-times"
+        (onClick)="closePanel()"
+      ></p-button>
+    }
+  </div>
+
+  <!-- SECONDA RIGA: Bottoni e id -->
+  <div class="flex flex-row w-full justify-between items-center flex-nowrap">
+    @if (utenteUtilitiesLogin.hasRole('SD')) {
+      <div class="text-xs">id: {{ doc.id }}</div>
+    }
+    <div class="flex flex-row w-full justify-end my-1">
+      @if (isDocApribile(doc) && configPreview.showApriDocumentoButton) {
+        <!-- <p-button
+          class="margin-bot"
+          label="Apri documento"
+          icon="pi pi-book"
+          (onClick)="apriDocumento()"
+          size="small"
+        ></p-button> -->
+      }
+      <div class="bottoni-firmone">
+        @if (documentoVisionato && firmoneInternautaVisibile && documentoDaFirmare) {
+          <p-button
+            class="margin-bot"
+            label="Firma"
+            icon="pi pi-pencil"
+            size="small"
+          ></p-button>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<p-tabs [value]="indexTabOpen">
+  <p-tablist>
+    <p-tab [value]="0">{{ showAllegati ? "Documento" : "Non puoi visualizzare gli allegati di questo documento" }}</p-tab>
+    @if (configPreview.showDatiDocumento) {
+      <p-tab [value]="1">Dettagli del flusso</p-tab>
+    }
+    @if (isResponsabileVersamento && configPreview.showVersamenti) {
+      <p-tab [value]="2">
+        Versamenti
+        <i
+          class="pi pi-info-circle info-versamenti"
+          (click)="op.toggle($event)"
+          pTooltip="Scopri alcune caratteristiche degli errori versamento"
+          >
+        </i>
+        <p-popover
+          #op
+          appendTo="body"
+          styleClass="overlaypanel-info-versamenti"
+          ><!-- [showCloseIcon]="true" -->
+          <p>Gli errori di versamento possono essere di tre tipi</p>
+          <ul class="list-disc list-inside">
+            <li>
+              Errori forzabili: sono documenti che presentano dei problemi nella verifica della validità della firma di un allegato
+              o più. Il responsabile di versamento li può forzare in autonomia.
+            </li>
+            <li>
+              Errori crittografici: sono documenti che presentano dei problemi strutturali nella firma di un allegato o più. Il
+              responsabile di versamento li può forzare, ma in sessioni concordate con il polo archivistico
+            </li>
+            <li>
+              Errori non forzabili: sono documenti che presentano errori nella composizione del documento inviato al polo
+              archivistico, errori nel processo di invio, etc.. Il responsabile di versamento può solo ritentare il versamento.
+            </li>
+          </ul>
+          <b>Ricorda</b>: La differenza tra ritentare e forzare un versamento è che il "ritenta versamento" riverserà lo stesso xml, mentre
+          il "forza versamento" abiliterà il parametro chiamato "forza accettazione" nell'xml che permette di mandare in
+          conservazione i documenti nonostante gli errori forzabili
+        </p-popover>
+      </p-tab>
+    }
+  </p-tablist>
+  <p-tabpanels class="panels-container-prview">
+    <!-- ALLEGATI -->
+    <p-tabpanel [value]="0">
+      @if (showAllegati) {
+        <p-splitter [panelSizes]="[35, 65]" class="mb-8" layout="vertical" class="splitter-allegati">
+          <ng-template #panel>
+            <div class="flex items-center justify-center h-full">
+              <attachments-box
+                [idDoc]="doc.id"
+                [infoDoc]="infoDoc"
+                [config]="configPreview.attachmentsBoxConfig"
+                [idAzienda]="doc.idAzienda.id"
+                (attachmentSelected)="onAttachmentSelected($event)"
+                >
+              </attachments-box>
+            </div>
+          </ng-template>
+          <ng-template #panel>
+            <div class="flex items-center justify-center h-full">
+              <attachment-viewer [selectedAttachmentData]="selectedAttachment()"></attachment-viewer>
+            </div>
+          </ng-template>
+        </p-splitter>
+        
+        
+          <!-- [visible]="viewerVisible"
+          [allegato]="allegatoDaVisualizzare"
+          (onCloseViewer)="closeViewer()" -->
+      }
+    </p-tabpanel>
+
+    <!-- DATI DEL FLUSSO -->
+    @if (configPreview.showDatiDocumento) {
+      <p-tabpanel
+        [value]="1"
+        >
+        @if (mittente || destinatari || destinatariCC) {
+          <div
+            id="sect1"
+            >
+            <h1 class="text-2xl font-bold my-6">Soggetti coinvolti</h1>
+            <ul class="ul-info-doc">
+              @if (mittente) {
+                <li
+                  tabindex="0"
+                  >
+                  <span class="li-description"> <b>Da:</b> </span><span class="li-content">{{ mittente }}</span>
+                </li>
+              }
+              @if (destinatari) {
+                <li
+                  tabindex="0"
+                  >
+                  <span
+                    class="li-content"
+                    [innerHTML]="destinatari"
+                  ></span>
+                </li>
+              }
+              @if (destinatariCC) {
+                <li
+                  tabindex="0"
+                  >
+                  <span
+                    class="li-content"
+                    [innerHTML]="destinatariCC"
+                  ></span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+        @if (!(mittente || destinatari || destinatariCC)) {
+          <div
+            class="text-centered"
+            >
+            Non sono presenti dettagli da visualizzare.
+          </div>
+        }
+        @if (configPreview.showDatiDiFlusso) {
+          <div>
+            <h1 class="text-2xl font-bold my-6">Dati di flusso</h1>
+            @if (datiFlusso) {
+              <div
+                id="sect2"
+                >
+                <ul class="ul-info-doc">
+                  <li>
+                    <span
+                      pTooltip="{{ datiFlussoTooltip }}"
+                      [innerHTML]="datiFlusso"
+                      class="li-content"
+                    ></span>
+                  </li>
+                </ul>
+              </div>
+            }
+            @if (!datiFlusso) {
+              <div
+                class="text-centered"
+                >
+                Non sono presenti dati di flusso da visualizzare.
+              </div>
+            }
+          </div>
+        }
+      </p-tabpanel>
+    }
+
+    <!-- VERSAMENTI -->
+    @if (isResponsabileVersamento && configPreview.showVersamenti) {
+      <p-tabpanel
+        [value]="2"
+        [ngClass]="accordionSelected[1] ? 'tab-accordion-selected' : ''"
+        >
+        <versamenti [idDoc]="doc.id"></versamenti>
+      </p-tabpanel>
+    }
+  </p-tabpanels>
+</p-tabs>

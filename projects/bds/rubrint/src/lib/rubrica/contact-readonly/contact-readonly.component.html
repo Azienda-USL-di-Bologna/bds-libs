@@ -1,0 +1,799 @@
+@if (contatto) {
+<article>
+  @if (rubricaVisualizer.soloDestinatariInterni && isContattoEsternoPresent) {
+  <p-message
+    severity="warn"
+    closable
+    >Attenzione: soltanto le strutture interne presenti nel gruppo saranno inserite come destinatari</p-message
+  >} @if (rubricaVisualizer.soloDestinatariInterni && isStrutturaDiAziendaNonLoggataPresent) {
+  <p-message
+    severity="warn"
+    closable
+    >Attenzione: le strutture di aziende differenti da {{ aziendaLogin.nome }} non verranno inserite</p-message
+  >}
+  <div class="header-contatto">
+    <div class="first-row">
+      <div class="left-side">
+        @if (contatto.protocontatto) {
+        <em class="material-icons-outlined icon">settings</em>
+        } @if (contatto.titolo !== null) {
+        <h4 class="titolo">
+          {{ contatto.titolo }}
+        </h4>
+        }
+        <h4 class="description">{{ contatto.descrizione }}</h4>
+      </div>
+      <div class="right-side">
+        @if (!contactSimilar && contatto.modificabile && !contatto?.eliminato && rubricaVisualizer.editAndDeleteIcons) {
+        <em
+          class="material-icons-outlined edit"
+          [ngClass]="{ disabled: navigating || changeFilterOnFilterBarAndLoadData }"
+          (click)="onEditing()"
+          tooltipPosition="left"
+          [pTooltip]="navigating || changeFilterOnFilterBarAndLoadData ? 'disabilitato' : 'Modifica'"
+          >edit</em
+        >
+        } @if (contatto?.eliminato && rubricaVisualizer.editAndDeleteIcons) {
+        <em
+          class="material-icons-outlined restore_from_trash"
+          [ngClass]="{ disabled: navigating || changeFilterOnFilterBarAndLoadData }"
+          tooltipPosition="left"
+          [pTooltip]="navigating || changeFilterOnFilterBarAndLoadData ? 'disabilitato' : 'Ripristina'"
+          (click)="onRestoreFromTrash(contatto)"
+          >restore_from_trash</em
+        >
+        } @if (!contactSimilar && contatto.modificabile && !contatto?.eliminato && rubricaVisualizer.editAndDeleteIcons) {
+        <em
+          class="material-icons-outlined delete"
+          [ngClass]="{ disabled: navigating || changeFilterOnFilterBarAndLoadData }"
+          tooltipPosition="left"
+          [pTooltip]="navigating || changeFilterOnFilterBarAndLoadData ? 'disabilitato' : 'Elimina'"
+          (click)="onDeleteContact(contatto)"
+        ></em>
+        }
+      </div>
+    </div>
+    <div
+      class="second-row"
+      [ngClass]="{ 'flex-end': contatto.categoria !== categoriaContattoEnum.GRUPPO }"
+    >
+      @if (contatto.categoria === categoriaContattoEnum.GRUPPO) {
+      <div class="left-content">
+        Contiene: {{ contatto.contattiDelGruppoList ? contatto.contattiDelGruppoList.length : 0 }} contatti
+      </div>
+      }
+      <div class="right-content">
+        @if (contatto.version) {
+        <div
+          pTooltip="Mostra cronologia"
+          tooltipPosition="left"
+          (click)="loadLogs()"
+          class="ultima-modifica"
+        >
+          Ultima modifica: {{ removeZoneFromTime(contatto.version?.toString()) | date : "EE d MMM y, H:mm" | titlecase }}
+        </div>
+        }
+        <!-- <div>Fonte: {{contatto?.provenienza | titlecase}}</div> -->
+        @if (contatto.provenienza === 'IPA') {
+        <div
+          [pTooltip]="'Cod. IPA : ' + contatto.idEsterno"
+          tooltipPosition="left"
+        >
+          Fonte:
+          {{
+            provenienzaContattoEnum[contatto?.provenienza]
+              ? provenienzaContattoEnum[contatto?.provenienza]
+              : contatto?.provenienza
+          }}
+        </div>
+        } @if (contatto.provenienza !== 'IPA') {
+        <div>
+          Fonte:
+          {{
+            provenienzaContattoEnum[contatto?.provenienza]
+              ? provenienzaContattoEnum[contatto?.provenienza]
+              : contatto?.provenienza
+          }}
+        </div>
+        }
+        <!-- <div *ngIf="contatto.provenienza === 'IPA'">Cod. IPA : {{ contatto.idEsterno | titlecase }}</div> -->
+      </div>
+    </div>
+  </div>
+  <div class="content-container">
+    <div
+      class="log-container"
+      [ngClass]="{ showLogs: showLogs }"
+    >
+      <div
+        class="header"
+        (click)="showLogs = false"
+      >
+        <span>Chiudi cronologia</span>
+      </div>
+      <!-- <i class="material-icons-outlined">arrow_back</i>  -->
+      <div class="content">
+        <log-viewer [krintFilterOptions]="krintFilterOptions"></log-viewer>
+      </div>
+    </div>
+    <!-- Dati per la categoria Gruppo -->
+    @if (contatto.categoria === categoriaContattoEnum.GRUPPO) {
+    <div class="dati-gruppo">
+      <div class="elenco">
+        @for (contattoDelGruppo of contatto?.contattiDelGruppoList; track contattoDelGruppo; let i = $index) {
+        <div>
+          <em class="material-icons-outlined contact-category-icon icon">
+            {{
+              contattoDelGruppo.idContatto?.categoria === categoriaContattoEnum.ESTERNO
+                ? "perm_identity"
+                : contattoDelGruppo.idContatto?.categoria === categoriaContattoEnum.PERSONA
+                ? "face"
+                : "account_balance"
+            }}
+          </em>
+          <div
+            class="contact-description"
+            [class.excluded]="
+              rubricaVisualizer.soloDestinatariInterni &&
+              (contattoDelGruppo.idContatto.categoria !== categoriaContattoEnum.STRUTTURA ||
+                !contattoDelGruppo.idContatto.idAziende?.includes(aziendaLogin.id))
+            "
+            [pTooltip]="
+              rubricaVisualizer.soloDestinatariInterni &&
+              contattoDelGruppo.idContatto.categoria !== categoriaContattoEnum.STRUTTURA
+                ? 'Contatto non Struttura: questo contatto non sarà inserito'
+                : !contattoDelGruppo.idContatto.idAziende?.includes(aziendaLogin.id)
+                ? 'Struttura appartenente ad altra azienda: questo contatto non sarà inserito'
+                : null
+            "
+            tooltipPosition="top"
+            [tooltipEvent]="'hover'"
+          >
+            {{ contattoDelGruppo.idContatto?.titolo }} {{ contattoDelGruppo.idContatto?.descrizione }} (<i>{{
+              contattoDelGruppo.idDettaglioContatto?.descrizione
+            }}</i
+            >)
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+    }
+    <!-- Dati per la categoria Esterno -->
+    @if (contatto.categoria === categoriaContattoEnum.ESTERNO) {
+    <div class="dati-contatto">
+      @if ( contatto.tipo !== tipoContattoEnum.AZIENDA && contatto.tipo !== tipoContattoEnum.PUBBLICA_AMMINISTRAZIONE_ITALIANA &&
+      contatto.tipo !== tipoContattoEnum.PUBBLICA_AMMINISTRAZIONE_ESTERA && contatto.tipo !== tipoContattoEnum.TERZO_SETTORE ) {
+      <div>
+        @if (contatto.titolo !== null) {
+        <div class="general-field">
+          <label>Titolo</label>
+          <div [ngClass]="{ highlight: contatto['cognomeAndNomeHighlited'] }">{{ contatto.titolo }}</div>
+        </div>
+        }
+        <div class="general-field">
+          <label>Nome</label>
+          <div [ngClass]="{ highlight: contatto['cognomeAndNomeHighlited'] }">{{ contatto.nome }}</div>
+        </div>
+        <div class="general-field">
+          <label>Cognome</label>
+          <div [ngClass]="{ highlight: contatto['cognomeAndNomeHighlited'] }">{{ contatto.cognome }}</div>
+        </div>
+        <div class="general-field">
+          <label>Codice Fiscale</label>
+          <div [ngClass]="{ highlight: contatto['codiceFiscaleHighlited'] }">{{ contatto.codiceFiscale }}</div>
+        </div>
+        <div class="general-field">
+          <label>Partita Iva</label>
+          <div [ngClass]="{ highlight: contatto['partitaIvaHighlited'] }">{{ contatto.partitaIva }}</div>
+        </div>
+      </div>
+      }
+      <!-- SOLO PER AZIENDA -->
+      @if ( contatto.tipo === tipoContattoEnum.AZIENDA || contatto.tipo === tipoContattoEnum.PUBBLICA_AMMINISTRAZIONE_ITALIANA ||
+      contatto.tipo === tipoContattoEnum.PUBBLICA_AMMINISTRAZIONE_ESTERA || contatto.tipo === tipoContattoEnum.TERZO_SETTORE ) {
+      <div>
+        <div class="general-field">
+          <label>Azienda</label>
+          <div></div>
+        </div>
+        <div class="general-field">
+          <label>Tipo Contatto</label>
+          <div>{{ this.tipoAzienda }}</div>
+        </div>
+        <div class="general-field">
+          <label>Ragione Sociale</label>
+          <div [ngClass]="{ highlight: contatto['ragioneSocialeHighlited'] }">{{ contatto.ragioneSociale }}</div>
+        </div>
+        <div class="general-field">
+          <label>Partita Iva</label>
+          <div [ngClass]="{ highlight: contatto['partitaIvaHighlited'] }">{{ contatto.partitaIva }}</div>
+        </div>
+      </div>
+      }
+    </div>
+    }
+    <!-- Dati per la categoria Utente Babel -->
+    <div></div>
+    <!-- Dati per la categoria Struttura -->
+    <div></div>
+    <!-- Strutture utente -->
+    @if (contatto.categoria === categoriaContattoEnum.PERSONA) {
+    <div class="contatto-detail-list">
+      <input
+        type="checkbox"
+        id="struttureutente-button"
+        #struttureutentebutton
+        (change)="(!struttureutentebutton['checked'])"
+      />
+      <label
+        for="struttureutente-button"
+        class="contatto-detail-header"
+      >
+        <span>Strutture di appartenenza</span>
+        <em
+          class="material-icons icon"
+          [ngClass]="struttureutentebutton.checked ? 'keyboard_arrow_right' : 'keyboard_arrow_down'"
+        ></em>
+      </label>
+      <!-- <ul class="container-of-list-container"> -->
+      @for (utente of contatto.idPersona['utenteList']; track utente) {
+      <ul class="list-container">
+        @if (utente.attivo) {
+        <div>
+          <h6 class="left-content title-list">{{ utente.idAzienda.descrizione }}</h6>
+          @for ( utentestruttura of filterListWithDettagliNonEliminati( utente.utenteStrutturaList,
+          tipoDettaglioEnum.UTENTE_STRUTTURA ) ; track utentestruttura) {
+          <li
+            class="contatto-detail-item"
+            [ngClass]="{ highlight: utente['highlited'] }"
+          >
+            <div class="left-content">
+              {{ utentestruttura.idStruttura.nome }} - {{ utentestruttura.idAfferenzaStruttura.descrizione }}
+            </div>
+            <div class="right-content">
+              <span>
+                @switch (callerApp) { @case ('procton') {
+                <span>
+                  @if ( selectionModeActive && selectionModeActive !== selectionModesEnum.OFF && utente.idAzienda.codice ===
+                  customContactService._callerData.codiceAzienda && !utentestruttura.idStruttura.anarchica && selectionModeActive
+                  !== selectionModesEnum.MITTENTE ) {
+                  <div class="selection-box">
+                    <contact-selection
+                      caller="contactReadOnly"
+                      [contatto]="contatto"
+                      [address]="utentestruttura.idDettaglioContatto"
+                      [addressType]="'struttura'"
+                    >
+                    </contact-selection>
+                  </div>
+                  }
+                </span>
+                } @case ('dete') {
+                <span>
+                  @if ( selectionModeActive && selectionModeActive !== selectionModesEnum.OFF && utente['categoria'] === 'ESTERNO'
+                  && utente.idAzienda.codice === customContactService._callerData.codiceAzienda &&
+                  !utentestruttura.idStruttura.anarchica ) {
+                  <div class="selection-box">
+                    <contact-selection
+                      caller="contactReadOnly"
+                      [contatto]="contatto"
+                      [address]="utentestruttura.idDettaglioContatto"
+                      [addressType]="'struttura'"
+                    >
+                    </contact-selection>
+                  </div>
+                  }
+                </span>
+                } @case ('deli') {
+                <span>
+                  @if ( selectionModeActive && selectionModeActive !== selectionModesEnum.OFF && utente['categoria'] === 'ESTERNO'
+                  && utente.idAzienda.codice === customContactService._callerData.codiceAzienda &&
+                  !utentestruttura.idStruttura.anarchica ) {
+                  <div class="selection-box">
+                    <contact-selection
+                      caller="contactReadOnly"
+                      [contatto]="contatto"
+                      [address]="utentestruttura.idDettaglioContatto"
+                      [addressType]="'struttura'"
+                    >
+                    </contact-selection>
+                  </div>
+                  }
+                </span>
+                } }
+              </span>
+              <div class="box-sized">
+                <div class="principale-space">
+                  @if (utentestruttura?.idDettaglioContatto?.principale) {
+                  <em
+                    pTooltip="Principale"
+                    class="material-icons icon"
+                    >star</em
+                  >
+                  }
+                </div>
+              </div>
+            </div>
+          </li>
+          }
+        </div>
+        }
+      </ul>
+      }
+      <!-- </ul> -->
+    </div>
+    }
+    <!-- Email -->
+    @if (contatto.categoria === categoriaContattoEnum.ESTERNO || contatto.categoria === categoriaContattoEnum.PERSONA) {
+    <div class="contatto-detail-list">
+      <input
+        type="checkbox"
+        id="email-button"
+        #emailbutton
+        (change)="(!emailbutton['checked'])"
+      />
+      <label
+        for="email-button"
+        class="contatto-detail-header"
+      >
+        <div class="icona-and-descrizione">
+          <em
+            class="material-icons icon"
+            pTooltip="Email"
+            tooltipPosition="top"
+            >alternate_email</em
+          >
+          <span>eMail</span>
+        </div>
+        @if (spinnerAttivo) {
+        <span>
+          <p-progressSpinner
+            [style]="{ width: '1.5rem', height: '1.5rem', marginRight: '7px' }"
+            strokeWidth="8"
+            fill="#FFFFFF"
+            animationDuration=".5s"
+          >
+          </p-progressSpinner>
+          <span style="font-size: 0.7rem">caricamento domicili digitali..</span>
+        </span>
+        }
+        <em
+          class="material-icons icon"
+          [ngClass]="emailbutton.checked ? 'keyboard_arrow_right' : 'keyboard_arrow_down'"
+        ></em>
+      </label>
+      <ul class="list-container">
+        @for (mail of filterListWithDettagliNonEliminati(contatto.emailList, tipoDettaglioEnum.EMAIL); track mail) {
+        <li
+          class="contatto-detail-item"
+          [ngClass]="{ highlight: mail.highlited }"
+        >
+          <div class="left-content">
+            <div class="box-sized">
+              <div class="principale-space">
+                @if (mail?.principale) {
+                <em
+                  visible="false"
+                  pTooltip="Principale"
+                  class="material-icons icon"
+                  >star</em
+                >
+                }
+              </div>
+              <div class="indirizzo-mail">{{ mail.email }}</div>
+            </div>
+          </div>
+          <div class="right-content">
+            <div class="box-sized">
+              <div class="pec-space">
+                @if (mail.pec) {
+                <span class="pec-symbol"><span>PEC</span><em class="material-icons-outlined">mail</em></span>
+                }
+              </div>
+              <div class="domicilio-digitale-space">
+                @if (mail.idDettaglioContatto?.domicilioDigitale) {
+                <i
+                  class="pi pi-id-card icon"
+                  pTooltip="Domicilio Digitale"
+                ></i>
+                }
+              </div>
+              @if (selectionModeActive && selectionModeActive !== selectionModesEnum.OFF) {
+              <div class="selection-box">
+                <contact-selection
+                  caller="contactReadOnly"
+                  [contatto]="contatto"
+                  [address]="mail.idDettaglioContatto"
+                  [addressType]="'mail'"
+                ></contact-selection>
+              </div>
+              }
+            </div>
+          </div>
+        </li>
+        } @if (contatto && filterListWithDettagliNonEliminati(contatto.emailList, tipoDettaglioEnum.EMAIL).length === 0) {
+        <li class="contatto-detail-item">
+          <div class="left-content">
+            <div class="item-wrapper empty-message">Nessun indirizzo email registrato.</div>
+          </div>
+        </li>
+        }
+      </ul>
+    </div>
+    }
+    <!-- Indirizzo fisico -->
+    @if (contatto.categoria === categoriaContattoEnum.ESTERNO) {
+    <div class="contatto-detail-list">
+      <input
+        type="checkbox"
+        id="indirizzo-button"
+        #indirizzobutton
+        (change)="(!indirizzobutton['checked'])"
+      />
+      <label
+        for="indirizzo-button"
+        class="contatto-detail-header"
+      >
+        <div class="icona-and-descrizione">
+          <em
+            class="material-icons-outlined icon"
+            pTooltip="Indirizzo Fisico"
+            tooltipPosition="top"
+            >mail</em
+          >
+          <span>Indirizzo</span>
+        </div>
+        <em
+          class="material-icons icon"
+          [ngClass]="indirizzobutton.checked ? 'keyboard_arrow_right' : 'keyboard_arrow_down'"
+        ></em>
+      </label>
+      <ul class="list-container">
+        @for (indirizzo of filterListWithDettagliNonEliminati(contatto.indirizziList, tipoDettaglioEnum.INDIRIZZO_FISICO); track
+        indirizzo) {
+        <li class="contatto-detail-item">
+          <div class="left-content">
+            <div class="box-sized">
+              <div class="principale-space">
+                @if (indirizzo?.principale) {
+                <em
+                  pTooltip="Principale"
+                  class="material-icons icon"
+                  >star</em
+                >
+                }
+              </div>
+              <div class="first-row">
+                <span>{{ indirizzo.via }}</span
+                ><span>{{ indirizzo.civico }},</span><span>{{ indirizzo.cap }}</span>
+              </div>
+              <div class="second-row">
+                <span>{{ indirizzo.comune }}</span
+                ><span>({{ indirizzo.provincia }})</span>
+              </div>
+              <div class="third-row">
+                <span>{{ indirizzo.nazione }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="right-content">
+            <div class="box-sized"></div>
+            @if (selectionModeActive && selectionModeActive !== selectionModesEnum.OFF && callerApp !== 'pec') {
+            <div class="selection-box">
+              <contact-selection
+                caller="contactReadOnly"
+                [contatto]="contatto"
+                [address]="indirizzo.idDettaglioContatto"
+                [addressType]="'indirizzo'"
+              ></contact-selection>
+            </div>
+            }
+          </div>
+        </li>
+        } @if ( contatto && filterListWithDettagliNonEliminati(contatto.indirizziList, tipoDettaglioEnum.INDIRIZZO_FISICO).length
+        === 0 ) {
+        <li class="contatto-detail-item">
+          <div class="left-content">
+            <div class="item-wrapper empty-message">Nessun indirizzo fisico registrato.</div>
+          </div>
+        </li>
+        }
+      </ul>
+    </div>
+    }
+    <!-- Telefono -->
+    @if (contatto.categoria === categoriaContattoEnum.ESTERNO) {
+    <div class="contatto-detail-list">
+      <input
+        type="checkbox"
+        id="telefono-button"
+        #telefonobutton
+        (change)="(!telefonobutton['checked'])"
+      />
+      <label
+        for="telefono-button"
+        class="contatto-detail-header"
+      >
+        <div class="icona-and-descrizione">
+          <em
+            class="material-icons-outlined icon"
+            pTooltip="Telefono/Fax"
+            tooltipPosition="top"
+            >local_phone</em
+          >
+          <span class="contatto-detail-list-title">Telefono</span>
+        </div>
+        <em
+          class="material-icons icon"
+          [ngClass]="telefonobutton.checked ? 'keyboard_arrow_right' : 'keyboard_arrow_down'"
+        ></em>
+      </label>
+      <ul class="list-container">
+        @for (telefono of filterListWithDettagliNonEliminati(contatto.telefonoList, tipoDettaglioEnum.TELEFONO); track telefono) {
+        <li class="contatto-detail-item">
+          <div class="left-content">
+            <div class="box-sized">
+              <div>{{ telefono.numero }}</div>
+              @if (telefono.fax) {
+              <em
+                pTooltip="Fax"
+                class="material-icons-outlined icon"
+                >print</em
+              >
+              }
+              <div class="principale-space">
+                @if (telefono?.principale) {
+                <em
+                  pTooltip="Principale"
+                  class="material-icons icon"
+                  >star</em
+                >
+                }
+              </div>
+            </div>
+          </div>
+          <div class="right-content">
+            @if (selectionModeActive && selectionModeActive !== selectionModesEnum.OFF && callerApp !== 'pec') {
+            <div class="selection-box">
+              <contact-selection
+                caller="contactReadOnly"
+                [contatto]="contatto"
+                [address]="telefono.idDettaglioContatto"
+                [addressType]="'telefono'"
+              ></contact-selection>
+            </div>
+            }
+          </div>
+        </li>
+        } @if (contatto && filterListWithDettagliNonEliminati(contatto.telefonoList, tipoDettaglioEnum.TELEFONO).length === 0) {
+        <li class="contatto-detail-item">
+          <div class="left-content">
+            <div class="item-wrapper empty-message">Nessun telefono registrato.</div>
+          </div>
+        </li>
+        }
+      </ul>
+    </div>
+    }
+    <!-- Gruppi di appartenenza -->
+    @if (contatto.categoria === categoriaContattoEnum.ESTERNO) {
+    <div class="contatto-detail-list">
+      <input
+        type="checkbox"
+        id="gruppi-button"
+        #gruppibutton
+        (change)="(!gruppibutton['checked'])"
+      />
+      <label
+        for="gruppi-button"
+        class="contatto-detail-header"
+      >
+        <div class="icona-and-descrizione">
+          <em
+            class="material-icons-outlined icon"
+            pTooltip="Gruppo"
+            tooltipPosition="top"
+            >group</em
+          >
+          <span class="contatto-detail-list-title">Gruppi Di Appartenenza</span>
+        </div>
+        <em
+          class="material-icons icon"
+          [ngClass]="gruppibutton.checked ? 'keyboard_arrow_right' : 'keyboard_arrow_down'"
+        ></em>
+      </label>
+      <ul class="list-container">
+        @for (gdc of contatto.gruppiDelContattoList; track gdc) {
+        <li class="contatto-detail-item">
+          <div class="left-content">
+            {{ gdc.idGruppo?.descrizione }} (<i>{{ gdc.idDettaglioContatto?.descrizione }}</i
+            >)
+          </div>
+          <div class="right-content">
+            <div class="box-sized">
+              <em
+                class="material-icons-outlined icon button-gruppo"
+                pTooltip="Vai al gruppo"
+                >group</em
+              >
+            </div>
+          </div>
+        </li>
+        } @if (contatto && (contatto.gruppiDelContattoList == null || contatto.gruppiDelContattoList?.length === 0)) {
+        <li class="contatto-detail-item">
+          <div class="left-content">
+            <div class="item-wrapper empty-message">Il contatto non appartiene ad alcun gruppo.</div>
+          </div>
+        </li>
+        }
+      </ul>
+    </div>
+    }
+    <!-- Permessi -->
+    <!-- <div class="dati-contatto"> -->
+    <!-- <p-checkbox disabled=true label="Riservato"
+                                      binary="true" [(ngModel)]="contatto.riservato" inputId="binary">
+                                    </p-checkbox> -->
+    @if ( contatto && contatto.riservato && (contatto.categoria === categoriaContattoEnum.ESTERNO || contatto.categoria ===
+    categoriaContattoEnum.GRUPPO) ) {
+    <div class="contatto-detail-list">
+      <input
+        type="checkbox"
+        id="permessi-button"
+        #permessiButton
+        (change)="(!permessiButton['checked'])"
+        class="check-bar-button"
+      />
+      <label
+        for="permessi-button"
+        class="contatto-detail-header"
+      >
+        <div class="icona-and-descrizione">
+          @if (contatto.riservato) {
+          <em
+            class="material-icons-outlined icon"
+            [pTooltip]="'Riservato'"
+            tooltipPosition="top"
+            >visibility_off</em
+          >
+          }
+          <span class="contatto-detail-list-title">Permessi</span>
+        </div>
+        <em
+          class="material-icons icon"
+          [ngClass]="permessiButton.checked ? 'keyboard_arrow_right' : 'keyboard_arrow_down'"
+        ></em>
+      </label>
+      @if (!permessiButton.checked) {
+      <ul class="list-container">
+        @for (permesso of contatto['permessiContatto']; track permesso; let i = $index) {
+        <li class="contatto-detail-item">
+          <div class="left-content">
+            <div class="item-wrapper">
+              <em
+                class="material-icons-outlined contact-category-icon icon"
+                style="margin-right: 0.019rem"
+              >
+                {{ permesso.soggetto.table === "persone" ? "face" : "account_balance" }}
+              </em>
+              <div class="general-field long-field">
+                {{ permesso.soggetto.descrizione }}
+              </div>
+            </div>
+          </div>
+          <div class="right-content">
+            <div class="box-sized box-propagazione">
+              @if (permesso.soggetto.table === 'strutture') {
+              <div>
+                @if (permesso.soggetto.table === 'strutture') {
+                <span class="numero-utenti">
+                  ({{
+                    getNumeroUtentiPermesso(
+                      permesso.soggetto["additionalData"],
+                      permesso.categorie[0].permessi[0].propaga_soggetto ? "utentiRamificazione" : "utentiStruttura"
+                    )
+                  }}
+                  utenti)</span
+                >
+                }
+                <label>Propaga</label>
+                <p-checkbox
+                  [(ngModel)]="permesso.categorie[0].permessi[0].propaga_soggetto"
+                  [ngModelOptions]="{ standalone: true }"
+                  [binary]="true"
+                  [disabled]="true"
+                ></p-checkbox>
+              </div>
+              }
+            </div>
+          </div>
+        </li>
+        } @if (!contatto['permessiContatto'] || contatto['permessiContatto'].length === 0) {
+        <li>
+          <div class="left-content">
+            <div class="item-wrapper empty-message">Il contatto è riservato ma non ci sono permessi.</div>
+          </div>
+        </li>
+        }
+      </ul>
+      }
+    </div>
+    }
+    <!-- </div> -->
+    <!-- lista contatti simili -->
+    @if ( contatto.categoria === categoriaContattoEnum.ESTERNO && contatto.daVerificare && foundSimilar && foundSimilar.length > 0
+    ) {
+    <div class="contatto-detail-list">
+      <input
+        title="checkbox"
+        type="checkbox"
+        id="simili-button"
+        #similiButton
+        (change)="(!similiButton['checked'])"
+      />
+      <label
+        for="simili-button"
+        class="contatto-detail-header"
+      >
+        <div class="icona-and-descrizione">
+          <em class="material-icons-outlined icon">event_available</em>
+          <span class="contatto-detail-list-title">Contatti simili</span>
+        </div>
+        <em
+          class="material-icons icon"
+          [ngClass]="similiButton.checked ? 'keyboard_arrow_right' : 'keyboard_arrow_down'"
+        ></em>
+      </label>
+      <ul class="list-container">
+        @for (similar of foundSimilarSortBy('minDistance'); track similar) {
+        <li class="contatto-detail-item">
+          <div class="left-content">{{ similar.descrizione | titlecase }}</div>
+          <div class="right-content">
+            <div class="box-sized">
+              <div class="pec-space merge">
+                <button
+                  type="button"
+                  (click)="handleMerge(similar)"
+                  pTooltip="Unisci"
+                >
+                  Unisci
+                </button>
+              </div>
+              <div class="principale-space">
+                <span class="pec-symbol"
+                  ><span>{{ 1 - similar.minDistance | percent }}</span></span
+                >
+              </div>
+            </div>
+          </div>
+        </li>
+        } @if (contatto && foundSimilarSortBy('minDistance').length === 0) {
+        <li class="contatto-detail-item">
+          <div class="left-content">
+            <div class="item-wrapper empty-message">Nessun contatto simile.</div>
+          </div>
+        </li>
+        }
+      </ul>
+    </div>
+    }
+  </div>
+</article>
+} @if (displayMegeContattiPopup) {
+<p-dialog
+  #mergeDialog
+  header="Unisci contatti"
+  [modal]="true"
+  class="merge-contact-container"
+  [style]="{ width: '100%', height: '100%' }"
+  [(visible)]="displayMegeContattiPopup"
+  [closeOnEscape]="false"
+  ><!-- (onShow)="showDialogMaximized(mergeDialog)"
+                                        [blockScroll]="true"
+                                        position="top"  -->
+  <lib-contacts-merging></lib-contacts-merging>
+</p-dialog>
+}
+
+<!--   -->

@@ -1,0 +1,275 @@
+:host ::ng-deep {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  p-progressbar {
+    &.p-progressbar {
+      height: 0.188rem;
+      margin-bottom: 0.125rem;
+      border-radius: 0;
+
+      /* .p-progressbar-value {
+        background: #936;
+      } */
+    }
+  }
+
+  .progressbar-disable {
+    .p-progressbar-value::after {
+      content: none !important;
+    }
+
+    .p-progressbar-value::before {
+      content: none !important;
+    }
+  }
+
+  .splitter {
+    height: 100%;
+    width: 100%;
+
+    &.p-splitter {
+      height: 100%;
+      width: 100%;
+      border: 0px;
+    }
+
+    .p-splitterpanel {
+      padding: 1rem;
+    }
+
+    &.hideContactsSelected>.p-splitter-gutter,
+    &.hideContactsSelected>.p-splitterpanel:last-child,
+    &.hideContactDetail>.p-splitter-gutter,
+    &.hideContactDetail>.p-splitterpanel:last-child {
+      display: none !important;
+    }
+  }
+}
+
+.estemporanei-container {
+  position: absolute;
+  width: 100%;
+  left: 0;
+  top: 10rem;
+  height: 0%;
+  z-index: 1000;
+  overflow: hidden;
+  overflow-y: scroll;
+  background-color: #f4f4f4;
+  transition: height 600ms ease-in-out;
+}
+
+.show-estemporanei-container {
+  height: 100%;
+}
+
+.contacts-list-filter {
+  height: 100%;
+  min-width: 40rem;
+}
+
+.slider {
+  position: relative;
+  cursor: col-resize;
+  border: solid 0.06rem grey;
+  width: 0.875rem !important;
+  border-top: none;
+  border-bottom: none;
+  height: 100%;
+  overflow: hidden;
+}
+
+.slider span {
+  position: absolute;
+  top: 50%;
+  margin-top: -0.625rem;
+  margin: -0.625rem 0 0 0.144rem;
+  height: 1.25rem;
+  width: 0.438rem;
+  display: block;
+  border: left 0.063rem solid #ccc;
+  border-right: 0.063rem solid #ccc;
+}
+
+::ng-deep .contact-wrapper {
+  height: 100%;
+  //flex: 1 1 0;
+  min-width: 30rem;
+  width: 100%;
+
+  .content-container input {
+    border-bottom: 0.063rem solid #223446;
+    border-top: 0.063rem solid transparent;
+    border-left: 0.063rem solid transparent;
+    border-right: 0.063rem solid transparent;
+    border-radius: 0;
+    transition: border 0.3s ease-out;
+
+    &:hover {
+      border: 0.063rem solid #223446;
+    }
+  }
+}
+
+/* CSS PER LA CREAZIONE DELLE ICONE MATERIAL TRAMITE CLASSI */
+::ng-deep .person_add {
+  position: relative;
+  display: inline-block;
+}
+
+::ng-deep .person_add:after {
+  content: "person_add";
+}
+
+::ng-deep .group_add {
+  position: relative;
+  display: inline-block;
+}
+
+::ng-deep .group_add:after {
+  content: "group_add";
+}
+
+::ng-deep .keyboard_arrow_up {
+  position: relative;
+  display: inline-block;
+}
+
+::ng-deep .keyboard_arrow_up:after {
+  content: "keyboard_arrow_up";
+}
+
+::ng-deep .keyboard_arrow_down {
+  position: relative;
+  display: inline-block;
+}
+
+::ng-deep .keyboard_arrow_down:after {
+  content: "keyboard_arrow_down";
+}
+
+::ng-deep .keyboard_arrow_right {
+  position: relative;
+  display: inline-block;
+}
+
+::ng-deep .keyboard_arrow_right:after {
+  content: "keyboard_arrow_right";
+}
+
+::ng-deep .done {
+  position: relative;
+  display: inline-block;
+}
+
+::ng-deep .done:after {
+  content: "done";
+}
+
+::ng-deep .close {
+  position: relative;
+  display: inline-block;
+}
+
+::ng-deep .edit {
+  position: relative;
+  display: inline-block;
+}
+
+::ng-deep .close:after {
+  content: "close";
+}
+
+::ng-deep .delete {
+  position: relative;
+  display: inline-block;
+}
+
+::ng-deep .delete:after {
+  content: "delete";
+}
+
+::ng-deep .language {
+  position: relative;
+  display: inline-block;
+}
+
+::ng-deep .language:after {
+  content: "language";
+}
+
+::ng-deep .add_box {
+  position: relative;
+  display: inline-block;
+}
+
+::ng-deep .add_box:after {
+  content: "add_box";
+}
+
+::ng-deep .playlist_add {
+  position: relative;
+  display: inline-block;
+}
+
+::ng-deep .playlist_add:after {
+  content: "playlist_add";
+}
+
+// Responsive
+@media screen and (max-width: 1600px) {
+  html {
+    font-size: 95%;
+  }
+}
+
+@media screen and (max-width: 1500px) {
+  html {
+    font-size: 90%;
+  }
+}
+
+@media screen and (max-width: 1400px) {
+  html {
+    font-size: 85%;
+  }
+}
+
+@media screen and (max-width: 1300px) {
+  html {
+    font-size: 80%;
+  }
+}
+
+@media screen and (max-width: 1200px) {
+  html {
+    font-size: 75%;
+  }
+}
+
+@media screen and (max-width: 1100px) {
+  html {
+    font-size: 70%;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  html {
+    font-size: 60%;
+  }
+}
+
+@media screen and (max-width: 500px) {
+  html {
+    font-size: 50%;
+  }
+}
+
+@media screen and (max-width: 450px) {
+  html {
+    font-size: 45%;
+  }
+}

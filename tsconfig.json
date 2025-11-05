@@ -1,0 +1,84 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "baseUrl": "./",
+    "outDir": "./dist/out-tsc",
+    "sourceMap": false,
+    "declaration": false,
+    "module": "ES2022",
+    "esModuleInterop": true,
+    "moduleResolution": "bundler",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "target": "ES2022",
+    "typeRoots": [
+      "node_modules/@types"
+    ],
+    "lib": [
+      "ES2022",
+      "dom"
+    ],
+    "paths": {
+      "@bds/common-tools": [
+        "dist/bds/common-tools"
+      ],
+      "@bds/common-tools/*": [
+        "dist/bds/common-tools/*"
+      ],
+      "@bds/primeng-plugin": [
+        "dist/bds/primeng-plugin"
+      ],
+      "@bds/primeng-plugin/*": [
+        "dist/bds/primeng-plugin/*"
+      ],
+      "@bds/jwt-login": [
+        "dist/bds/jwt-login"
+      ],
+      "@bds/jwt-login/*": [
+        "dist/bds/jwt-login/*"
+      ],
+      "@bds/internauta-model": [
+        "dist/bds/internauta-model"
+      ],
+      "@bds/internauta-model/*": [
+        "dist/bds/internauta-model/*"
+      ],
+      "@bds/common-components": [
+        "dist/bds/common-components"
+      ],
+      "@bds/common-components/*": [
+        "dist/bds/common-components/*"
+      ],
+      "@bds/rubrint": [
+        "dist/bds/rubrint"
+      ],
+      "@bds/rubrint/*": [
+        "dist/bds/rubrint/*"
+      ],
+      "@bds/next-sdr": [
+        "dist/bds/next-sdr"
+      ],
+      "@bds/next-sdr/*": [
+        "dist/bds/next-sdr/*"
+      ]
+    },
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "strictNullChecks": false,
+    "strictPropertyInitialization": false,
+    "noImplicitAny": false,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "importHelpers": true,
+    "skipLibCheck": true
+  },
+  "files.associations": {
+    "tslint.json": "jsonc"
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  }
+}

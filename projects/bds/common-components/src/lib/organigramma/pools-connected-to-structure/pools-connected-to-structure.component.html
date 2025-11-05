@@ -1,0 +1,75 @@
+<p-table stripedRows
+  #dt
+  [value]="pools"
+  [paginator]="false"
+  [totalRecords]="totalRecords"
+  responsiveLayout="scroll"
+  [scrollable]="true"
+  scrollHeight="flex"
+  dataKey="id"
+  rowExpandMode="single"
+  [expandedRowKeys]="expandedRows"
+  >
+  <!-- HEADER -->
+  <ng-template #header let-columns
+    >
+    <tr>
+      <th class="column-expand"></th>
+      <th class="column-nome">Nome</th>
+      <th class="column-tipo">Tipo</th>
+    </tr>
+  </ng-template>
+  <!-- BODY -->
+  <ng-template #body
+    let-rowData
+    let-expanded="expanded"
+    >
+    <tr>
+      <td class="column-expand">
+        <a
+          href="#"
+          [pRowToggler]="rowData"
+          pTooltip="Utenti del pool"
+          >
+          <i
+            class="chevron-toggler"
+            [ngClass]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+          ></i>
+        </a>
+      </td>
+      <td class="column-nome">
+        <span class="nome">@if (rowData.figlia) {
+          <i
+            class="pi pi-sitemap icon"
+            pTooltip="Pool Figlio"
+            tooltipPosition="top"
+          ></i>
+        }{{ rowData.nome }}</span>
+      </td>
+      <!-- <td class="column-nome" *ngIf="!(rowData.figlia)">{{rowData.nome}}</td> -->
+      <td class="column-tipo">{{ rowData.tipo }}</td>
+    </tr>
+  </ng-template>
+  <!-- ROW EXPANDED -->
+  <ng-template #expandedrow let-pool>
+    <tr>
+      <td
+        colspan="3"
+        class="td-row-expanded"
+        >
+        <lib-users-table
+          [dataRiferimento]="dataRiferimento"
+          [strutturaSelezionata]="pool"
+          [dataOrganigrammaMode]="dataOrganigrammaMode()"
+          >
+        </lib-users-table>
+      </td>
+    </tr>
+  </ng-template>
+  <!-- EMPTY MESSAGE -->
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="3">Non sono presenti pool figli o connessi alla struttura.</td>
+    </tr>
+  </ng-template>
+</p-table>

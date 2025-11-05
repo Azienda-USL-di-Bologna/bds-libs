@@ -1,0 +1,27 @@
+:host {
+  height: 100%;
+  width: 100%;
+}
+
+.column-nome {
+  width: 100%;
+
+  .nome {
+    width: 100%;
+    margin: 0;
+  }
+
+  .icon {
+    padding: 0.125rem;
+    margin-right: 0.313rem;
+
+    &:hover {
+      color: #936;
+    }
+  }
+}
+
+.column-propaga {
+  width: 7.5rem;
+  max-width: 7.5rem;
+}

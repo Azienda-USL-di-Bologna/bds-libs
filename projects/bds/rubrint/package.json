@@ -1,0 +1,11 @@
+{
+  "name": "@bds/rubrint",
+  "version": "20.1.0",
+  "peerDependencies": {
+    "@angular/common": "^20.1.6",
+    "@angular/core": "^20.1.6",
+    "primeng": "^20.0.1",
+    "@bds/common-components": "^20.0.0",
+    "@bds/internauta-model": "^20.0.0"
+  }
+}

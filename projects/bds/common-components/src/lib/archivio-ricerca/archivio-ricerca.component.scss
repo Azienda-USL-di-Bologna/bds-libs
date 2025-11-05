@@ -1,0 +1,10 @@
+.p-autocomplete-panel {
+  max-width: 45%;
+  background-color: #203142 !important;
+}
+::ng-deep .p-autocomplete-panel .p-autocomplete-items .p-autocomplete-empty-message {
+  color: #f4f4f4 !important;
+}
+::ng-deep .p-ripple {
+  overflow: inherit;
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@bds/next-sdr",
+  "version": "20.0.1",
+  "description": "next-sdr utilità di FE per la gestione di next sdr",
+  "keywords": [
+    "angular",
+    "next",
+    "sdr"
+  ],
+  "license": "Copyright Next SRL",
+  "author": {
+    "name": "Francesco Longhitano"
+  },
+  "peerDependencies": {
+    "lodash": "^4.17.21",
+    "@types/lodash": "^4.17.5",
+    "@angular/cdk": "^20.1.5",
+    "@angular/common": "^20.1.6",
+    "@angular/compiler": "^20.1.6",
+    "@angular/core": "^20.1.6",
+    "@angular/platform-browser": "^20.1.6",
+    "@angular/platform-browser-dynamic": "^20.1.6",
+    "@angular/router": "^20.1.6",
+    "rxjs": "^7.8.2"
+  }
+}

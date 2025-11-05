@@ -1,0 +1,256 @@
+/******* Main Container ********/
+section {
+  flex-direction: column;
+  align-items: center;
+  overflow-y: visible;
+  height: 100%;
+  max-height: calc(100vh - 9.375rem);
+}
+
+.header-container {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.form-header {
+  font-size: 1.5em;
+  margin: 0.7em;
+  color: #993366;
+}
+
+.logo {
+  height: 3.75rem;
+}
+
+/******* Form ********/
+form {
+  margin: 0 auto;
+  height: calc(100% - 47px);
+  /* Form outline */
+  padding: 1em;
+}
+
+form li {
+  margin-bottom: 10px;
+  padding-right: 5px;
+}
+
+label {
+  font-size: medium;
+  font-weight: bold;
+  display: inline-block;
+  width: 7.75rem;
+  min-width: 7.75rem;
+  text-align: right;
+}
+
+.label-descrizione-problema {
+  text-align: left;
+}
+
+ul {
+  height: 94%;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+}
+
+.flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+
+  p-select {
+    width: 100%;
+  }
+}
+
+.azienda-and-icon {
+  display: flex;
+  justify-content: space-between;
+
+  p-select {
+    width: 100%;
+  }
+
+  .icon-button {
+    align-items: center;
+  }
+}
+
+.icon-button {
+  color: #333333;
+  background: transparent;
+  border: none;
+  display: inline-flex;
+  vertical-align: middle;
+  cursor: pointer;
+  margin-top: -0.188;
+
+  &:hover {
+    color: #946;
+  }
+}
+
+input {
+  /* Uniform text field size */
+  width: 100%;
+  box-sizing: border-box;
+
+  /* Match form field borders */
+  border: 0.063rem solid #999;
+}
+
+/* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+::ng-deep p-select>div {
+  width: 18.75rem;
+}
+
+textarea {
+  width: 100%;
+  height: 8em;
+  box-sizing: border-box;
+  border: 0.063rem solid #999;
+  resize: none;
+}
+
+/******* Chips *******/
+p-chips {
+  margin-right: 0.3em;
+}
+
+::ng-deep p-chips ul {
+  max-height: 21vh;
+  overflow: auto !important;
+}
+
+::ng-deep #allegati .ui-chips .ui-chips-input-token {
+  //display: none;
+}
+
+.custom-allegati {
+  height: 2.063rem;
+  min-width: 5.204rem;
+  margin-right: 0.5em;
+  border: 0.063rem solid #d4d4d4 !important;
+}
+
+.custom-rimuovi-allegati {
+  height: 2.063rem;
+  border: 0.063rem solid #d4d4d4 !important;
+}
+
+.p-fileupload-choose:not(.p-disabled):hover {
+  background-color: #c8c8c8 !important;
+}
+
+.optional::after {
+  content: " (opzionali)";
+  font-size: 0.8em;
+  font-weight: normal;
+  margin-left: 0.5em;
+}
+
+.box-allegati {
+  display: flex;
+  margin-top: 0.2em;
+}
+
+::ng-deep body .ui-chips>ul.ui-inputtext .ui-chips-token {
+  background-color: rgb(235, 235, 235);
+  border-radius: 0.313;
+  padding: 0.125rem 0.313rem;
+  margin: 0.063rem;
+  color: black;
+}
+
+/******* Editor  *******/
+.no-images::after {
+  content: " (Non inserire immagini all'interno del testo, utilizzare la sezione allegati)";
+  font-size: 0.8em;
+  font-weight: normal;
+  margin-left: 0.5em;
+}
+
+.height-100 {
+  height: 100%;
+}
+
+.d-flex {
+  display: flex;
+}
+
+.flex-1,
+::ng-deep p-editor {
+  flex: 1;
+}
+
+.min-height-0 {
+  min-height: 0;
+}
+
+::ng-deep .p-editor-content.ql-container.ql-snow {
+  height: 150px !important;
+  min-height: 1.25rem;
+}
+
+::ng-deep .ql-align.ql-picker.ql-icon-picker.ql-expanded .ql-picker-options .ql-picker-item {
+  padding: 0 !important;
+}
+
+.min-height-0 {
+  min-height: 0;
+}
+
+/* ::ng-deep p-editor>div {
+  height: 100%;
+  display: flex;
+  flex-flow: column;
+} */
+
+/******* Buttons *******/
+.button-styles {
+  margin: 0.5rem 0 0.313rem 0.313rem;
+  width: 6.875rem;
+}
+
+.custom-secondary-button {
+  border: 0.063rem solid #a6a6a6 !important;
+  white-space: nowrap;
+}
+
+/******* Footer *******/
+.footer-class {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: -0.438rem;
+}
+
+/******* General Rules ********/
+.error-text {
+  color: red;
+  font-size: 0.8em;
+  text-align: center;
+}
+
+.d-block {
+  display: block;
+}
+
+.d-inline-flex {
+  display: inline-flex;
+}

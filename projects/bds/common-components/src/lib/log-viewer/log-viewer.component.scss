@@ -1,0 +1,26 @@
+.list {
+  margin: 0;
+  padding: 0;
+  .row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: left;
+    word-wrap: anywhere;
+    .left-side {
+      width: 11.25rem;
+      min-width: 11.25rem;
+      text-align: center;
+      align-self: center;
+    }
+    .right-side {
+      padding: 0.25rem 0.625rem;
+    }
+    &:nth-child(even) {
+      background: #cccccc9c;
+    }
+    &:nth-child(odd) {
+      background: transparent;
+    }
+  }
+}

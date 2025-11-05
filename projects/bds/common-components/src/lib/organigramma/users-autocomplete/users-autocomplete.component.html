@@ -1,0 +1,42 @@
+<p-autoComplete
+  [(ngModel)]="_utenteIniziale"
+  [disabled]="!_enabled"
+  [suggestions]="filteredUtenti"
+  optionLabel="campoDaMostrare"
+  size="large"
+  appendTo="body"
+  [placeholder]="placeholder"
+  [minLength]="1"
+  [dropdown]="true"
+  emptyMessage="Nessun utente trovato"
+  (completeMethod)="handleEvent('completeMethod', $event)"
+  (onSelect)="handleEvent('onSelect', $event)"
+  (onClear)="handleEvent('onClear', $event)"
+  pTooltip="Utente"
+  >
+  <ng-template
+    let-us
+    pTemplate="item"
+    >
+    @if (_soloAccesi && us.attivo) {
+      <div>
+        {{ us.idUtente.idPersona.descrizione }} ({{ us.idStruttura.nome }}) - {{ us.idAfferenzaStruttura.descrizione }}
+      </div>
+    }
+    @if (!_soloAccesi) {
+      <div>
+        {{ us.idUtente.idPersona.descrizione }} ({{ us.idStruttura.nome }}) - {{ us.idAfferenzaStruttura.descrizione }}
+        @if (!us.attivo) {
+          <span>- DISATTIVO</span>
+        }
+      </div>
+    }
+  </ng-template>
+  <ng-template
+    let-us
+    pTemplate="selectedItem"
+    >
+    <!-- <div *ngIf="!showOnlyUser"> {{ us.idUtente.idPersona.descrizione }} ({{ us.idStruttura.nome}}) - {{us.idAfferenzaStruttura.descrizione}}</div>
+    <div *ngIf="showOnlyUser"> {{ us.id }} </div> -->
+  </ng-template>
+</p-autoComplete>

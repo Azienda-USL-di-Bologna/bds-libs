@@ -1,0 +1,109 @@
+:host {
+  width: 100%;
+}
+
+::ng-deep .main-container-structure-detail {
+  padding: 0 0 0 0.188rem;
+  height: 100%;
+
+  .p-fieldset {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding-top: 0;
+    padding-bottom: 0;
+
+    .p-fieldset-content {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+
+      .p-fieldset-content-container {
+        height: 100%;
+      }
+    }
+  }
+
+  label {
+    //color: #777;
+    font-size: 1.2em;
+  }
+
+  .label2 {
+    font-weight: bold;
+    //color: #777;
+    font-size: 1.2em;
+    align-self: flex-start;
+  }
+
+  .descrizione-legend {
+    font-size: 1.3em;
+    font-weight: bold;
+    display: flex;
+  }
+
+  .label-and-checkbox {
+    width: 100%;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+
+    .spettrale-checkbox {
+      display: flex;
+      align-items: center;
+
+      .checkbox-spettrale-label {
+        display: inline;
+        font-size: 1rem;
+        padding: 0 1.2rem;
+        margin: 0;
+      }
+    }
+
+    .hidden-check {
+      display: none;
+    }
+  }
+
+  p-splitter {
+    height: 100%;
+    flex-grow: 1;
+    width: 100%;
+
+    &.p-splitter {
+      height: 100%;
+      border: none;
+
+      .p-splitterpanel {
+        overflow: hidden;
+      }
+
+      .p-splitter-gutter {
+        background: #9933664d;
+
+        .p-splitter-gutter-handle {
+          background: #936;
+        }
+      }
+
+      .p-splitter-gutter-resizing {
+        background: #99336691;
+      }
+    }
+  }
+
+  .pannello-splitter {
+    flex-direction: column;
+    width: 100%;
+    padding-bottom: 1.2rem;
+  }
+}
+
+::ng-deep .p-fieldset-content-container {
+  height: 100%;
+}
+
+.attiva-dal {
+  margin-left: 0.3rem;
+}

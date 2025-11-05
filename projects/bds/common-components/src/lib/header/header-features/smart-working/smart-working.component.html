@@ -1,0 +1,713 @@
+<div class="container-smart">
+  <!-- <button type="button" (click)="test()" class="icon-button">
+  <i class="pi pi-info-circle" style="font-size: 2em"></i>
+</button> -->
+<div [hidden]="submitted">
+  <form (ngSubmit)="onSubmit()" #smartWorkingForm="ngForm">
+    <div>
+
+      <!-- Dati del richiedente ===================================================================== -->
+      <p-fieldset legend="Dati del richiedente" class="box-smart-working">
+        <div class="p-grid">
+          <!-- Richiedente -->
+          <div class="form-group p-col-6 d-inline">
+            <label for="richiedente" class="label">Richiedente *</label>
+            <input pInputText type="text" class="form-control" id="richiedente"
+              required
+              disabled
+              [(ngModel)]="model.richiedente" name="richiedente"
+              #richiedente="ngModel">
+              <div [hidden]="richiedente.valid || richiedente.pristine"
+                class="alert alert-danger">
+                Il richiedente è un campo necessario
+              </div>
+            </div>
+
+            <!-- Mail -->
+            <div class="form-group p-col-6 d-inline">
+              <label for="mail" class="label">Mail *</label>
+              <input pInputText type="text" class="form-control" id="mail"
+                required
+                [(ngModel)]="model.mailRichiedente" name="mail"
+                (input)="inputValidator($event, 'mail')"
+                placeholder="Inserire la propria mail"
+                #mail="ngModel">
+                @if ((mail.dirty || mail.touched) && mail.errors?.required) {
+                  <div
+                    class="alert alert-danger">
+                    La mail è un campo necessario
+                  </div>
+                }
+                @if (!isEmailCorrect) {
+                  <div
+                    class="alert alert-danger">
+                    La mail sembra sbagliata
+                  </div>
+                }
+              </div>
+
+              <!-- Profilo professionale -->
+              <!-- <div class="form-group p-col-6 d-inline">
+              <label for="profiloProfessionale" class="label">Profilo Prof.</label>
+              <input pInputText type="text" class="form-control" id="profiloProfessionale"
+                required
+                placeholder="Inserire il proprio profilo professionale"
+                [(ngModel)]="model.profiloProfessionale" name="profiloProfessionale"
+                #profiloProfessionale="ngModel">
+                <div [hidden]="profiloProfessionale.valid || profiloProfessionale.pristine"
+                  class="alert alert-danger">
+                  Il profiloProfessionale è un campo necessario
+                </div>
+              </div> -->
+
+              <!-- Mansione -->
+              <!-- <div class="form-group p-col-6 d-inline">
+              <label for="mansione" class="label">Mansione</label>
+              <input pInputText type="text" class="form-control" id="mansione"
+                required
+                placeholder="Inserire la propria mansione"
+                [(ngModel)]="model.mansione" name="mansione"
+                #mansione="ngModel">
+                <div [hidden]="mansione.valid || mansione.pristine"
+                  class="alert alert-danger">
+                  La mansione è un campo necessario
+                </div>
+              </div> -->
+
+              <!-- responsabile -->
+              <div class="form-group p-col-6 d-inline">
+                <label for="responsabile" class="label">Responsabile</label>
+                <!-- <input pInputText type="text" class="form-control" id="responsabile"
+                required
+                disabled
+                [(ngModel)]="model.responsabile" name="responsabile"
+                #responsabile="ngModel"> -->
+                <!-- <p-select
+                [options]="responsabili"
+                [(ngModel)]="responsabileScelto"
+                [placeholder]="responsabili.length === 0 ? 'Responsabile non trovato' : 'Seleziona il tuo responsabile'"
+                [disabled]="responsabili.length === 0"
+                [showClear]="false"
+                #responsabile="ngModel"
+                [filter]="false"
+                [required]="false"
+                name="responsabile"
+                id="responsabili">
+              </p-select>  -->
+              <p-autoComplete
+                [(ngModel)]="responsabileScelto"
+                [suggestions]="filteredResponsabili"
+                (completeMethod)="filterResponsabili($event)"
+                [placeholder]="responsabili.length === 0 ? 'Responsabile non trovato' : 'Seleziona il tuo responsabile'"
+                [disabled]="responsabili.length === 0"
+                (onDropdownClick)="aziendaSelectedChange()"
+                [ngModelOptions]="{standalone: true}"
+                optionLabel= "label"
+                [forceSelection]="true"
+                #responsabile="ngModel"
+                name="responsabile"
+                id="responsabili"
+                [required]="false"
+                [dropdown]="true"
+                >
+              </p-autoComplete>
+              <!-- <div [hidden]="responsabile.valid || responsabile.pristine"
+              class="alert alert-danger">
+              Il responsabile è un campo necessario
+            </div> -->
+          </div>
+
+          <!-- Mail Responsabile -->
+          <div class="form-group p-col-6 d-inline">
+            <label for="mailResponsabile" class="label">Mail Resp. *</label>
+            <input pInputText type="text" class="form-control" id="mailResponsabile"
+              required
+              placeholder="Inserire la mail del proprio responsabile"
+              (input)="inputValidator($event, 'responsabile')"
+              [(ngModel)]="model.mailResponsabile" name="mailResponsabile"
+              #mailResponsabile="ngModel">
+              @if ((mailResponsabile.dirty || mailResponsabile.touched) && mailResponsabile.errors?.required) {
+                <div
+                  class="alert alert-danger">
+                  La mail del responsabile è un campo necessario
+                </div>
+              }
+              @if (!isEmailRespCorrect) {
+                <div
+                  class="alert alert-danger">
+                  La mail del responsabile sembra sbagliata
+                </div>
+              }
+            </div>
+
+            <!-- Azienda -->
+            <div class="form-group p-col-6 d-inline box-aziende">
+              <label for="aziendaObj" class="label">Azienda *</label>
+              <!-- <select pInputText class="form-control" id="aziendaObj"
+              required
+              data-placeholder="Seleziona l'azienda"
+              [(ngModel)]="model.aziendaObj"
+              (onChange)="aziendaSelectedChange()"
+              #aziendaObj="ngModel"
+              [ngModelOptions]="{standalone: true}">
+              <option *ngFor="let c of aziende" [value]="c.descrizione" class="options">{{c.descrizione}}</option>
+            </select> -->
+            <!-- <p-select
+            [options]="aziende"
+            [(ngModel)]="model.aziendaObj"
+            (onChange)="aziendaSelectedChange()"
+            placeholder="Seleziona l'azienda"
+            optionLabel="descrizione"
+            [showClear]="false"
+            #aziendaObj="ngModel"
+            [filter]="false"
+            id="aziendaObj"
+            [ngModelOptions]="{standalone: true}">
+          </p-select> -->
+          <p-autoComplete
+            [(ngModel)]="aziendaScelta"
+            optionLabel="descrizione"
+            [suggestions]="filteredAziende"
+            (completeMethod)="filterAziende($event)"
+            #aziendaObj="ngModel"
+            id="aziendaObj"
+            [required]="false"
+            [ngModelOptions]="{standalone: true}"
+            (onBlur)="aziendaSelectedChange()"
+            [forceSelection]="true"
+            [dropdown]= "true">
+          </p-autoComplete>
+          <div [hidden]="aziendaObj.valid || aziendaObj.pristine" class="alert alert-danger">
+            E' necessario selezionare l'Azienda
+          </div>
+        </div>
+
+        <!-- Mail centro di gestione -->
+        <div class="form-group p-col-6 d-inline">
+          <label for="mailCentroDiGestione" class="label">Uff. personale *</label>
+          <!-- <select pInputText class="form-control" id="mailCentroDiGestione"
+          required
+          placeholder="Seleziona Centro di Gestione"
+          [(ngModel)]="model.mailUfficioPersonale" name="mailCentroDiGestione"
+          #mailCentroDiGestione="ngModel">
+          <option *ngFor="let c of centriDiGestione" [value]="c" class="options">{{c.value}}</option>
+        </select> -->
+        <!-- <p-select
+        [options]="centriDiGestione"
+        [(ngModel)]="model.mailUfficioPersonale"
+        placeholder="Seleziona il centro di gestione"
+        [showClear]="false"
+        #mailCentroDiGestione="ngModel"
+        [filter]="false"
+        [required]="true"
+        name="mailCentroDiGestione"
+        id="mailCentroDiGestione">
+      </p-select> -->
+      <p-autoComplete
+        [(ngModel)]="centroScelto"
+        [suggestions]="filteredCentriDiGestione"
+        (completeMethod)="filterCentriDiGestione($event)"
+        #mailCentroDiGestione="ngModel"
+        id="mailCentroDiGestione"
+        [required]="true"
+        [ngModelOptions]="{standalone: true}"
+        [dropdown]= "true"
+        field = "label"
+        (onDropdownClick)="aziendaSelectedChange()"
+        [forceSelection]="true"
+        >
+      </p-autoComplete>
+      <div [hidden]="mailCentroDiGestione.valid || mailCentroDiGestione.pristine" class="alert alert-danger">
+        E' necessario selezionare il centro di gestione
+      </div>
+      @if (model.aziendaObj.codice === '105') {
+        <button type="button"
+          (mouseenter)="overlayCentroDiGestione.toggle($event)"
+          (mouseleave)="overlayCentroDiGestione.toggle($event)"
+          class="icon-button">
+          <em class="pi pi-info-circle" style="font-size: 2em"></em>
+        </button>
+      }
+      <p-popover #overlayCentroDiGestione appendTo="body" [baseZIndex]="10000000000000">
+        <ul style="width: 34.375rem">
+          <li>
+            <i>assenzepresenze.personale&#64;ausl.bologna.it</i> (per i
+            dipendenti dei Servizi centrali, DASS, Dipartimenti
+            Amministrativo, Tecnico, Farmaceutico e
+            Dipartimento Sanità Pubblica - Area territoriale di
+            Bologna)
+          </li>
+          <li>
+            <i>assenzepresenze.presidio&#64;ausl.bologna.it</i> (per i
+          dipendenti ospedalieri)</li>
+          <li>
+            <i>assenzepresenze.territorio&#64;ausl.bologna.it</i> (per i
+            dipendenti del territorio)
+          </li>
+        </ul>
+      </p-popover>
+    </div>
+  </div>
+</p-fieldset>
+
+<!-- Motivazione  ===================================================================== -->
+<p-fieldset legend="Motivazione" class="box-smart-working">
+  <div class="p-grid">
+    <!-- Periodo richiesto -->
+    <div class="form-group p-col-4 d-inline no-flex">
+      <label class="label left-label">Periodo richiesto *</label>
+
+      <!-- Dal -->
+      <div class="form-group p-col-12 d-inline">
+        <label for="periodoDal" class="label small-label">Dal</label>
+        <!-- <input pInputText type="text" > -->
+        <p-datepicker class="form-control" id="periodoDal"
+          [required]="true"
+          [showIcon]="true"
+          dateFormat="dd/mm/yyyy"
+          [(ngModel)]="model.periodoDal"
+          name="periodoDal"
+          #periodoDal="ngModel"
+          dataType="string"
+        dateFormat="dd/mm/yy"></p-datepicker>
+        <div [hidden]="periodoDal.valid || periodoDal.pristine"
+          class="alert alert-danger">
+          La data dal è necessaria
+        </div>
+      </div>
+
+      <!-- Al -->
+      <div class="form-group p-col-12 d-inline">
+        <label for="periodoAl" class="label small-label">Al</label>
+        <!-- <input pInputText type="text" > -->
+        <p-datepicker class="form-control" id="periodoAl"
+          [required]="true"
+          dataType="string"
+          [showIcon]="true"
+          dateFormat="dd/mm/yyyy"
+          [(ngModel)]="model.periodoAl"
+          name="periodoAl"
+          #periodoAl="ngModel"
+        dateFormat="dd/mm/yy"></p-datepicker>
+        <div [hidden]="periodoAl.valid || periodoAl.pristine"
+          class="alert alert-danger">
+          La data al è necessaria
+        </div>
+      </div>
+    </div>
+
+    <!-- Motivazione -->
+    <div class="form-group p-col-8 d-inline no-flex">
+      <label for="motivazione" class="label left-label">Per le seguenti motivazioni - non inserire dati sensibili *</label>
+      <textarea pInputTextarea type="text" class="form-control" id="motivazione"
+        required rows="5" cols="30"
+        [(ngModel)]="model.motivazione" name="motivazione"
+      #motivazione="ngModel"></textarea>
+      <div [hidden]="motivazione.valid || motivazione.pristine"
+        class="alert alert-danger">
+        La motivazione è necessaria
+      </div>
+    </div>
+  </div>
+</p-fieldset>
+
+<!-- Dati della postazione di lavoro ============================================ -->
+<p-fieldset legend="Dati della postazione di lavoro" class="box-smart-working">
+  <div class="p-grid">
+    <div class="form-group p-col-12 d-inline">
+      <p-checkbox name="hoPostazioneEsclusiva"
+        [binary]="true" label="Ho una postazione di lavoro a mio uso esclusivo"
+      [(ngModel)]="model.hoPostazioneEsclusiva" inputId="hoPostazioneEsclusiva"></p-checkbox>
+    </div>
+
+    <!-- Ip -->
+    @if (autoLetturaIp) {
+      <div class="form-group p-col-12 d-inline no-flex">
+        <label class="label label-no-limit">Stai compilando il form dalla tua postazione di lavoro?</label>
+      </div>
+    }
+    <!-- <div class="form-group p-col-12 d-inline"> -->
+    @if (autoLetturaIp) {
+      <div class="form-group p-col-1 d-inline">
+        <p-radioButton name="postazioneIp" [value]="true" label="Si" [(ngModel)]="model.postazioneIp" inputId="opt1"></p-radioButton>
+      </div>
+    }
+    @if (model.postazioneIp === true && autoLetturaIp) {
+      <div class="form-group p-col-3 d-inline">Il tuo ip è {{getIp()}}</div>
+    }
+    @if (autoLetturaIp) {
+      <div class="form-group p-col-1 d-inline">
+        <p-radioButton name="postazioneIp" [value]="false" label="No" [(ngModel)]="model.postazioneIp" inputId="opt2"></p-radioButton>
+      </div>
+    }
+    <div class="p-col-4 d-inline d-flex">
+      @if (!autoLetturaIp) {
+        <label for="ip" class="label">Ip *</label>
+      }
+      <input pInputText type="text" class="form-control" id="ip"
+        [required]="model.postazioneIp === false"
+        [disabled]="model.postazioneIp !== false"
+        [(ngModel)]="model.ip" name="ip"
+        #ip="ngModel"
+        placeholder="Inserire qui il proprio ip *">
+        <button type="button"
+          (mouseenter)="overlayIp.toggle($event)"
+          (mouseleave)="overlayIp.toggle($event)"
+          class="icon-button">
+          <em class="pi pi-info-circle" style="font-size: 2em"></em>
+        </button>
+        <p-popover #overlayIp appendTo="body" [baseZIndex]="10000000000000">
+          <div>Per leggere l'IP del tuo computer:</div>
+          <ul>
+            <li>
+              <div>Sulla tastiera premi, insieme e in quest'ordine, i pulsanti: </div>
+              <div><b>Windows</b><em class="fab fa-windows margin-left"></em> + <b>R</b> </div>
+            </li>
+            <li><div>digita nella ricerca "<i>cmd</i>" e premi invio</div></li>
+            <li><div>digita "<i>ipconfig</i>" e premi invio</div></li>
+          </ul>
+          <div>Il tuo Ip sarà simile al seguente esempio:</div>
+          <div>Indirizzo IPv4. . . . . . . . . . . . : <b>172.168.1.101</b></div>
+        </p-popover>
+        <div [hidden]="ip.valid || ip.pristine || model.postazioneIp === true"
+          class="alert alert-danger">
+          L'ip del tuo computer è un campo necessario
+        </div>
+      </div>
+    <!-- </div> -->
+
+    <!-- Azienda --> <!--
+    <div class="form-group p-col-5 d-inline box-aziende">
+      <label for="aziendaObj" class="label">Azienda</label>
+      <p-select
+        [options]="aziende"
+        [(ngModel)]="model.aziendaObj"
+        (onChange)="aziendaSelectedChange()"
+        placeholder="Seleziona l'azienda"
+        optionLabel="descrizione"
+        [showClear]="false"
+        #aziendaObj="ngModel"
+        [filter]="false"
+        id="aziendaObj"
+        [ngModelOptions]="{standalone: true}">
+      </p-select>
+      <div [hidden]="aziendaObj.valid || aziendaObj.pristine" class="alert alert-danger">
+        E' necessario selezionare l'Azienda
+      </div>
+    </div> -->
+    <!-- <div class="form-group p-col-8 d-inline"></div> -->
+
+    <!-- Sede di lavoro -->
+    <div class="form-group p-col-12 d-inline">
+      <label for="sede" class="label">Dove si trova? *</label>
+      <input pInputText type="text" class="form-control" id="sede"
+        required
+        placeholder="Comune, via, civico, piano, stanza"
+        [(ngModel)]="model.sede" name="sede"
+        #sede="ngModel">
+        <div [hidden]="sede.valid || sede.pristine"
+          class="alert alert-danger">
+          La sede di lavoro è un campo necessario
+        </div>
+      </div>
+    </div>
+  </p-fieldset>
+
+  <!-- Dati della postazione di lavoro ============================================ -->
+  <p-fieldset legend="Dati della postazione smart working" class="box-smart-working">
+    <div class="p-grid">
+      <!-- Pc personale o aziendale -->
+      <!-- <div class="form-group p-col-1 d-inline">
+      <p-checkbox name="pcPersonale"
+        [binary]="true" label="Pc Personale"
+      [(ngModel)]="model.pcPersonale" inputId="pcPersonale"></p-checkbox>
+    </div>
+    <div class="form-group p-col-1 d-inline">
+      <p-checkbox name="pcAziendale"
+        [binary]="true" label="Pc Aziendale"
+      [(ngModel)]="model.pcAziendale" inputId="pcAziendale"></p-checkbox>
+    </div> -->
+
+    <div class="form-group p-col-1 d-inline">
+      <p-radioButton name="pc" value="personale" label="Pc Personale" [(ngModel)]="model.pc" inputId="opt1"></p-radioButton>
+    </div>
+    <div class="form-group p-col-1 d-inline">
+      <p-radioButton name="pc" value="aziendale" label="Pc Aziendale" [(ngModel)]="model.pc" inputId="opt2"></p-radioButton>
+    </div>
+
+    <!-- Numero pc aziendale -->
+    <div class="form-group p-col-5 d-inline">
+      <!-- <label for="idPcAziendale" class="label">Inventario</label> -->
+      <input pInputText type="text" class="form-control" id="idPcAziendale"
+        [required]="model.pc === 'aziendale'"
+        [disabled]="model.pc === 'personale'"
+        [(ngModel)]="model.inventario" name="idPcAziendale"
+        #idPcAziendale="ngModel"
+        placeholder="Inventario">
+        <div [hidden]="idPcAziendale.valid || idPcAziendale.pristine || model.pc === 'personale'"
+          class="alert alert-danger">
+          L'inventario è un campo necessario
+        </div>
+      </div>
+      <div class="form-group p-col-3 d-inline"></div>
+
+      <!-- Sistema operativo -->
+      <!-- <div class="form-group p-col-4 d-inline">
+      <label for="sistemaOperativo" class="label">Sistema Operativo</label>
+      <p-select
+        [options]="sistemiOperativi"
+        [(ngModel)]="model.sistemaOperativo"
+        placeholder="Seleziona il sistema operativo"
+        [showClear]="false"
+        required
+        #sistemaOperativo="ngModel"
+        [filter]="false"
+        id="sistemaOperativo"
+        name="sistemaOperativo">
+      </p-select>
+      <div [hidden]="sistemaOperativo.valid || sistemaOperativo.pristine" class="alert alert-danger">
+        E' necessario selezionare il Sistema Operativo
+      </div>
+      <button type="button"
+        (mouseenter)="overlaySistemiOperativiNonPermessi.toggle($event)"
+        (mouseleave)="overlaySistemiOperativiNonPermessi.toggle($event)"
+        class="icon-button">
+        <i class="pi pi-info-circle" style="font-size: 2em"></i>
+      </button>
+      <p-popover #overlaySistemiOperativiNonPermessi appendTo="body" baseZIndex="10000000000000">
+        <div>Non sono supportati sistemi Windows XP o</div>
+        <div>precedenti, sistemi Linux o IOS (Mac)</div>
+      </p-popover>
+    </div>
+    <div class="form-group p-col-8 d-inline"></div> -->
+
+    <!-- Connettività domestica -->
+    <div class="form-group p-col-12 d-inline">
+      <p-checkbox name="connettivitaDomestica"
+        [binary]="true" label="Dispongo di connettività domestica"
+      [(ngModel)]="model.connettivitaDomestica" inputId="connettivitaDomestica"></p-checkbox>
+    </div>
+
+    <!-- Numero telefonico di contatto -->
+    <div class="form-group p-col-6 d-inline">
+      <label for="numeroTel" class="label long-label">Numero telefonico di contatto *</label>
+      <input pInputText type="text" class="form-control" id="idPc"
+        required
+        (keypress)="isNumberKey($event)"
+        placeholder="Inserire il numero di telefono"
+        [(ngModel)]="model.numeroTel" name="numeroTel"
+        #numeroTel="ngModel">
+        <div [hidden]="numeroTel.valid || numeroTel.pristine"
+          class="alert alert-danger">
+          Il numero di telefono è un campo necessario
+        </div>
+      </div>
+      <div class="form-group p-col-6 d-inline"></div>
+
+      <!-- Cellulare aziendale -->
+      <div class="form-group p-col-6 d-inline">
+        <p-checkbox name="hoCellulareAziendale"
+          [binary]="true" label="Dispongo di cellulare aziendale"
+        [(ngModel)]="model.hoCellulareAziendale" inputId="hoCellulareAziendale"></p-checkbox>
+      <!-- </div>
+      <div class="form-group p-col-3 d-inline"> -->
+        <input pInputText type="text" class="form-control" id="cellulareAziendale"
+          [required]="model.hoCellulareAziendale"
+          (keypress)="isNumberKey($event)"
+          [disabled]="!model.hoCellulareAziendale"
+          placeholder="Inserire il numero di telefono"
+          [(ngModel)]="model.numeroCellAziendale" name="cellulareAziendale"
+          #cellulareAziendale="ngModel">
+          <div [hidden]="cellulareAziendale.valid || cellulareAziendale.pristine || !model.hoCellulareAziendale"
+            class="alert alert-danger">
+            Il numero di cellulare è un campo necessario
+          </div>
+        </div>
+        <div class="form-group p-col-6 d-inline"></div>
+
+        <!-- Contattabilità -->
+        <div class="form-group p-col-8 d-inline no-flex">
+          <label for="contattabilita" class="label left-label">Sarò contattabile nei giorni e negli orari: *</label>
+          <textarea pInputTextarea type="text" class="form-control" id="contattabilita"
+            required rows="5" cols="30"
+            [(ngModel)]="model.contattabilita" name="contattabilita"
+          #contattabilita="ngModel"></textarea>
+          <div [hidden]="contattabilita.valid || contattabilita.pristine"
+            class="alert alert-danger">
+            L'informazione sulla sua contattabilià è necessaria
+          </div>
+        </div>
+
+        <!-- Vpn -->
+        <div class="form-group p-col-12 d-inline">
+          <p-checkbox name="vpn"
+            [binary]="true" label="Dispongo di una VPN attiva e funzionante"
+          [(ngModel)]="model.vpn" inputId="vpn"></p-checkbox>
+        </div>
+
+        <!-- Firma digitale -->
+        <div class="form-group p-col-12 d-inline">
+          <p-checkbox name="firma"
+            [binary]="true" label="Uso la firma digitale"
+          [(ngModel)]="model.firma" inputId="firma"></p-checkbox>
+        </div>
+
+        @if (model.firma) {
+          <div class="form-group p-col-3 d-inline">
+            <p-radioButton name="haLettoreSmartCard" [value]="true"
+              label="Ho un lettore smart card"
+              [disabled]="!model.firma"
+            [(ngModel)]="model.haLettoreSmartCard" inputId="opt1"></p-radioButton>
+          </div>
+        }
+        @if (model.firma) {
+          <div class="form-group p-col-3 d-inline">
+            <p-radioButton name="haLettoreSmartCard" [value]="false"
+              label="Ho bisogno di un lettore smart card"
+              [disabled]="!model.firma"
+              [(ngModel)]="model.haLettoreSmartCard" inputId="opt2">
+            </p-radioButton>
+            <button type="button"
+              (mouseenter)="overlayLettoreSmartCard.toggle($event)"
+              (mouseleave)="overlayLettoreSmartCard.toggle($event)"
+              class="icon-button">
+              <em class="pi pi-info-circle" style="font-size: 2em"></em>
+            </button>
+            <p-popover #overlayLettoreSmartCard appendTo="body" [baseZIndex]="10000000000000">
+              @if (model.aziendaObj.codice === '105') {
+                <span>Per AUSLBO è possibile il ritiro presso l'Ospedale Maggiore</span>
+              }
+            </p-popover>
+          </div>
+        }
+      </div>
+    </p-fieldset>
+
+    <!-- Dati sulla attività di smart working ============================================ -->
+    <p-fieldset legend="Dati sulla attività di smart working" class="box-smart-working">
+      <div class="p-grid">
+        <!-- Attività smart working proposta -->
+        <div class="form-group p-col-12 d-inline no-flex">
+          <label for="attivitaSW" class="label left-label">Durante il periodo di smartworking propongo di svolgere le seguenti attività: *</label>
+          <textarea pInputTextarea type="text" class="form-control" id="attivitaSW"
+            required rows="5" cols="30"
+            [(ngModel)]="model.attivitaSmartWorking" name="attivitaSW"
+          #attivitaSW="ngModel"></textarea>
+          <div [hidden]="attivitaSW.valid || attivitaSW.pristine"
+            class="alert alert-danger">
+            La descrizione della proposta di attività in smart working è necessaria
+          </div>
+        </div>
+
+        <!-- App usate checkbox -->
+        <div class="form-group p-col-12 d-inline no-flex">
+          <label class="label left-label">Applicativi usati disponibili da Internet</label>
+        </div>
+        <div class="form-group p-col-2 d-inline">
+          <p-checkbox name="gru"
+            [binary]="true" label="Gru"
+          [(ngModel)]="model.gru" inputId="gru"></p-checkbox>
+        </div>
+        <div class="form-group p-col-2 d-inline">
+          <p-checkbox name="gaac"
+            [binary]="true" label="GAAC"
+          [(ngModel)]="model.gaac" inputId="gaac"></p-checkbox>
+        </div>
+        <div class="form-group p-col-2 d-inline">
+          <p-checkbox name="babel"
+            [binary]="true" label="BABEL"
+          [(ngModel)]="model.babel" inputId="babel"></p-checkbox>
+        </div>
+        <div class="form-group p-col-2 d-inline">
+          <p-checkbox name="sirer"
+            [binary]="true" label="SIRER"
+          [(ngModel)]="model.sirer" inputId="sirer"></p-checkbox>
+        </div>
+        <!-- <div class="form-group p-col-2 d-inline">
+        <p-checkbox name="nextcloud"
+          [binary]="true" label="Nextcloud"
+        [(ngModel)]="model.nextcloud" inputId="nextcloud"></p-checkbox>
+      </div> -->
+
+      <!-- App usate descrizione-->
+      <div class="form-group p-col-12 d-inline no-flex">
+        <label for="appUsate" class="label left-label">Applicativi e software utilizzati in rete aziendale *</label>
+        <textarea pInputTextarea type="text" class="form-control" id="appUsate"
+          required rows="5" cols="30"
+          [(ngModel)]="model.appUsate" name="appUsate"
+        #appUsate="ngModel"></textarea>
+        <div [hidden]="appUsate.valid || appUsate.pristine"
+          class="alert alert-danger">
+          L'elenco delle applicazioni usate in rete aziendale è necessario
+        </div>
+      </div>
+
+      <!-- My Sanità -->
+      <div class="form-group p-col-2 d-inline">
+        <p-checkbox name="mySanita"
+          [binary]="true"
+          label="Uso MySanità"
+        [(ngModel)]="model.mySanita" inputId="mySanita"></p-checkbox>
+      </div>
+
+      <div class="form-group p-col-10 d-inline">
+      </div>
+
+      <!-- Cartelle condivise -->
+      <div class="form-group p-col-2 d-inline">
+        <p-checkbox name="cartelleCondivise"
+          [binary]="true" label="Ho bisogno di accedere alle cartelle condivise"
+        [(ngModel)]="model.cartelleCondivise" inputId="cartelleCondivise"></p-checkbox>
+      </div>
+    </div>
+  </p-fieldset>
+
+  <!-- Dichiarazione finali ============================================ -->
+  <p-fieldset [legend]="model.dichiarazioniFinali ? model.dichiarazioniFinali[0] : 'Dichiarazioni finali'" class="box-smart-working">
+    <div class="p-grid">
+      @for (d of model.dichiarazioniFinali; track d; let i = $index) {
+        <div class="form-group p-col-12 d-inline dichiarazione-finale">
+          @if (i !== 0) {
+            <li>{{d}}</li>
+          }
+        </div>
+      }
+      <!-- <div class="form-group p-col-12 d-inline">
+      <p-checkbox name="ictInvolved"
+        [binary]="true"
+        label="di essere disponibile a verificare con il servizio ICT la compatibilità tecnica del pc personale con gli applicativi aziendali"
+      [(ngModel)]="model.ictInvolved" inputId="ictInvolved"></p-checkbox>
+    </div>
+    <div class="form-group p-col-12 d-inline">
+      <p-checkbox name="nonTuttoAndra"
+        [binary]="true" label="di essere consapevole che non tutti gli applicativi potranno essere resi compatibili con tale PC"
+      [(ngModel)]="model.nonTuttoAndra" inputId="nonTuttoAndra"></p-checkbox>
+    </div>
+    <div class="form-group p-col-12 d-inline">
+      <p-checkbox name="policy"
+        [binary]="true" label="di essere disponibile a configurare il PC personale secondo le policy aziendali"
+      [(ngModel)]="model.policy" inputId="policy"></p-checkbox>
+    </div>
+    <div class="form-group p-col-12 d-inline">
+      <p-checkbox name="visionatoInformativa"
+        [binary]="true"
+        label="di aver preso visione dell'informativa sulla gestione della salute e sicurezza per i lavoratori in smartworking e di impegnarmi a seguire le indicazioni in essa contenute, nonché di rispettare le disposizioni aziendali in materia di privacy"
+      [(ngModel)]="model.visionatoInformativa" inputId="visionatoInformativa"></p-checkbox>
+    </div>
+    <div class="form-group p-col-12 d-inline">
+      <p-checkbox name="sistemaOperativoOk"
+        [binary]="true"
+        label="di avere un sistema operativo pari o superiore a Windows 7 aggiornato con gli ultimi windows update, oppure un sistema operativo Linux o MAC (IOS) con il client RDP correttamente configurato"
+      [(ngModel)]="model.sistemaOperativoOk" inputId="sistemaOperativoOk"></p-checkbox>
+    </div> -->
+  </div>
+</p-fieldset>
+</div>
+<div class="footer">
+  <p-button type="submit" label="Invia richiesta" [disabled]="!smartWorkingForm.form.valid || !submitActive"></p-button>
+</div>
+</form>
+</div>
+</div>
+
+<p-toast [style]="{marginTop: '5rem'}" key="sendSmartWorkingMailSuccess" position="top-center"></p-toast>

@@ -1,0 +1,155 @@
+<p-toast
+  key="logoutWarning"
+  styleClass=""
+  position="center"
+></p-toast>
+<p-confirmDialog
+  key="ssoSessionExpiredWarning"
+  icon="pi pi-exclamation-triangle"
+  [closable]="false"
+  appendTo="body"
+></p-confirmDialog>
+<div class="w-full flex">
+  @if (utenteConnesso?.isSD()) {
+    <theme-switcher />
+    <!-- <p-button
+      [dt]="colorBabel"
+      [icon]="'pi pi-palette'"
+      type="button"
+      class="darkmodebutton"
+      (onClick)="togglePrimaryColor()" >
+    </p-button> -->
+      <!-- <p-button
+      [dt]="colorBabel"
+      [icon]="'pi pi-palette'"
+      type="button"
+      class="darkmodebutton"
+      [style]="{color: blue}"
+      (onClick)="setPrimaryColor()" >
+    </p-button> -->
+    <!-- <p-button
+      [dt]="colorBabel"
+      [icon]="'pi pi-objects-column'"
+      type="button"
+      class="darkmodebutton"
+      (onClick)="toggleStyle()" >
+    </p-button> -->
+  }
+  <!-- @if (utenteConnesso?.isSD()) {
+    <p-button
+      [dt]="colorBabel"
+      [icon]="darkmodeIcon"
+      type="button"
+      class="darkmodebutton"
+      (onClick)="toggleDarkMode()" >
+    </p-button>
+  } -->
+  @if (hasPermessoAvatar && openedScrivania && !utenteConnesso.isUserChanged()) {
+    <div
+      (click)="this.onCambioUtenteClick()"
+      class="cambia-utente"
+      >
+      Cambia Utente
+    </div>
+  }
+  <!-- User full name-->
+  <div
+    class="cl-user-name width-auto nome"
+    autofocus
+    tabindex="0"
+    >
+    {{ utenteConnesso?.isSD() ? "idPersona: " + utenteConnesso.getUtente().idPersona.id + " " : ""
+    }}{{
+    utenteConnesso && _params.showUserFullName
+    ? utenteConnesso.getUtente().idPersona.nome + " " + utenteConnesso.getUtente().idPersona.cognome
+    : ""
+    }}
+  </div>
+  <!-- menu -->
+  <p-menu
+    #slideMenu
+    class="slidemenu-class width-auto"
+    [model]="itemsMenu"
+    [popup]="true"
+    appendTo="body"
+    ><!-- [backLabel]="'Indietro'" -->
+  </p-menu>
+  @if (_params.showUserFullName) {
+    <button
+      aria-hidden="true"
+      tabindex="-1"
+      #btn
+      class="user-button mr-8"
+      type="button"
+      (click)="slideMenu.toggle($event)"
+      >
+      <i class="pi pi-user icona"></i>
+    </button>
+  }
+  <!-- logout -->
+  <img
+    tabindex="0"
+    src="{{ _params.logoutIconPath }}"
+    (click)="onLogout()"
+    alt="logout"
+    class="logout-image"
+    />
+</div>
+
+<p-dialog
+  appendTo="body"
+  header="Cambio Utente"
+  [(visible)]="this.cambioUtentePopupVisibile"
+  [modal]="true"
+  [focusOnShow]="false"
+  styleClass="cambio-utente-dialog"
+  ><!-- [styleClass]="'p-sm-10 p-md-4'" -->
+  <cambio-utente (onUtenteSelectedEmitter)="onCambioUtente($event)"></cambio-utente>
+</p-dialog>
+
+<p-dialog
+  appendTo="body"
+  header="Invia segnalazione"
+  [(visible)]="inviaSegnalazionePopupVisibile"
+  [modal]="true"
+  [style]="{ height: '840px', width: '1250px' }"
+  [draggable]="false"
+  [resizable]="false"
+  >
+  @if (inviaSegnalazionePopupVisibile) {
+    <prp-invia-segnalazione
+      (dialogVisibile)="inviaSegnalazionePopupVisibile = false"
+      >
+    </prp-invia-segnalazione>
+  }
+</p-dialog>
+
+<p-dialog
+  appendTo="body"
+  header="Nessun Azienda Attiva "
+  [(visible)]="noAttiveAziende"
+  [focusOnShow]="true"
+  [modal]="true"
+  [maximizable]="false"
+  [baseZIndex]="10000"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '25vw', overflow: 'hidden', maxHeight: '80vh' }"
+  >
+  <p>È necessario avere almeno un'azienda attiva per inviare una segnalazione!</p>
+  <ng-template pTemplate="footer">
+    <p-button
+      icon="pi pi-check"
+      (onClick)="noAttiveAziende = false"
+      label="Ok"
+      pButton
+      class="p-button-text"
+    ></p-button>
+  </ng-template>
+</p-dialog>
+
+<p-toast
+  [style]="{ marginTop: '8vh' }"
+  key="inviaSegnalazione"
+  position="top-right"
+></p-toast>

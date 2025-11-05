@@ -1,0 +1,188 @@
+<header class="toolbar">
+  <p-toolbar>
+    @if (rubricaVisualizer.buttonContainer) {
+    <div class="button-container">
+      <button
+        *ngIf="!estemporaneoMode"
+        pButton
+        type="button"
+        label="Nuovo contatto"
+        icon="material-icons-outlined person_add"
+        class="my-button custom-primary-button"
+        (click)="addNewContact()"
+        onclick="this.blur()"
+      ></button>
+      <button
+        *ngIf="!estemporaneoMode"
+        pButton
+        type="button"
+        label="Nuovo gruppo"
+        icon="material-icons-outlined group_add"
+        class="my-button custom-primary-button"
+        (click)="addNewGroup()"
+        onclick="this.blur()"
+      ></button>
+      <!-- <button
+        *ngIf="!estemporaneoMode"
+        pButton
+        type="button"
+        label="Elimina"
+        icon="material-icons-outlined delete"
+        class="my-button custom-primary-button"
+        [disabled]="(deleteButtonEnable | async) === false"
+        (click)="onDeleteContact()"
+        onclick="this.blur()"
+      ></button> -->
+      <button
+        *ngIf="selectionModeActive !== 'OFF' && estemporaneoMode"
+        pButton
+        type="button"
+        label="Rubrica"
+        icon="material-icons-outlined language"
+        class="my-button custom-primary-button"
+        (click)="onShowRubrica()"
+      ></button>
+      <button
+        *ngIf="selectionModeActive !== 'OFF' && !estemporaneoMode && !protocolloDaPec"
+        pTooltip="Inserisci destinatari estemporanei"
+        pButton
+        type="button"
+        label="Estemporaneo"
+        icon="material-icons-outlined playlist_add"
+        class="my-button custom-primary-button"
+        (click)="onShowEstemporaneoMode()"
+      ></button>
+      <button
+        *ngIf="!estemporaneoMode"
+        pButton
+        type="button"
+        label="Importa CSV"
+        icon="material-icons-outlined person_add"
+        class="my-button custom-primary-button"
+        (click)="importaCsv()"
+        onclick="this.blur()"
+      ></button>
+    </div>
+    }
+    <div
+      *ngIf="selectionModeActive !== 'OFF' && callerApp !== 'pec' && selectionModeActive !== 'MITTENTE'"
+      class="add-selected-button"
+      [ngClass]="{
+        disabled: customContactService.sendingSelectedContactsToExternalApp
+      }"
+      (click)="sendSelectedContactsToExternalApp()"
+    >
+      <!-- (selectionModeActive === 'MITTENTE' &&
+            (!customContactService?._callerData?.selectedContactsLists['MITTENTE'] ||
+              customContactService._callerData.selectedContactsLists['MITTENTE'].length == 0)) -->
+      @if (rubricaVisualizer.buttonConfermaDestinatari) {
+      <button
+        pButton
+        label="Conferma destinatari selezionati"
+        class="button-conferma-destinatari"
+        icon="pi pi-check"
+      ></button>
+      }
+      <!-- @if (selectionModeActive === 'MITTENTE' && customContactService?._callerData?.selectedContactsLists['MITTENTE'] &&
+              customContactService._callerData.selectedContactsLists['MITTENTE'].length == 1) {
+        <button 
+          pButton 
+          label="Conferma mittente selezionato" 
+          class="botton-conferma-mittente"
+          icon="pi pi-check">
+        </button>
+      } -->
+      <!-- <span
+        *ngIf="selectionModeActive === 'MITTENTE'"
+        class="mittente"
+      >
+        <div
+          *ngIf="
+            customContactService?._callerData?.selectedContactsLists['MITTENTE'] &&
+              customContactService._callerData.selectedContactsLists['MITTENTE'].length == 1;
+            else mittente_non_selezionato
+          "
+          class="info"
+        >
+          <div>
+            {{ customContactService?._callerData?.selectedContactsLists["MITTENTE"][0].contact.descrizione }}
+          </div>
+          <div>
+            {{ customContactService?._callerData?.selectedContactsLists["MITTENTE"][0].address.descrizione }}
+          </div>
+        </div>
+        <ng-template #mittente_non_selezionato
+          ><span class="mittente-non-selezionato">Mittente non selezionato</span></ng-template
+        >
+      </span> -->
+      <!-- <span
+        class="confirm-button"
+        [ngClass]="{ 'mittente-style': selectionModeActive === 'MITTENTE' }"
+      >
+        <div class="icon-box"><em class="material-icons-outlined">done</em></div>
+        <label
+          *ngIf="selectionModeActive === 'MITTENTE'"
+          class="label-conferma"
+          >Conferma</label
+        >
+      </span> -->
+    </div>
+  </p-toolbar>
+</header>
+<p-confirmDialog
+  #cd
+  acceptLabel="Sì"
+  rejectLabel="No"
+  appendTo="body"
+  [style]="{ width: '30vw' }"
+  key="confirmationToolbar"
+>
+  <ng-template
+    #footer
+    let-onAccept="onAccept"
+    let-onReject="onReject"
+  >
+    <button
+      type="button"
+      pButton
+      icon="pi pi-check"
+      label="Sì"
+      (click)="cd.onAccept()"
+      class="confirm-buttons custom-primary-button confirm-buttons-white-color"
+    ></button>
+    <button
+      type="button"
+      pButton
+      icon="pi pi-times"
+      label="No"
+      (click)="cd.onReject()"
+      class="confirm-buttons custom-primary-button confirm-buttons-white-color"
+    ></button>
+  </ng-template>
+</p-confirmDialog>
+<p-toast></p-toast>
+
+<p-dialog
+  appendTo="body"
+  [modal]="true"
+  [style]="{ width: '90%', minWidth: '45.313rem', height: '90%' }"
+  [contentStyle]="{ height: '100%', 'max-height': '100%', overflow: 'hidden' }"
+  [(visible)]="displayImportaCSV"
+  header="Importa CSV"
+>
+  <contact-imported-csv
+    *ngIf="displayImportaCSV"
+    (displayImportaCSVEmit)="displayImportaCSVRecived($event)"
+  ></contact-imported-csv>
+  <ng-template #footer>
+    <button
+      type="button"
+      pButton
+      icon="pi pi-times"
+      label="Chiudi"
+      (click)="chiudiImportaCSV()"
+      class="confirm-buttons custom-primary-button"
+      S
+    ></button>
+  </ng-template>
+</p-dialog>
